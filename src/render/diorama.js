@@ -1,15 +1,17 @@
 // 模型瓶的造景畫法：土層、靜止的水面、乾燥裝飾、可以拉大小的建築。
-// 拉寬：把建築圖切成左、中、右三段，中段重複；加樓層：把牆身那一段往上重複。
-// 這樣放大不會把像素拉歪（之後 Codex 會補上專門畫的可拼接部件，名稱 <藍圖>.mod.left/mid/right/floor/roof，有就優先用）。
+// 專用部件依欄、樓層排列，舊圖集仍可用切片方式顯示。
 import { hex, mix } from "../../vendor/pixelfx/src/core/index.js";
 import { blit, hasSprite, spriteRect } from "./sprites.js";
-import { PAL } from "./palette.js";
+import { PAL, skyAt } from "./palette.js";
+import { ink } from "./ink.js";
+import { gameHour } from "../sim/world.js";
 import { DIO, colW, colX, groundY, hasWater, siteSteps, sizeRules, ensureDiorama } from "../game/diorama.js";
 import { drawGround } from "./archetypes/ground.js";
 import { drawKit } from "./models.js";
 
 const clay = PAL.soil, turf = ["#dce879", "#abd35e", "#76af55", "#4e8a52"].map(hex);
 const water = PAL.water;
+const litGlass = hex(ink.y) >>> 0, litCore = hex(ink.Y) >>> 0;
 
 function shade(p, x, y, w, h, c, a) {
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) p.blendPx(x + i, y + j, c, a);
@@ -80,13 +82,64 @@ function drawDecor(p, w, db, t) {
     const sp = db.species[d.sp];
     const st = sp.stages[d.stage] ?? sp.stages[0];
     const y = Math.round(groundY(w, d.x));
-    // 乾燥保存：圖照原本的階段畫，不會長也不會枯
-    if (!blit(p, d.sp + "." + st.stage, d.x, y) && !blit(p, d.sp + "." + st.stage + ".idle", d.x, y, { t: 0 }))
+    const name = d.sp + "." + st.stage;
+    if (!blit(p, name + ".dried", d.x, y) && !blit(p, name, d.x, y) && !blit(p, name + ".idle", d.x, y, { t: 0 }))
       drawGround(p, { ...d, state: "idle", hp: 1, dead: false }, sp, { x: d.x, y, stage: st.stage, dead: false, hp: 1, state: "idle" });
   }
 }
 
-/** 建築：完成的照拉伸後的大小畫；施工中的從下往上出現，加上施工架 */
+// 各片共用同一條施工裁切線。欄界各自取整，遇到 22 像素的窄欄只略去接縫旁一列。
+function drawParts(p, s, base, state, t, reveal, alpha) {
+  const edge = i => Math.round(DIO.left + (s.col + i) * colW);
+  const parts = [];
+  function add(name, i, span, bottom) {
+    const r = spriteRect(name, { t });
+    if (!r) return false;
+    const width = Math.min(edge(i + span) - edge(i), r.w);
+    const left = edge(i) + Math.floor((edge(i + span) - edge(i) - width) / 2);
+    parts.push({ r, left, top: bottom - r.h, width });
+    return true;
+  }
+  const mod = s.id + ".mod.";
+  const suffix = state === "done" ? "" : "." + state;
+  if (s.scale === 2) {
+    if (!add(s.id + ".x2." + state, 0, s.w, base)) return 0;
+  } else if (hasSprite(mod + "engine")) {
+    for (let i = 0; i < s.w - 2; i++) if (!add(mod + "car" + suffix, i, 1, base)) return 0;
+    if (!add(mod + "engine" + suffix, s.w - 2, 2, base)) return 0;
+  } else if (hasSprite(mod + "mid")) {
+    for (let i = 0; i < s.w; i++) {
+      const side = s.w === 1 ? "single" : i === 0 ? "left" : i === s.w - 1 ? "right" : "mid";
+      if (!add(mod + side + suffix, i, 1, base)) return 0;
+      for (let j = 1; j < s.floors; j++) {
+        const floor = side === "mid" ? "floor" : "floor." + side;
+        if (!add(mod + floor + suffix, i, 1, parts.at(-1).top)) return 0;
+      }
+      if (hasSprite(mod + "roof.mid") && !add(mod + "roof." + side + suffix, i, 1, parts.at(-1).top)) return 0;
+    }
+  } else return 0;
+  const height = base - Math.min(...parts.map(part => part.top));
+  const cut = base - Math.round(height * reveal);
+  for (const { r, left, top, width } of parts) {
+    // 在暖色玻璃上稀疏取樣，讓車燈、窗格與鐘面都能在原位投光。
+    for (let y = Math.max(0, cut - top); y < r.h; y++) {
+      let offset = (r.sy + y) * r.stride + r.sx;
+      let lights = y % 4;
+      for (let x = 0; x < width; x++) {
+        if (x === 1) offset += r.w - width;
+        const color = r.pixels[offset++];
+        if (!(color >>> 24)) continue;
+        if (state === "night" && alpha === 1 && (color === litGlass || color === litCore) && lights++ % 4 === 0)
+          p.glow(left + x, top + y, 9, litGlass, 0.046);
+        if (alpha === 1) put(p, left + x, top + y, color);
+        else p.blendPx(left + x, top + y, color, alpha * (color >>> 24) / 255);
+      }
+    }
+  }
+  return height;
+}
+
+/** 建築由下往上施工，完工後依場景時刻點燈。 */
 export function drawSite(p, w, db, s, t, { ghost = false, bad = false } = {}) {
   const b = db.plans[s.id];
   const x0 = DIO.left + s.col * colW, x1 = x0 + s.w * colW, cx = (x0 + x1) / 2;
@@ -96,24 +149,39 @@ export function drawSite(p, w, db, s, t, { ghost = false, bad = false } = {}) {
   let base = Math.min(...cells.map((c, k) => Math.round(groundY(w, DIO.left + (s.col + k + 0.5) * colW))));
   if (onWater) base = Math.min(...cells.map((c) => Math.round(DIO.base - c.soil * DIO.soilPx - c.water))) + 3;
   const steps = s.steps || siteSteps(db, s).length;
-  const reveal = ghost ? 1 : s.done ? 1 : Math.max(0.08, s.index / steps);
+  const reveal = ghost || s.done ? 1 : Math.min(1, s.index / steps);
   if (s.deluxe) {
     const kit = db.kits[sizeRules(db, s.id).kit];
     if (ghost) { shade(p, Math.round(x0), DIO.top, Math.round(x1 - x0), DIO.base - DIO.top, hex(bad ? "#e06050" : "#ffffff"), bad ? 0.3 : 0.16); return base; }
     drawKit(p, kit, s.done ? kit.parts.length : s.index, DIO.left - 4, base, t, s.done ? 1 : 0, !!s.plant, s.pigment);
     return base;
   }
-  const mods = b.id + ".mod";
-  const name = hasSprite(mods + ".mid") ? null : (s.done || ghost ? b.id + ".done" : b.id + ".construct");
-  if (name) blitStretch(p, name, cx, base, { w: s.w * colW, floors: s.floors, scale: s.scale, t, reveal, alpha: ghost ? 0.55 : 1, band: b.stretch?.band, body: b.stretch?.body });
+  const state = !s.done && !ghost ? "construct" : skyAt(gameHour(w)).night ? "night" : "done";
+  const alpha = ghost ? 0.55 : 1;
+  const height = drawParts(p, s, base, state, t, reveal, alpha);
+  if (!height) {
+    const name = state === "night" && !hasSprite(b.id + ".night") ? b.id + ".done" : b.id + "." + state;
+    blitStretch(p, name, cx, base, { w: s.w * colW, floors: s.floors, scale: s.scale, t, reveal, alpha, band: b.stretch?.band, body: b.stretch?.body });
+  }
   if (ghost) {
     p.rect(Math.round(x0), base + 1, Math.round(x1 - x0), 2, bad ? hex("#e06050") : hex("#ffffff"));
   } else if (!s.done) {
     // 施工架
     const scaffold = hex("#a8713f");
-    const top = base - Math.round(38 * s.floors * s.scale);
-    for (const xx of [x0 + 2, x1 - 3]) p.rect(Math.round(xx), top, 1, base - top, scaffold);
-    for (let y = base - 8; y > top; y -= 10) p.rect(Math.round(x0 + 2), y, Math.round(x1 - x0 - 4), 1, scaffold);
+    const top = base - (height || Math.round(38 * s.floors * s.scale));
+    const poles = [Math.round(x0) + 2, Math.round(x1) - 3];
+    for (const xx of poles) {
+      p.rect(xx, top, 2, base - top, hex(ink.E));
+      p.rect(xx, top, 1, base - top, hex(ink.o));
+    }
+    p.rect(poles[0], top, poles[1] - poles[0], 1, scaffold);
+    for (let y = base - 8; y > top; y -= 13) {
+      p.rect(poles[0] - 2, y, poles[1] - poles[0] + 5, 1, scaffold);
+      for (const [i, xx] of poles.entries()) {
+        p.line(xx, Math.min(base - 1, y + 7), xx + (i ? -6 : 6), y, scaffold);
+        p.put(xx, y, hex(ink.D));
+      }
+    }
   }
   return base;
 }

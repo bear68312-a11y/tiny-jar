@@ -14,12 +14,12 @@ import { GIFTS, createRewardState, giftsLeft, useGift, pickHint } from "./game/r
 import { loadDb } from "./platform/data.js";
 import { newGame, loadSave, writeSave, clearSave, migrate } from "./platform/save.js";
 import { createSupply, remaining, consume } from "./platform/supply.js";
-import { loadSprites, hasSprite } from "./render/sprites.js";
+import { loadSprites, hasSprite, spriteInfo } from "./render/sprites.js";
 import { Renderer } from "./render/renderer.js";
 import { W, H, TABLE_Y, makeCols } from "./render/layout.js";
 import { askConfirm } from "./ui/confirm.js";
 import { renderBackup, storageWorks } from "./ui/backup.js";
-import { shapeTerrain, colAt as dioCol, inBottle, placeDecor, decorable, placeSite, siteProblem, siteSpec, sizeRules, removeSite, ensureDiorama } from "./game/diorama.js";
+import { DIO, groundY as dioGround, colW as dioColW, shapeTerrain, colAt as dioCol, inBottle, placeDecor, decorable, placeSite, siteProblem, siteSpec, sizeRules, removeSite, ensureDiorama } from "./game/diorama.js";
 import { createTray } from "./ui/tray.js";
 import { WildRenderer } from "./render/wild/index.js";
 import { bindCamera, swing } from "./ui/wild.js";
@@ -242,7 +242,13 @@ async function boot() {
     const id=placing.plan, r=sizeRules(db,id), s=placing.size, b=db.plans[id];
     const spec=siteSpec(db,id,s);
     const col=spec.deluxe?0:placing.col;
-    const err=col==null?"點瓶子裡選位置":siteProblem(game,db,id,col,s);
+    let err=col==null?"點瓶子裡選位置":siteProblem(game,db,id,col,s);
+    // 太高會頂到瓶子：估計建築高度（一般圖高 × 倍數，加樓層每層約半張圖高），和地面到瓶頂的距離比
+    if (!err && !spec.deluxe) {
+      const h=(spriteInfo(id+".x2.done")&&spec.scale===2?spriteInfo(id+".x2.done").h:(spriteInfo(id+".done")?.h??30)*spec.scale)+(spec.floors-1)*(spriteInfo(id+".done")?.h??30)*.55;
+      const ground=Math.min(...Array.from({length:spec.w},(_,k)=>dioGround(jar,DIO.left+(col+k+.5)*dioColW)));
+      if (ground-h<DIO.top-6) err="太高了，會頂到瓶子。挖低一點、少一層，或換小一點的尺寸。";
+    }
     renderer.dioGhost=col==null?null:{site:{id,col,...spec,index:0,steps:1,done:false},error:err};
     const bar=$("sizeBar"); bar.hidden=false; bar.replaceChildren();
     $("modelBar").hidden=true;
