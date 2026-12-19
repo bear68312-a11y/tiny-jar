@@ -6364,6 +6364,45 @@
       "fps": 0,
       "ax": 0,
       "ay": 0
+    },
+    "closeup.model_ship.built.idle": {
+      "frames": [
+        [
+          0,
+          2425,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.model_car.built.idle": {
+      "frames": [
+        [
+          97,
+          2425,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.model_house.built.idle": {
+      "frames": [
+        [
+          194,
+          2425,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
     }
   }
 }

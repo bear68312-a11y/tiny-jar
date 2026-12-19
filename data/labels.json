@@ -6,6 +6,8 @@
     "patch": "一叢", "pin": "菇蕾", "cap": "成熟", "spore": "噴孢子", "rest": "", "litter": "", "pool": "", "nest": "", "sapling": "樹苗", "nymph": "若蟲", "tadpole": "蝌蚪", "hive": "", "built": "", "child": "小孩", "elder": "長者"
   },
   "states": {
+    "startled":"嚇了一跳！", "cover_head":"抱頭躲水", "shake":"甩掉水珠", "arriving":"東張西望", "look":"轉頭看你", "stretch":"曬太陽伸懶腰",
+    "climb":"爬樹晃腳", "chase_bug":"追小蟲", "play_water":"打水漂", "tag":"玩鬼抓人", "poke_hive":"偷碰蜂巢", "fleeing_bees":"被蜜蜂追！", "swim":"躲在水裡", "dripping":"濕答答地上岸", "stars":"看星星", "sit":"坐著發呆",
     "idle": "安靜", "growing": "生長中", "dormant": "休眠中（等待濕潤的土）", "wilting": "缺水，有點垂頭",
     "rotting": "泡在水裡，根快爛了", "withering": "慢慢凋謝", "drying": "太乾了",
     "feeding": "正在吃東西", "resting": "休息中", "wandering": "四處閒逛", "seeking": "在找食物",

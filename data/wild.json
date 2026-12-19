@@ -2,6 +2,7 @@
   "_note": "外面的世界（野外）。比瓶子寬很多，天氣自己會變；生物被抓走後會從旁邊慢慢再來。col 是欄位 0..cols-1。",
   "cols": 48,
   "canopy_max": 8,
+  "rain_pools": [1, 4, 8, 11, 14, 18, 21, 24, 28, 31, 34, 38, 41, 44, 47],
   "caps": { "_note": "野外個別物種的數量上限（沒寫的用瓶子容量 × 野外寬度倍數）", "aphid": 18, "mosquito": 5, "spider": 5, "ant": 30, "grass": 45, "tree": 24 },
   "ground": { "soil": [5, 7], "humus": 1.2, "water": 30, "nutrients": 45 },
   "place": [

@@ -8,6 +8,7 @@
   "tutorial": "tutorial.json",
   "civ": "civ.json",
   "wild": "wild.json",
+  "models": "models.json",
   "blueprints": "blueprints.json",
   "species": [
     "species/wildflower.json", "species/moss.json", "species/mushroom.json",

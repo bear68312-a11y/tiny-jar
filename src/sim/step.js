@@ -1,6 +1,7 @@
 // 模擬步驟：環境 → 統計各欄 → 每個個體（飢餓、行為、規則、生命階段）→ 新生個體 → 清理。
 // advance() 把任意長度的遊戲時間切成固定步驟執行，前台與離線快轉共用。
 
+import { updateReactions } from "./people.js";
 import { selectorMatches } from "./db.js";
 import { rngChance, rngInt, rngNext } from "./rng.js";
 import { addEntity, emit, killEntity, gameHour } from "./world.js";
@@ -302,9 +303,11 @@ function runRules(world, db, rules, ent, dtH, scratch, spawns, perStepChance, by
 // ---------------- 單一步驟 ----------------
 
 export function stepWorld(world, db) {
+  if (world.kind==="model") { world.time+=db.config.step_minutes; return; }
   const dtH = db.config.step_minutes / 60;
   const starve = db.config.animals ?? { starve_at: 100, starve_hp_per_h: 0.06 };
   world.time += db.config.step_minutes;
+  updateReactions(world,world.time);
   world.env.pollution ??= 0;
   if (world.kind === "wild") updateWeather(world, db, dtH);
   updateEnvironment(world, db, dtH);
@@ -406,5 +409,6 @@ export function advance(world, db, gameMinutes) {
     stepWorld(world, db);
     steps++;
   }
+  updateReactions(world,world.time+world.pendingMin);
   return steps;
 }

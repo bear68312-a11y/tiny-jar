@@ -1,5 +1,6 @@
 // 動物在畫面上的位置與動作。模擬只知道「在哪一欄、在做什麼」，這裡把它變成連續、自然的移動：
 // 蝴蝶在花朵間飛、停在花心採蜜；螞蟻沿著地面走；蜘蛛在網中央等待；捕捉時播放演出。
+import { bridgeDeck } from "./civ.js";
 import { rand, clamp, ease, lerp, hex } from "../../vendor/pixelfx/src/core/index.js";
 import { FLOOR_Y, CX, JAR, innerHalf, INNER_LEFT, INNER_RIGHT } from "./layout.js";
 import {
@@ -191,7 +192,7 @@ export class Actors {
       alive.add(ent.uid);
       let a = this.a.get(ent.uid);
       if (!a) {
-        const x0 = cols.center(ent.col) + (h01(ent.uid, 1) - 0.5) * cols.w;
+        const x0 = arch==="human" ? cols.center(ent.col) : cols.center(ent.col) + (h01(ent.uid, 1) - 0.5) * cols.w;
         a = { x: x0, y: groundAt(x0) - (st.tagSet.has("flying_insect") ? 60 : 2), vx: 0, vy: 0, tx: x0, ty: 0, next: 0, dir: 1, walk: 0 };
         // 剛被玩家放進來：從上方飛／掉進來
         const drop = this.r.falls.get(ent.uid);
@@ -512,21 +513,82 @@ export class Actors {
       if (!sprite(p,ent,a.stage,a,t,"sleep")) p.rect(a.x-5,a.y-4,10,4,SILK);
       return;
     }
-    if (t >= a.next || Math.abs(a.tx - a.x) < 1) {
-      const k = Math.floor(t / 3.5 + h01(ent.uid, 3) * 7);
-      a.tx = clamp(cols.center(ent.col) + (h01(ent.uid, k, 1) - 0.5) * cols.w * 0.9, (cols.left ?? INNER_LEFT) + 6, (cols.right ?? INNER_RIGHT) - 8);
-      a.next = t + 2 + h01(ent.uid, k, 2) * 3;
+    const state=ent.state, fun=ent.mem.fun, center=cols.center(ent.col);
+    const running=["shy","tag","chase_bug","fleeing_bees","cover_head"].includes(state);
+    const tree=state==="climb" && world.entities.find(e=>e.uid===fun?.target);
+    const hive=state==="poke_hive" && this.r.geo.hives.find(g=>g.col===ent.col);
+    const pond=x=>cols.outdoor && world.weather.pools?.includes(Math.floor(x/cols.w)) ?
+      this.r.poolY(x)-3 : Math.round(this.r.groundAt(x)-(this.r.terrain.pud[x]||0));
+    const climbing=tree && fun.arrived!=null;
+    const playing=state==="play_water" && fun?.ready;
+    if (a.column!==ent.col || a.activity!==state || t>=a.next) {
+      const k=Math.floor(t/3.5+h01(ent.uid,3)*7);
+      a.tx=center+(h01(ent.uid,k,1)-.5)*cols.w*.55;
+      a.next=t+2+h01(ent.uid,k,2)*3;
+      a.column=ent.col; a.activity=state;
     }
-    const working = ["chop", "build", "farm", "brick", "gather", "mining"].includes(ent.state) && Math.abs(a.x - cols.center(ent.col)) < cols.w;
-    const sitting = ent.state === "sleep"; // 營火旁睡覺
-    const speed = sitting ? 0 : ent.state === "shy" ? 45 : working ? 6 : 14;
-    const d = a.tx - a.x;
-    const moving = Math.abs(d) > 1 && speed > 0;
-    if (moving) { a.x += Math.sign(d) * Math.min(Math.abs(d), speed * dt); a.dir = Math.sign(d); a.walk += dt * 2; }
-    a.y = this.r.groundAt(Math.round(a.x)) + (cols.outdoor ? 16+ent.seed%15 : 2);
-    const pose = ent.state === "carry" ? "carry" : sitting ? "sleep" : working && !moving ? "work" :
-      moving ? (ent.state==="chop" || ent.state==="gather" ? "carry" : "walk") : "idle";
-    if (!sprite(p,ent,a.stage,a,t,pose)) p.rect(Math.round(a.x)-3,Math.round(a.y)-14,7,14,SILK);
+    const climbTime=climbing?clamp((world.time+world.pendingMin-fun.arrived)/(fun.until-fun.arrived)):0;
+    const up=Math.min(1,climbTime*4,(1-climbTime)*4), treeScale=tree?.stage===4?1:.65;
+    if (climbing) a.tx=this.r.entityX(tree,.3)+Math.round(Math.max(0,up-.85)*60*treeScale);
+    if (hive) a.tx=hive.top[0]-9;
+    if (playing || state==="swim" || state==="sit" || state==="stars") a.tx=center;
+    const d=a.tx-a.x, moving=Math.abs(d)>1 && state!=="sleep";
+    if (moving) {
+      a.dir=Math.sign(d);
+      a.x+=a.dir*Math.min(Math.abs(d),(running?48:20)*dt);
+    }
+    const x=Math.round(a.x), deck=bridgeDeck(this.r.buildings,x);
+    const land=Math.round(this.r.groundAt(x));
+    a.y=deck??(land+(cols.outdoor?16+ent.seed%15:1));
+    const work=["chop","build","farm","brick","gather","mining"].includes(state);
+    let pose=state==="carry"?"carry":moving?"walk":work?"work":"idle";
+    const clock=world.time+world.pendingMin;
+    if (["startled","look","stretch","cover_head","shake","dripping","sleep","sit"].includes(state)) pose=state;
+    if (state==="arriving" || state==="shake") {
+      a.dir=Math.floor(t*(state==="shake"?7:2))%2?1:-1;
+      pose=state==="shake"?"shake":"look";
+    }
+    if (state==="stars") pose="sit";
+    if (state==="tag" && fun?.hiding) pose="sit";
+    if (state==="chase_bug" && fun?.pounce && !moving) pose="pounce";
+    if (climbing && Math.abs(d)<12) {
+      a.y=land-Math.round(up*54*treeScale);
+      pose=up===1?"sit":"climb";
+    }
+    if (hive && fun?.touched) {
+      a.dir=1; pose="poke_hive";
+      a.y=Math.round(lerp(a.y,hive.top[1]+22,clamp((clock-fun.arrived)/3)));
+    }
+    if (state==="fleeing_bees") {
+      pose="cover_head";
+      for(let i=0;i<7;i++) blit(p,"mood.bee",x-a.dir*11+Math.sin(t*5+i*2)*12,a.y-22+Math.cos(t*7+i*3)*9,{flip:a.dir<0});
+    }
+    if (state==="swim") {
+      const k=clamp((clock-(fun?.since??world.time))/1.8);
+      a.y=pond(x)+2-Math.round(18*Math.sin(k*Math.PI));
+      pose=k<.7?"pounce":"swim";
+      const age=clock-(fun?.since??world.time);
+      if (k>.65 && age<4) blit(p,"mood.splash",x,pond(x)+2,{t});
+      // 蜂群在水面上打轉再散去，離岸時身體跟著水面浮起。
+      if (age<8) for(let i=0;i<6;i++) blit(p,"mood.bee",x+Math.sin(t*5+i*2)*(11+age*3),
+        pond(x)-18-age*2+Math.cos(t*7+i*3)*6,{alpha:1-age/8});
+    }
+    if (state==="dripping" && moving && fun?.pool!=null) {
+      const k=clamp(Math.abs(x-cols.center(fun.pool))/cols.w);
+      a.y=Math.round(lerp(pond(Math.round(cols.center(fun.pool))),a.y,k)-Math.sin(k*Math.PI)*9);
+    }
+    if (playing && !moving) {
+      pose="play_water"; a.dir=Math.sign(fun.pool-ent.col);
+      const u=Math.round(cols.center(fun.pool)),k=(t*1.5)%1;
+      if (k<.72) {
+        const f=k/.72;
+        p.rect(Math.round(x+(u-x)*f),Math.round(lerp(a.y-11,pond(u),f)-11*Math.sin(f*Math.PI)),3,2,PAL_TUNNEL);
+      } else blit(p,"mood.splash",u,pond(u)+2,{frame:Math.floor((k-.72)*14)});
+    }
+    if (!sprite(p,ent,a.stage,a,t,pose)) p.rect(x-3,a.y-14,7,14,SILK);
+    if (deck===null && state!=="swim" && !cols.outdoor && land>pond(x) && moving)
+      blit(p,"mood.splash",x,pond(x)+2,{t});
+    if (ent.mem.emote) blit(p,"emote."+ent.mem.emote,a.x,a.y-(ent.stage===0?19:26)+Math.sin(t*4));
   }
 
   // ---------- 蜘蛛 ----------

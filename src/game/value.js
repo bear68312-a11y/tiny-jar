@@ -1,3 +1,4 @@
+import { modelReport } from "./models.js";
 import { hasPool, isAlive, isBloom } from "../sim/workshop.js";
 
 // 只計入現存的食物鏈，缺少中間一層就從下一個物種重新計算。
@@ -14,6 +15,7 @@ function chainLength(life, db) {
 }
 
 export function appraise(w,db) {
+  if (w.kind==="model") return modelReport(w,db);
   const all = w.entities.filter(isAlive);
   const life = all.filter(e => ["plant","animal","fungus","human"].includes(db.species[e.sp].kingdom));
   const kinds = [...new Set(life.map(e => e.sp))];

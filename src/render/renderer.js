@@ -5,6 +5,7 @@ import { gameHour } from "../sim/index.js";
 import { W, H, JAR, TABLE_Y, makeCols, innerHalf, CX, FLOOR_Y, INNER_LEFT, INNER_RIGHT } from "./layout.js";
 import { skyAt, PAL } from "./palette.js";
 import { drawBackground } from "./background.js";
+import { drawModel, drawShelf } from "./models.js";
 import { drawJarBack, drawJarFront } from "./jar.js";
 import { buildTerrain, drawSoil, drawWater } from "./terrain.js";
 import { drawPlant } from "./archetypes/plant.js";
@@ -106,6 +107,22 @@ export class Renderer {
       this.selected = null;
     }
     this.world = world;
+    if (world.kind==="model") {
+      const sky=skyAt(gameHour(world));
+      if (this.bgKey!==sky.night) {
+        this.bgKey=sky.night;
+        drawBackground(painterFor(clearFrame(this.bg)),sky,true,false);
+        this.ambient=sky.night?[.85,.81,.9]:[1,1,1];
+        this.edgeColors=["#67495b","#75454a"];
+      }
+      this.frame.color.set(this.bg.color);
+      this.frame.light.set(this.bg.light);
+      const p=painterFor(this.frame);
+      drawShelf(p,this.exhibits,true);
+      drawModel(p,world,this.db,t);
+      this.present();
+      return;
+    }
     if (this.cols.n !== world.cols.length) this.cols = makeCols(world.cols.length);
     const db = this.db;
     const hour = gameHour(world);
@@ -218,6 +235,7 @@ export class Renderer {
       for (let i=row; i<row+CX-h; i++) { f.color[i]=this.bg.color[i]; f.light[i]=this.bg.light[i]; }
       for (let i=row+CX+h; i<row+W; i++) { f.color[i]=this.bg.color[i]; f.light[i]=this.bg.light[i]; }
     }
+    drawShelf(p,this.exhibits);
     drawJarFront(p,this.cols.n);
     this.present();
   }

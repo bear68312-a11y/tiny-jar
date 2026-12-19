@@ -70,6 +70,26 @@ export function buildDb(raw) {
     if (!species[id] || !Number.isFinite(bonus) || bonus < 0) problems.push("稀有度錯誤：" + id);
   }
   const goods = new Set();
+  const kits = {};
+  const model = raw.models;
+  if (!Array.isArray(model?.list) || model.list.length!==3 || !(model.contract>0 && model.wage>0) ||
+      model.bottle?.id!=="model" || !model.bottle.desc || !(model.bottle.price>0)) problems.push("模型瓶設定有誤");
+  for (const kit of Array.isArray(model?.list)?model.list:[]) {
+    if (!kit.id?.startsWith("model_") || kits[kit.id] || !kit.name || !kit.desc ||
+        !(kit.price>0 && kit.value>0) || !Array.isArray(kit.parts) || !kit.parts.length) problems.push("模型藍圖有誤："+kit.id);
+    kits[kit.id]=kit;
+    const ids=new Set();
+    for (const part of Array.isArray(kit.parts)?kit.parts:[]) {
+      const plant=part.material==="plant";
+      if (!part.id || ids.has(part.id) || !part.name || !(part.hours>0) ||
+          !["plane","saw","paint","sew"].includes(part.action) ||
+          !Number.isInteger(part.x) || part.x<0 || part.x>260 || !Number.isInteger(part.y) || part.y<0 || part.y>144 ||
+          (!plant && !bp.materials[part.material]) || (plant && !part.alternatives?.length) ||
+          (part.alternatives??[]).some(k=>plant?species[k]?.kingdom!=="plant":!bp.materials[k]))
+        problems.push(kit.id+" 模型零件有誤："+part.id);
+      ids.add(part.id);
+    }
+  }
   for (const item of Object.values(bp?.shop ?? {}).flat()) {
     if (!item.desc || !item.name || !(item.price > 0) || goods.has(item.id) ||
         (item.sp && !species[item.sp]?.stages[species[item.sp].stageIndex[item.stage] ?? (item.stage ? -1 : 0)]) ||
@@ -150,7 +170,7 @@ export function buildDb(raw) {
   checkTags(countTags, "world.json count_tags");
 
   const db = {
-    blueprints: bp, plans,
+    blueprints: bp, plans, models: model, kits,
     config: raw.world, tags: knownTags, species, tickRules, enterRules, countTags,
     elements, supply: raw.elements.supply, events: raw.events.events,
     labels: raw.labels ?? { stages: {}, states: {}, groups: [] },

@@ -3,6 +3,7 @@ import { addEntity, createWorld } from "../sim/world.js";
 import { catchEntity, releaseInto } from "../sim/wild.js";
 import { advance } from "../sim/step.js";
 import { isAlive } from "../sim/workshop.js";
+import { makeModel, stepModel } from "./models.js";
 import { appraise } from "./value.js";
 
 export const goals = [
@@ -14,9 +15,10 @@ export const goals = [
   ["估價","點估價看五項明細，不花金幣。"],
   ["賣出第一個瓶子","估價後確認販賣，照片會留在作品集。"],
   ["蓋一艘瓶中船","買帆船藍圖，替水池右側預留兩欄。"],
+  ["完成第一個瓶中模型","購買模型瓶與模型藍圖，準備建材並雇用村莊工匠。"],
 ];
 export const reward = 10;
-export const newPlayer = (legacy=false) => ({ coins:60, plans:legacy?["bp_tent"]:[], bag:{}, caught:[], done:[], portfolio:[], serial:1 });
+export const newPlayer = (legacy=false) => ({ coins:60, modelPlans:[], exhibits:[], plans:legacy?["bp_tent"]:[], bag:{}, caught:[], done:[], portfolio:[], serial:1 });
 
 export function catalog(db) {
   return {
@@ -24,7 +26,9 @@ export function catalog(db) {
     材料:Object.entries(db.blueprints.materials).map(([key,m]) => ({
       ...m, id:"mat_"+key, key,
     })),
+    模型:db.models.list,
     ...db.blueprints.shop,
+    瓶子:[...db.blueprints.shop.瓶子,db.models.bottle],
   };
 }
 
@@ -45,8 +49,9 @@ export function makeJar(db, seed, cols=12, clock) {
   return jar;
 }
 
-function fresh(game,db,cols) {
-  return makeJar(db,game.wild.seed + ":jar:" + ++game.player.serial,cols,game.wild);
+function fresh(game,db,cols,kind="jar") {
+  const seed=game.wild.seed + ":jar:" + ++game.player.serial;
+  return kind==="model" ? makeModel(seed,game.wild) : makeJar(db,seed,cols,game.wild);
 }
 
 export function buy(game, db, id, qty=1) {
@@ -54,15 +59,18 @@ export function buy(game, db, id, qty=1) {
   const item = Object.values(catalog(db)).flat().find(x => x.id === id);
   if (!item || !Number.isSafeInteger(qty) || qty < 1 || (!item.key && qty !== 1)) return "商品或數量無效";
   if (item.price * qty > p.coins) return "金幣不足";
-  if (db.plans[id]) {
+  if (db.kits[id]) {
+    if (p.modelPlans.includes(id)) return "已擁有這張模型藍圖";
+    p.modelPlans.push(id);
+  } else if (db.plans[id]) {
     if (id === "bp_tent" && !p.welcomed) return "第一位居民入住時贈送";
     if (p.plans.includes(id)) return "已擁有這張藍圖";
     p.plans.push(id);
   } else if (item.key) {
     p.bag[item.key] = (p.bag[item.key] ?? 0) + qty;
-  } else if (item.cols) {
+  } else if (item.cols || id==="model") {
     if (game.jars.length >= 4) return "桌上最多放 4 個瓶子";
-    game.jars.push(fresh(game,db,item.cols));
+    game.jars.push(fresh(game,db,item.cols,id==="model"?"model":"jar"));
   } else if (item.sp) {
     if (box.length >= db.wild.capture.box_max) return "採集盒已滿";
     const origin = createWorld(db,wild.seed + ":shop:" + ++p.serial);
@@ -106,7 +114,7 @@ export function collect(game, db, uid, tool) {
 export function placeFromBox(game, db, ent, col) {
   const {jar,box,player:p} = game;
   const i = box.indexOf(ent);
-  if (i < 0 || (ent.sp === "human" && jar.kind === "classic")) return null;
+  if (jar.kind==="model" || i < 0 || (ent.sp === "human" && jar.kind === "classic")) return null;
   if (ent.sp === "tree" && jar.entities.some(e => isAlive(e) && db.plans[e.sp] && e.col <= col && col < e.col + e.mem.w)) return null;
   if (!releaseInto(jar,db,ent,col)) return null;
   box.splice(i,1);
@@ -123,7 +131,7 @@ export function placeFromBox(game, db, ent, col) {
 export function checkGoals(game) {
   const {player:p,jars} = game;
   const built = jars.flatMap(j => j.entities.filter(e => e.sp.startsWith("bp_") && e.state === "done"));
-  const done = [p.caught.length >= 3,p.planted,jars.some(j=>j.airDay),p.invited,built.length,p.valued,p.portfolio.length,built.some(b=>b.sp==="bp_ship")];
+  const done = [p.caught.length >= 3,p.planted,jars.some(j=>j.airDay),p.invited,built.length,p.valued,p.portfolio.length,built.some(b=>b.sp==="bp_ship"),p.madeModel || p.exhibits.length];
   const messages = [];
   done.forEach((ok,i) => {
     if (!ok || p.done.includes(i)) return;
@@ -134,17 +142,32 @@ export function checkGoals(game) {
   return messages;
 }
 
+/** 圖鑑記在玩家身上：把野外和每個瓶子的發現合併進來（保留最早的發現時間）。賣掉瓶子也不會不見。 */
+export function syncCodex(game) {
+  const book = game.player.codex ??= { species:{}, events:{} };
+  for (const w of [game.wild, ...game.jars]) {
+    if (!w?.discovered) continue;
+    for (const kind of ["species","events"]) {
+      for (const [k,t] of Object.entries(w.discovered[kind] ?? {})) {
+        if (book[kind][k] === undefined || t < book[kind][k]) book[kind][k] = t;
+      }
+    }
+  }
+  return book;
+}
+
 export function quote(game,db) {
   game.player.valued = true;
   return appraise(game.jar,db);
 }
 
-export function sell(game,db,{confirmed,keepSoil=false,photo,name,date}) {
+export function sell(game,db,{confirmed,keepSoil=false,photo,name,date,kind="jar"}) {
   const {jar,player:p} = game;
   const {score,sellable} = appraise(jar,db);
   if (!confirmed || !sellable || !photo) return false;
-  const next = fresh(game,db,jar.cols.length);
-  for (const [i,c] of next.cols.entries()) {
+  syncCodex(game); // 賣掉前先把這個瓶子的發現存進圖鑑
+  const next = fresh(game,db,jar.cols.length,kind);
+  for (const [i,c] of (next.cols??[]).entries()) {
     const old = jar.cols[i];
     c.soil = keepSoil ? old.soil : 0;
     c.humus = keepSoil ? old.humus : 0;
@@ -167,6 +190,11 @@ export function advanceGame(game,db,min) {
     min -= part;
     const stepped = advance(wild,db,part);
     for (const jar of jars) {
+      if (jar.kind==="model") {
+        jar.time=wild.time; jar.pendingMin=wild.pendingMin;
+        if (stepped) stepModel(game,db,jar);
+        continue;
+      }
       jar.outside = wild.weather?.state; // 瓶子放在窗邊：窗外的天氣決定有沒有陽光照進來
       advance(jar,db,part);
       if (!stepped || !jar.departures?.length) continue;
@@ -183,6 +211,7 @@ export function advanceGame(game,db,min) {
     }
     wild.toasts.length = 0;
   }
+  syncCodex(game);
 }
 
 export async function catchUpGame(game,db,min,{gentle=true,onProgress,yieldFn,batchMin=720}={}) {

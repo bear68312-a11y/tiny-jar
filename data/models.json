@@ -1,0 +1,36 @@
+{
+  "_note": "x 從瓶內左端向右，y 從底座向上，單位為像素。每件用一份材料，精選用兩份。工時以工匠小時計。",
+  "contract": 6, "wage": 4,
+  "bottle": {"id":"model","name":"模型瓶","desc":"橫躺的玻璃瓶和工作桌，可雇用村莊工匠製作展示品。","price":45},
+  "list": [
+    {"id":"model_house","name":"瓶中小屋","price":12,"value":145,"desc":"紅瓦小屋，點亮窗燈，種一座迷你花園。","parts":[
+      {"id":"base","name":"地基","material":"stone","hours":2,"x":130,"y":0,"action":"plane"},
+      {"id":"walls","name":"牆","material":"wood","hours":3,"x":130,"y":9,"action":"saw"},
+      {"id":"roof","name":"屋頂","material":"wood","hours":3,"x":130,"y":60,"action":"paint"},
+      {"id":"windows","name":"窗","material":"glass","hours":2,"x":130,"y":21,"action":"paint"},
+      {"id":"chimney","name":"煙囪","material":"brick","hours":2,"x":172,"y":87,"action":"plane"},
+      {"id":"garden","name":"小花園","material":"plant","alternatives":["moss","wildflower"],"hours":1,"x":130,"y":4,"action":"paint"}
+    ]},
+    {"id":"model_car","name":"瓶中老爺車","price":55,"value":285,"desc":"酒紅色敞篷車，拋光黃銅燈罩，縫好皮椅。","parts":[
+      {"id":"road","name":"路面底座","material":"stone","hours":2,"x":130,"y":0,"action":"plane"},
+      {"id":"frame","name":"底盤","material":"metal","hours":3,"x":130,"y":22,"action":"saw"},
+      {"id":"body","name":"車身","material":"metal","hours":5,"x":130,"y":31,"action":"paint"},
+      {"id":"wheel1","name":"左後輪","material":"metal","hours":2,"x":73,"y":15,"action":"plane"},
+      {"id":"wheel2","name":"左前輪","material":"metal","hours":2,"x":198,"y":15,"action":"plane"},
+      {"id":"wheel3","name":"右後輪","material":"metal","hours":2,"x":61,"y":9,"action":"plane"},
+      {"id":"wheel4","name":"右前輪","material":"metal","hours":2,"x":186,"y":9,"action":"plane"},
+      {"id":"lamps","name":"車燈","material":"glass","hours":2,"x":218,"y":43,"action":"paint"},
+      {"id":"seats","name":"座椅","material":"cloth","hours":3,"x":91,"y":58,"action":"sew"}
+    ]},
+    {"id":"model_ship","name":"瓶中帆船","price":90,"value":380,"desc":"三桅遠洋船，穿過窄瓶口後再把帆拉起。","parts":[
+      {"id":"waves","name":"海浪底座","material":"glass","alternatives":["stone"],"hours":3,"x":130,"y":0,"action":"paint"},
+      {"id":"hull","name":"船身","material":"wood","hours":6,"x":129,"y":10,"action":"saw"},
+      {"id":"deck","name":"甲板","material":"wood","hours":4,"x":130,"y":35,"action":"plane"},
+      {"id":"mast1","name":"後桅","material":"wood","hours":3,"x":77,"y":42,"action":"plane"},
+      {"id":"mast2","name":"主桅","material":"wood","hours":4,"x":130,"y":42,"action":"saw"},
+      {"id":"mast3","name":"前桅","material":"wood","hours":3,"x":182,"y":42,"action":"plane"},
+      {"id":"sails","name":"帆","material":"cloth","hours":6,"x":130,"y":43,"action":"sew"},
+      {"id":"ropes","name":"繩索","material":"cloth","hours":4,"x":130,"y":39,"action":"sew"}
+    ]}
+  ]
+}

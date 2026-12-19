@@ -2,6 +2,7 @@
 // 野外和瓶子用同一套模擬引擎，差別是：野外很寬、天氣自己會變、被抓走的生物會慢慢再來，
 // 小小人村莊一開始就蓋好（frozen：不擴建、不換時代）。瓶子裡的水、光、空氣則完全靠玩家。
 
+import { bridgeAt, DEEP, react } from "./people.js";
 import { rngChance, rngInt, rngNext, seedFrom } from "./rng.js";
 import { addEntity, createWorld } from "./world.js";
 
@@ -76,6 +77,7 @@ export function updateWeather(world, db, dtH) {
     wx.state = next;
     wx.left_h = pickRange(world, W.states[next].h);
   }
+  wx.pools=wx.state==="rain" || wx.rainAgo_h<W.after_rain_h ? db.wild.rain_pools : [];
 }
 
 /** 天氣讓光變暗的倍數（step.js 計算光照時用） */
@@ -94,7 +96,7 @@ export function respawnWild(world, db, dtH, isDay) {
   if (!R) return;
   const info = weatherInfo(world, db);
   const people = world.entities.filter(e => e.sp === "human" && !e.dead && !e.removed);
-  if (people.length < db.wild.village.target && rngChance(world, .35 * dtH)) {
+  if (people.length + (world.onContract??0) < db.wild.village.target && rngChance(world, .35 * dtH)) {
     const col = rngChance(world, .5) ? 0 : world.cols.length - 1;
     const h = addEntity(world, db, "human", { col, stage: "adult", state: "traveler" });
     if (h) h.mem.traveler = true;
@@ -213,6 +215,8 @@ export function detach(ent) {
 
 /** 把採集盒裡的個體放進另一個世界（瓶子）。uid 會重新編號，避免和瓶子裡的撞號 */
 export function releaseInto(world, db, ent, col) {
+  if (world.kind==="model") return null;
+  if (ent.sp==="human" && world.cols[col]?.pool>DEEP && !bridgeAt(world,col)) return null;
   const sp = db.species[ent.sp];
   if (!ent.dead && sp.capacity?.per_jar !== undefined) {
     const n = world.entities.filter((e) => e.sp === ent.sp && !e.dead && !e.removed).length;
@@ -228,6 +232,7 @@ export function releaseInto(world, db, ent, col) {
   ent.col = clamp(Math.round(col), 0, world.cols.length - 1);
   ent.origin = "player";
   world.entities.push(ent);
+  if (ent.sp==="human" && world.kind==="jar") react(world,db,ent,"arriving");
   if (!world.discovered.species[ent.sp]) world.discovered.species[ent.sp] = world.time;
   world.logSeq = (world.logSeq || 0) + 1;
   world.log.push({ seq: world.logSeq, t: world.time, ev: "released", uid: ent.uid, sp: ent.sp, col: ent.col, text: `把${sp.name}放進瓶子` });

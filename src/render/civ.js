@@ -11,12 +11,25 @@ export function buildingBox(b, cols, groundAt) {
   const kind = b.mem.upgrade ?? b.sp;
   const name = kind + "." + b.state;
   const info = spriteInfo(name) ?? {w:24,h:32};
-  const cx = Math.round((cols.left ?? INNER_LEFT) + (b.col + (b.mem.w || 1)/2) * cols.w);
+  const span=b.mem.w || (b.sp==="bp_bridge"?2:1);
+  const cx = Math.round((cols.left ?? INNER_LEFT) + (b.col + span/2) * cols.w);
   const x0 = cx - (info.w >> 1), x1 = x0 + info.w - 1;
   let base = FLOOR_Y;
   for (let x=x0; x<=x1; x++) base = Math.min(base, Math.round(groundAt(x)));
   const height = Math.round(info.h * (b.state === "ruin" ? .42 : b.state === "construct" ? .77 : 1));
   return { x0,x1,cx,base:base+2,height,name,sp:b.sp,state:b.state };
+}
+
+// 對應藍圖的拱形木板頂緣。魚缸沿用建圖時的最近鄰採樣。
+export function bridgeDeck(boxes,x) {
+  for (const b of boxes.values()) {
+    if (b.sp!=="bp_bridge" || b.state!=="done" || x<b.x0-1 || x>b.x1+1) continue;
+    const width=b.x1-b.x0+1;
+    const u=Math.max(0,Math.min(49,Math.floor((x-b.x0+.5)*50/width)));
+    const row=10+Math.round(((u-25)/25)**2*9);
+    return b.base-b.height+Math.ceil(row*b.height/24-.5);
+  }
+  return null;
 }
 
 export function drawBuildings(p, world, db, cols, groundAt, t, boxes, terrain) {

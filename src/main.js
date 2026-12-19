@@ -1,5 +1,8 @@
 // 遊戲進入點：載入資料 → 讀檔或建立新瓶子 → 每幀推進模擬並繪製。
-import { advanceGame, catchUpGame, catalog, checkGoals, collect, deliver, placeFromBox } from "./game/core.js";
+import { react } from "./sim/people.js";
+import { onShelf } from "./render/models.js";
+import { modelReport, addGarden, plantable } from "./game/models.js";
+import { goals, advanceGame, catchUpGame, catalog, checkGoals, collect, deliver, placeFromBox, syncCodex } from "./game/core.js";
 import { placePlan } from "./sim/workshop.js";
 import { createWorkshop } from "./ui/workshop.js";
 import { pickUp, releaseInto, weatherInfo, surfaceVisible, catchChance, civInfo, applyElement, effectiveScale, realMsToGameMin, gameDay, gameHour, offlineGameMinutes, summarize } from "./sim/index.js";
@@ -10,7 +13,7 @@ import { GIFTS, createRewardState, giftsLeft, useGift, pickHint } from "./game/r
 import { loadDb } from "./platform/data.js";
 import { newGame, loadSave, writeSave, clearSave, migrate } from "./platform/save.js";
 import { createSupply, remaining, consume } from "./platform/supply.js";
-import { loadSprites } from "./render/sprites.js";
+import { loadSprites, hasSprite } from "./render/sprites.js";
 import { Renderer } from "./render/renderer.js";
 import { W, H, TABLE_Y, makeCols } from "./render/layout.js";
 import { askConfirm } from "./ui/confirm.js";
@@ -59,7 +62,8 @@ async function boot() {
   const canvas = $("view");
   for (const view of [canvas, $("outdoors")]) { view.width = W; view.height = H; }
   const renderer = new Renderer(canvas, db);
-  renderer.cols = makeCols(jar.cols.length);
+  renderer.exhibits=player.exhibits;
+  if (jar.cols) renderer.cols = makeCols(jar.cols.length);
   const camera = new WildRenderer($("outdoors"), db);
   const current = () => outside ? wild : jar;
   const tick = min => advanceGame(game,db,min);
@@ -107,7 +111,7 @@ async function boot() {
     countOf: (id) => id.startsWith("mat_") ? player.bag[id.slice(4)]??0 : remaining(state.supply, db, id, state.dev.unlimited),
     onHover: (x) => (renderer.hoverX = x),
     onDrop(id, x, y) {
-      if (outside || state.busy || !elements.some(e => e.id === id)) return false;
+      if (outside || jar.kind==="model" || state.busy || !elements.some(e => e.id === id)) return false;
       if (id.startsWith("mat_")) {
         const key=id.slice(4);
         if (!deliver(game,key)) {toast("請先備妥建材，並選擇新式瓶子。");return false;}
@@ -142,6 +146,7 @@ async function boot() {
   const toastQueue = [];
   let toastShown = 0;
   function toast(text) {
+    if (toastQueue.includes(text)) return; // 同樣的提示已經在排隊，就不要重複疊兩個
     toastQueue.push(text);
     if (toastQueue.length > 4) {
       const extra = toastQueue.splice(3);
@@ -199,6 +204,7 @@ async function boot() {
     renderInfoCard(card,current(),db,ent.uid,{portrait,detail,snapshot:ent});
   }
   function observe(ent, detail = "", caught = false) {
+    if (!caught && ent.sp==="human") react(current(),db,ent,"look");
     observed = {ent,detail,caught};
     if (!outside) renderer.selected = ent.uid;
     card.scrollTop = 0;
@@ -223,7 +229,7 @@ async function boot() {
       updateHud();save();return;
     }
     const ent = placeFromBox(game,db,placing,col);
-    if (!ent) return toast(placing.sp==="human" ? "請選擇可蓋藍圖的新式瓶子。" : "這裡太擠或已達容量，請換位置或瓶子。");
+    if (!ent) return toast(placing.sp==="human" ? "請選養殖瓶的岸上或完工的橋面。" : "這裡太擠或已達容量，請換位置或瓶子。");
     renderer.noteDrop(ent.uid,Math.min(600,y));
     cancelPlacement();
     guideAction("release");
@@ -300,6 +306,8 @@ async function boot() {
       const r = canvas.getBoundingClientRect();
       const x = (clientX-r.left)*W/r.width, y = (clientY-r.top)*H/r.height;
       if (placing) return place(x,y);
+      if (onShelf(jar.kind==="model",x,y)) return openSheet("exhibits");
+      if (jar.kind==="model") return openSheet(y>420?"crew":"plans");
       const uid = renderer.hitTest(x,y);
       const ent = jar.entities.find(e => e.uid === uid);
       if (ent) observe(ent);
@@ -357,7 +365,7 @@ async function boot() {
     refresh(){tray.refresh();updateHud()},
     activate(){
       state.world=state.jar=jar=game.jar;
-      renderer.cols=makeCols(jar.cols.length);
+      if (jar.cols) renderer.cols=makeCols(jar.cols.length);
       switchScene(false);
       renderer.draw(jar,0,performance.now()/1000);
     },
@@ -377,8 +385,8 @@ async function boot() {
     closeCard();
     cancelPlacement();
     tray.clear();
-    if (["goals","shop","value","plans","album"].includes(mode)) workshop[mode]();
-    else if (mode === "codex") renderCodex(sheet, state.world, db, state.rewards.hints);
+    if (["goals","shop","value","plans","album","crew","exhibits"].includes(mode)) workshop[mode]();
+    else if (mode === "codex") renderCodex(sheet, { discovered: syncCodex(game) }, db, state.rewards.hints);
     else if (mode === "gift") renderGifts(sheet, state.rewards, state.supply, db, ads.kind);
     else if (mode === "backup") {
       renderBackup(sheet.querySelector(".body"), {
@@ -398,15 +406,21 @@ async function boot() {
     }
     else if (mode === "box") {
       const body = sheet.querySelector(".body");
-      body.innerHTML = `<h2>採集盒　${box.length}/${limit}</h2><p>${box.length ? "盒內時間暫停。選一個，再點瓶內的位置。" : "還是空的，到外面採集吧！"}</p><div class="collection"></div>`;
+      body.innerHTML = `<h2>採集盒　${box.length}/${limit}</h2><p>${box.length ? jar.kind==="model"?"選一株苔蘚或花，放入施工中小屋的小花園。":"盒內時間暫停。選一個，再點瓶內的位置。" : "還是空的，到外面採集吧！"}</p><div class="collection"></div>`;
       for (const ent of box) {
         const b = document.createElement("button");
         const sp=db.species[ent.sp], st=sp.stages[ent.stage];
         const label=st.label||db.labels.stages[st.stage];
         const title=ent.sp==="tree" && label ? label : sp.name+(label?" · "+label:"");
         b.title=sp.desc;
-        b.append(iconCanvas(ent.sp==="tree" && st.stage==="seed"?"acorn":ent.sp),title);
+        // 圖示照實際的階段畫（枯萎的花就是枯萎的樣子）
+        const stageIcon = [`${ent.sp}.${st.stage}`, `${ent.sp}.${st.stage}.idle`].find(hasSprite);
+        b.append(iconCanvas(ent.sp==="tree" && st.stage==="seed"?"acorn":stageIcon ?? ent.sp),title);
         b.onclick = () => {
+          if (jar.kind==="model") {
+            if (!plantable(ent) || !addGarden(game,ent)) return toast("模型瓶只接受施工中小屋的花或苔蘚。其他生物請放入養殖瓶。");
+            switchScene(false);toast("已種進小花園，品質加 10 分。");return;
+          }
           switchScene(false);
           placing = ent;
           $("placing").textContent = `點瓶內放入${title}　✕`;
@@ -428,7 +442,11 @@ async function boot() {
           else if (ent.sp === "human") releaseInto(wild, db, ent, ent.seed % 2 ? 0 : wild.cols.length - 1);
           toast(`已丟掉${title}`);
           save();
+          // 留在採集盒頁面，方便一個接一個丟（重畫列表，捲動位置不變）
+          const scroll = sheet.querySelector(".body").scrollTop;
+          sheetMode = null;
           openSheet("box");
+          sheet.querySelector(".body").scrollTop = scroll;
         };
         const row = document.createElement("div");
         row.className = "boxRow";
@@ -440,6 +458,9 @@ async function boot() {
     sheet.hidden = false;
   };
   for (const mode of ["goals","shop","plans","album","value"]) $(mode+"Btn").onclick=()=>openSheet(mode);
+  $("projectBtn").onclick=()=>openSheet("plans");
+  $("crewBtn").onclick=()=>openSheet("crew");
+  $("exhibitsBtn").onclick=()=>openSheet("exhibits");
   $("codexBtn").onclick = () => openSheet("codex");
   $("journalBtn").onclick = () => openSheet("journal");
   sheet.querySelector(".close").onclick = () => { sheet.hidden = true; sheetMode = null; };
@@ -461,6 +482,12 @@ async function boot() {
     zoom.reset();
     for (const id of ["outdoors","tools","west","east","weather"]) $(id).hidden = !outside;
     for (const id of ["view","care","tray","shelf","plansBtn","valueBtn"]) $(id).hidden = outside;
+    const model=!outside && jar.kind==="model";
+    stage.classList.toggle("model",model);
+    $("modelBar").hidden=!model;
+    $("plansBtn").textContent=model?"模型藍圖":"藍圖";
+    $("tray").hidden=outside || model;
+    $("care").hidden=outside || jar.kind!=="jar";
     $("workbar").classList.toggle("wild",outside);
     tray.refresh();
     $("outside").classList.toggle("on",outside);
@@ -522,7 +549,7 @@ async function boot() {
       });
       wild.toasts.length = 0;
       camera.actors.lastSeq = wild.logSeq;
-      state.world.toasts.length = 0; // 摘要會列出新發現，不再一個個跳提示
+      if (state.world.kind!=="model") state.world.toasts.length = 0; // 摘要會列出新發現，不再一個個跳提示
       renderer.actors.lastSeq = state.world.logSeq; // 不重播離線期間的捕食演出
       if (info.gameMin >= db.config.offline.min_summary_min) renderSummary(summaryEl, summarize(state.world, db, info), { title, sub });
       tray.refresh();
@@ -569,7 +596,7 @@ async function boot() {
       workshop.shelf();
     }
     $("coins").textContent="● "+player.coins;
-    $("goalsBtn").textContent="📋 目標 "+player.done.length+"/8";
+    $("goalsBtn").textContent="📋 目標 "+player.done.length+"/"+goals.length;
     const invite=$("tools").querySelector('[data-tool="invite"]');
     invite.classList.toggle("locked",!player.invite);
     invite.lastChild.textContent=player.invite?"邀請信":"購買邀請信";
@@ -578,6 +605,22 @@ async function boot() {
     const wx = weatherInfo(wild,db);
     const icon = { clear: h<6 || h>=19 ? "☾" : "☀", cloudy:"☁", rain:"☂" };
     $("weather").textContent = `${icon[wx.state]} ${wx.name}`;
+    const hh = String(Math.floor(h)).padStart(2, "0"), mm = String(Math.floor((h % 1) * 60)).padStart(2, "0");
+    const ci = civInfo(w, db);
+    $("clock").textContent = `第 ${gameDay(w) + 1} 天　${hh}:${mm}${ci ? `　${ci.icon}${ci.pop}` : ""}`;
+    $("clock").title = ci ? `${ci.name}・${ci.pop} 人` : "";
+    if (jar.kind==="model") {
+      const {status,kit,part}=modelReport(jar,db),a=jar.project;
+      $("modelState").textContent=w===jar && jar.unpaid?"工資不足，請補足金幣":kit?
+        [kit.name,a.index+"/"+kit.parts.length,part?.name,status].filter(Boolean).join(" · "):status;
+      $("modelProgress").value=a?(a.index+(part?a.work/part.hours:0))/kit.parts.length:0;
+      $("crewBtn").textContent="雇用工匠 "+jar.crew.length+"/3";
+      $("exhibitsBtn").textContent="展示品 "+player.exhibits.length;
+      if (!cardPressed) refreshCard();
+      $("envInfo").textContent="模型瓶 · "+status;
+      $("log").textContent=jar.log.slice(-5).map(l=>l.text).join("　");
+      return;
+    }
     const cfg = db.config.jar;
     const air = jar.env.oxygen ?? cfg.oxygen.start;
     const water = jar.cols.reduce((sum,c)=>sum+c.water,0)/jar.cols.length;
@@ -601,10 +644,6 @@ async function boot() {
     const pond = jar.cols.reduce((sum,c)=>sum+(c.pool||0),0);
     $("waterLight").textContent = `水分 ${Math.round(water)}${pond > 5 ? "・水池" : ""}　光照 ${Math.round(light)}${sunLight > 4 ? " ☀" : ""}`;
     $("warning").textContent = [air<cfg.oxygen.bad_at && "缺氧，請種植物", (jar.env.light_day ?? 99)<cfg.dark.light_day_below && "太暗，請開檯燈", water<15 && "太乾，請澆水"].filter(Boolean).join("・");
-    const hh = String(Math.floor(h)).padStart(2, "0"), mm = String(Math.floor((h % 1) * 60)).padStart(2, "0");
-    const ci = civInfo(w, db);
-    $("clock").textContent = `第 ${gameDay(w) + 1} 天　${hh}:${mm}${ci ? `　${ci.icon}${ci.pop}` : ""}`;
-    $("clock").title = ci ? `${ci.name}・${ci.pop} 人` : "";
     if (!$("dev").hidden) {
       const e = w.env, avg = (k) => (w.cols.reduce((a, c) => a + c[k], 0) / w.cols.length).toFixed(0);
       $("envInfo").textContent = `濕度 ${e.humidity.toFixed(0)}　光照 ${e.light.toFixed(0)}　平均水 ${avg("water")}　平均養分 ${avg("nutrients")}　個體 ${w.entities.length}`;
@@ -631,7 +670,8 @@ async function boot() {
       delete state.world.gentle;
 
     }
-    for (const t of state.world.toasts.splice(0)) toast(t.text);
+    for (const w of game.jars) if(w===jar || w.kind==="model")
+      for (const t of w.toasts.splice(0)) toast((w===jar?"":"模型瓶 "+(game.jars.indexOf(w)+1)+" · ")+t.text);
     const active = outside ? camera : renderer;
     active.draw(current(), dt, now / 1000);
     if (observed && portrait.isConnected) closeup.draw(portrait,observed.ent,current(),now/1000);

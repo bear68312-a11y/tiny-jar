@@ -25,6 +25,7 @@ export function migrate(save,db) {
       jar.civ ??= {food:0,store:{}};
       jar.civ.store ??= {};
     }
+    if (jar.kind==="model") continue;
     jar.capMul ??= jar.cols.length/db.config.cols;
     jar.started ??= db.config.start_hour*60;
     jar.pendingMin ??= 0;
@@ -39,6 +40,7 @@ export function migrate(save,db) {
       for (const e of wild.entities) if (db.civ.buildings[e.sp]) e.state = "done";
     }
   }
+  if (jars.some(j=>j.kind==="model")) wild.onContract=jars.reduce((n,w)=>n+(w.crew?.length??0),0);
   const gap = first.time-wild.time;
   if (gap > 0 && gap <= 3*1440) advance(wild,db,gap);
   wild.time = first.time;

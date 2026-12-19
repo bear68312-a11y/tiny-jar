@@ -63,6 +63,10 @@ export class WildRenderer extends Renderer {
     this.width=n*STEP;
     this.cols={n,w:STEP,left:0,right:this.width,outdoor:true,center:i=>(i+.5)*STEP};
     this.terrain={pud:new Uint8Array(this.width)};
+    this.poolY=x=>{
+      const u=meadowX(x);
+      return Y+38+Math.round(8*Math.sin(u/62)+6*Math.cos(u/37));
+    };
     this.groundAt=x=>Y+5+Math.round(3*Math.sin(x/98)+2*Math.cos(x/34));
     this.zoom=1;
     this.center=START;
@@ -107,9 +111,9 @@ export class WildRenderer extends Renderer {
     frame.light.set(this.bg.light);
     const p=painterFor(frame);
     if (rain || wx.afterRain) {
-      for (let x=Math.floor(left/119)*119+42;x<left+W+16;x+=119) {
-        const u=meadowX(x);
-        const y=Y+38+Math.round(8*Math.sin(u/62)+6*Math.cos(u/37));
+      for (const col of world.weather.pools??this.db.wild.rain_pools) {
+        const x=this.cols.center(col),y=this.poolY(x);
+        if (x<left-24 || x>left+W+24) continue;
         blit(p,"prop.puddle",x,y);
         if (rain) {
           const k=mod(t*1.8+x*.13,1), r=Math.round(k*9);

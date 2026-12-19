@@ -1,3 +1,4 @@
+import { modelPanels } from "./models.js";
 import { askConfirm } from "./confirm.js";
 import { buy, catalog, goals, reward, quote, sell, deliver, switchJar } from "../game/core.js";
 import { materialText, missing } from "../sim/workshop.js";
@@ -62,6 +63,7 @@ async function compact(album,force=false) {
 
 export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,toast,busy}) {
   const p=game.player, goods=catalog(db);
+  const model=modelPanels({game,db,body,save,refresh,toast,busy,node,button,row,shop});
   let tab="藍圖";
   function shop(reset=false,category=tab) {
     tab=category;
@@ -75,14 +77,15 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
     }
     body.append(tabs,node("p",{
       藍圖:"買一次就能重複使用。打開「藍圖」選擇工地。",
-      材料:"買好後，從下方素材列拖進瓶子，或在「藍圖」一次送入。",
+      材料:"養殖瓶可拖入建材，模型瓶會自動從背包領料。",
+      模型:"模型瓶專用的永久藍圖。購買後到模型工作桌選擇開工。",
       植物:"購入後在採集盒選取，再點想種的位置。",
       生物:"購入後先住在採集盒。請準備好棲地再放入。",
-      瓶子:"桌上有 "+game.jars.length+" / 4 個瓶子。所有瓶子都會繼續過日子。",
+      瓶子:"前三款是養殖瓶，模型瓶附工作桌。桌上有 "+game.jars.length+" / 4 個瓶子。所有瓶子都會繼續過日子。",
       工具:"購買後永久生效。到外面選擇工具。",
     }[tab],"sub"));
     for (const item of goods[tab]) {
-      const owned = db.plans[item.id] ? p.plans.includes(item.id) : tab==="工具" && p[item.id];
+      const owned = db.kits[item.id] ? p.modelPlans.includes(item.id) : db.plans[item.id] ? p.plans.includes(item.id) : tab==="工具" && p[item.id];
       const controls=node("div",null,"rowActions");
       const purchase=qty=>{
         if(busy())return;
@@ -90,17 +93,18 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
         if(error){toast(error);return}
         refresh();save();shop();
         if (item.sp) toast(item.name+"已放進採集盒");
-        if (item.cols) toast("回到房間，點桌上縮圖切換瓶子。");
+        if (item.cols || item.id==="model") toast("回到房間，點桌上縮圖切換瓶子。");
       };
       const gift=item.id==="bp_tent" && !owned;
-      controls.append(button(owned?"已擁有":gift?"入住贈禮":item.price+" 金",()=>purchase(1),gift||owned||item.price>p.coins||item.cols&&game.jars.length>=4));
+      controls.append(button(owned?"已擁有":gift?"入住贈禮":item.price+" 金",()=>purchase(1),gift||owned||item.price>p.coins||(item.cols||item.id==="model")&&game.jars.length>=4));
       if(item.key) controls.append(button("5 件 "+item.price*5+" 金",()=>purchase(5),item.price*5>p.coins));
-      row(body,item,controls,db.plans[item.id] ? description(db,item) : item.key ? "背包 "+(p.bag[item.key]??0)+" 件" : "");
+      row(body,item,controls,db.kits[item.id]?item.parts.length+" 件 · 基本價 "+item.value+" 金":db.plans[item.id] ? description(db,item) : item.key ? "背包 "+(p.bag[item.key]??0)+" 件" : "");
     }
     body.scrollTop=top;
   }
 
   function plans() {
+    if (game.jar.kind==="model") return model.plans();
     const w=game.jar, ci=civInfo(w,db);
     body.replaceChildren(node("h2","藍圖與庫存"));
     if(w.kind!=="jar") {
@@ -138,6 +142,7 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
   function value() {
     const report=quote(game,db);
     refresh();save();
+    if (game.jar.kind==="model") return model.value(report);
     body.replaceChildren(node("h2","估價　"+report.score+" 金幣"));
     for(const s of report.sections) {
       const part=node("section",null,"scorePart");
@@ -154,13 +159,19 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
     const name=node("input");name.placeholder="替作品命名（可留空）";name.maxLength=32;
     const keep=node("input");keep.type="checkbox";
     const label=node("label");label.append(keep," 保留土層與養分");
+    const kind=node("select");
+    for (const [v,title] of [["jar","養殖瓶"],["model","模型瓶"]]) {
+      const opt=node("option",title);opt.value=v;kind.append(opt);
+    }
+    kind.onchange=()=>{label.hidden=kind.value==="model";keep.checked=false};
+    const swap=node("label");swap.append("換成 ",kind);
     const submit=button("賣出這一瓶",async()=>{
       if(busy())return;
       const now=quote(game,db);
       if(!now.sellable){value();toast("空瓶無法出售。");return}
-      if(!(await askConfirm("確定以 "+now.score+" 金幣賣出這一瓶？瓶內居民、建築和庫存都會移走，"+(keep.checked?"只保留土。":"換成空瓶。")+"照片會存入作品集。",{ok:"賣出",danger:true})))return;
+      if(!(await askConfirm("確定以 "+now.score+" 金幣賣出這一瓶？瓶內居民、建築和庫存都會移走，"+(kind.value==="model"?"換成模型瓶。":keep.checked?"只保留土。":"換成空養殖瓶。")+"照片會存入作品集。",{ok:"賣出",danger:true})))return;
       const image=photo($("view"));
-      if(!sell(game,db,{confirmed:true,keepSoil:keep.checked,photo:image,name:name.value,date:new Date().toLocaleDateString("zh-TW")}))return;
+      if(!sell(game,db,{confirmed:true,kind:kind.value,keepSoil:keep.checked,photo:image,name:name.value,date:new Date().toLocaleDateString("zh-TW")}))return;
       activate(game.active);
       toast("售出獲得 "+now.score+" 金幣，照片已收進作品集。");
       try {
@@ -169,12 +180,13 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
       } catch {toast("無法縮小照片，請檢查儲存空間。")}
     });
     submit.classList.add("danger");
-    const sale=node("div",null,"sale");sale.append(name,label,submit);
+    const sale=node("div",null,"sale");sale.append(name,swap,label,submit);
     body.append(sale);
   }
 
   function album() {
     body.replaceChildren(node("h2","作品集　"+p.portfolio.length+" 件"));
+    body.append(button("展示品 · "+p.exhibits.length,model.exhibits));
     if(!p.portfolio.length)body.append(node("p","賣出第一瓶後，這裡會留下它的照片、名稱與成交紀錄。"));
     const grid=node("div",null,"album");
     for(const a of [...p.portfolio].reverse()) {
@@ -187,7 +199,7 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
 
   function listGoals() {
     const next=goals.findIndex((_,i)=>!p.done.includes(i));
-    body.replaceChildren(node("h2","目標　"+p.done.length+" / 8"),node("p","每項完成時自動獲得 "+reward+" 金幣。"));
+    body.replaceChildren(node("h2","目標　"+p.done.length+" / "+goals.length),node("p","每項完成時自動獲得 "+reward+" 金幣。"));
     for(const [i,[title,tip]] of goals.entries()){
       const done=p.done.includes(i),li=node("section",null,"scorePart"+(i===next?" next":""));
       const status=done?"✓ ":i===next?"下一步　":(i+1)+". ";
@@ -200,9 +212,10 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
   // 每瓶共用一個離屏繪圖器，縮圖只在內容或遊戲時間變動時重拍。
   let key="",preview;
   function shelf() {
+    if(game.jar.kind==="model") model.sync();
     const root=$("shelf");
     if(root.hidden)return;
-    const next=game.active+"|"+game.jars.map(w=>[w.seed,Math.floor(w.time/60),w.entities.length,w.lamp,w.logSeq].join("/")).join("|");
+    const next=game.active+"|"+game.jars.map(w=>[w.seed,Math.floor(w.time/60),w.project?.index,w.crew?.length,w.entities.length,w.lamp,w.logSeq].join("/")).join("|");
     if(next===key)return;
     key=next;
     root.replaceChildren();
@@ -211,7 +224,7 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
     for (const [i,w] of game.jars.entries()){
       const b=button("",()=>{if(!busy()&&switchJar(game,i))activate(i)});
       b.classList.toggle("on",i===game.active);
-      b.title=(i+1)+" · "+goods.瓶子.find(x=>x.cols===w.cols.length)?.name+"（"+w.cols.length+" 欄）";
+      b.title=w.kind==="model"?(i+1)+" · 模型瓶":(i+1)+" · "+goods.瓶子.find(x=>x.cols===w.cols.length)?.name+"（"+w.cols.length+" 欄）";
       b.setAttribute("aria-label",b.title);
       const pic=node("canvas");pic.width=52;pic.height=62;
       preview.draw(w,0,1);
@@ -221,5 +234,5 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
       root.append(b);
     }
   }
-  return {shop,plans,value,album,goals:listGoals,shelf};
+  return {shop,plans,value,album,goals:listGoals,shelf,crew:model.crew,exhibits:model.exhibits};
 }

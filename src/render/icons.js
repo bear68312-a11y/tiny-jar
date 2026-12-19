@@ -12,7 +12,7 @@ const aliases = {
 
 // 用原圖的錨點置中，圖鑑未發現的物種僅保留剪影。
 export function iconCanvas(id, opts = {}) {
-  const name = aliases[id] ?? ["icon."+id, "prop."+id, id+".adult.idle", id+".done"].find(hasSprite);
+  const name = aliases[id] ?? ["icon."+id, "prop."+id, id+".adult.idle", id+".done", id, id+".idle"].find(hasSprite);
   const info = spriteInfo(name);
   const size = info ? Math.max(16, info.w, info.h) + 2 : 18;
   const f = createFrame(size, size), p = painterFor(f);

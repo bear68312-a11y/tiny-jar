@@ -3,6 +3,7 @@
 //   誕生條件 → 每個小人的工作（behaviors 呼叫 humanAct）→ 糧食與人口 → 建築規劃 → 時代前進或倒退 → 空氣污染。
 // 參數全部在 data/civ.json。
 
+import { walkTo, pastime } from "./people.js";
 import { addEntity, emit, killEntity, livingOf } from "./world.js";
 import { rngNext, rngChance } from "./rng.js";
 
@@ -292,11 +293,7 @@ export function humanAct(world, db, ent, b, dtH) {
   if (!civ || civ.lost || !db.civ) { ent.state = "play"; return; }
   const C = db.civ, W = C.work;
   const n = world.cols.length;
-  const move = (to) => {
-    if (to > ent.col) ent.col += 1;
-    else if (to < ent.col) ent.col -= 1;
-    return ent.col === to;
-  };
+  const move = to => walkTo(world,ent,to);
   const home = homeOf(world, db, ent);
 
   const shy = ent.mem.shyUntil > world.time || (ent.state === "shy" && home && home.col !== ent.col);
@@ -307,6 +304,8 @@ export function humanAct(world, db, ent, b, dtH) {
     return;
   }
 
+  if (world.kind!=="wild" && world.reactions?.some(r=>r.uid===ent.uid)) return;
+  if (world.kind==="wild" && pastime(world,db,ent,!!ent.mem.fun || ent.stage===0 || isNight(world) || !(ent.mem.jobT>dtH))) return;
   // 晚上回家睡覺
   if (isNight(world)) {
     const hc = home ? home.col : ent.col;
@@ -316,7 +315,7 @@ export function humanAct(world, db, ent, b, dtH) {
   }
   if (ent.stage === 0) { // 小孩在家附近玩
     ent.state = "play";
-    if (rngNext(world) < 0.3) ent.col = clamp(ent.col + (rngNext(world) < 0.5 ? -1 : 1), 0, n - 1);
+    if (rngNext(world) < 0.3) move(clamp(ent.col + (rngNext(world) < 0.5 ? -1 : 1), 0, n - 1));
     return;
   }
 

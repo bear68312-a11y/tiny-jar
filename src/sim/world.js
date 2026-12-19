@@ -1,6 +1,7 @@
 // 世界狀態：建立新瓶子、放入元素、新增個體、記錄事件。
 // 世界是純資料（可以直接 JSON 存檔），所有邏輯都在函式裡。
 
+import { react } from "./people.js";
 import { rngNext, seedFrom } from "./rng.js";
 
 export const SAVE_VERSION = 2;
@@ -139,6 +140,7 @@ function ensurePuddle(world, db, col, amount) {
 
 /** 玩家放入元素。col 是瓶內欄位（0 = 最左）。回傳新增的個體（可能是空陣列）；失敗回傳 null。 */
 export function applyElement(world, db, elementId, col) {
+  if (world.kind==="model") return null;
   const el = db.elements[elementId];
   if (!el) throw new Error(`沒有元素「${elementId}」`);
   const c = db.config;
@@ -193,6 +195,7 @@ export function applyElement(world, db, elementId, col) {
       break;
     }
     case "add_water":
+      for (const h of livingOf(world,"human")) if (Math.abs(h.col-col)<=1) react(world,db,h,"water",col);
       // 瓶子（jar）的水可以超過土能吸的量，多的變成地表積水，會流到低處積成水池
       // 瓶子每次澆的水比較少（jar_amount），比較不容易一下子就淹水
       const amount = world.kind === "jar" ? ef.jar_amount ?? ef.amount : ef.amount;

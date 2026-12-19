@@ -1,4 +1,5 @@
 // 瓶內工坊只處理玩家排定的工程。物資由共用背包送入各瓶，再由工人送到工地。
+import { pastime, walkTo, workSpot } from "./people.js";
 import { addEntity, emit, livingOf } from "./world.js";
 
 export const hasPool = col => (col.pool ?? 0) > 8;
@@ -70,7 +71,8 @@ function gather(w, db, h, shortage, dt) {
     const col = id === "brick" ? w.cols.findIndex(c => c.soil >= 2.25) : source?.col;
     if (col == null || col < 0) continue;
     h.state = {wood:"chop", stone:"mining", brick:"brick"}[id];
-    if (h.col !== col) { h.col += Math.sign(col-h.col); return; }
+    const spot=workSpot(w,h,col);
+    if (h.col !== spot) { walkTo(w,h,spot); return; }
     const m = h.mem;
     m.effort = (m.material === id ? m.effort : 0) + dt;
     m.material = id;
@@ -91,19 +93,20 @@ function gather(w, db, h, shortage, dt) {
 
 function work(w, db, h, site, dt) {
   const b = db.plans[site.sp], m = site.mem, store = w.civ.store;
+  const spot=workSpot(w,h,site.col,b.w);
   const todo = Object.keys(b.cost).filter(k => (m.delivered[k] ?? 0) < b.cost[k]);
   if (todo.length) {
     // 一趟搬同種材料，抵達後才扣庫存，離開的工人不會帶走材料。
     const id = todo.find(k => store[k] > 0);
     if (!id) return gather(w,db,h,missing(w,db,site),dt);
     h.state = "carry";
-    if (h.col !== site.col) { h.col += Math.sign(site.col-h.col); return; }
+    if (h.col !== spot) { walkTo(w,h,spot); return; }
     const n = Math.min(store[id], b.cost[id] - (m.delivered[id] ?? 0), 4);
     store[id] -= n;
     m.delivered[id] = (m.delivered[id] ?? 0) + n;
     return;
   }
-  if (h.col !== site.col) { h.state = "carry"; h.col += Math.sign(site.col-h.col); return; }
+  if (h.col !== spot) { h.state = "carry"; walkTo(w,h,spot); return; }
   h.state = "build";
   m.work += dt * (h.stage === 0 ? .5 : 1);
   site.stock = Math.min(1,m.work / b.work);
@@ -152,10 +155,11 @@ export function updateWorkshop(w, db, dt) {
       w.toasts.push({text:db.events.resident_left.log});
       continue;
     }
+    if (pastime(w,db,h,!hungry && (w.env.light<3 || site?.state!=="construct"))) continue;
     if (m.mood < 35) { h.state = "unhappy"; continue; }
     if (w.env.light < 3) {
       h.state = "sleep";
-      if (home) h.col = home.col;
+      if (home && !walkTo(w,h,home.col)) h.state="walk_home";
     } else if (site?.state === "construct") work(w, db, h, site, dt);
     else h.state = h.stage === 0 ? "play" : "idle";
   }
