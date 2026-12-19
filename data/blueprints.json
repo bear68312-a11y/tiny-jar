@@ -55,6 +55,21 @@
     { "id": "bp_castle",      "name": "城堡塔樓",   "w": 2, "cost": { "stone": 30, "metal": 2, "cloth": 2 },   "work": 70, "price": 350, "value": 460, "theme": ["fairytale"],        "desc": "圓塔、城垛和旗子，童話瓶的主角。", "need": { "pop": 5 } },
     { "id": "bp_observatory", "name": "天文台",     "w": 2, "cost": { "brick": 18, "metal": 6, "glass": 4 },   "work": 80, "price": 420, "value": 520, "theme": ["town", "night"],    "desc": "圓頂會打開，晚上望遠鏡對著星星。", "need": { "pop": 5 } }
   ],
+  "theme_match": {
+    "_note": "風格搭配：主題要配什麼才加分。值是物種 id，或 pool（有水池）、bloom（有開花）。每配到一樣 +10，最多 +30。",
+    "camp": ["tree", "firefly", "pool"],
+    "forest": ["tree", "mushroom", "moss", "beetle"],
+    "village": ["tree", "bloom", "bee", "pool"],
+    "farm": ["bee", "bloom", "earthworm"],
+    "garden": ["bloom", "butterfly", "bee"],
+    "fairytale": ["firefly", "mushroom", "bloom"],
+    "water": ["pool", "frog", "snail"],
+    "sea": ["pool", "frog"],
+    "town": ["tree", "bloom"],
+    "japan": ["tree", "moss", "pool"],
+    "classic": ["pool", "tree"],
+    "night": ["firefly"]
+  },
   "themes": {
     "camp": "露營", "forest": "森林小屋", "village": "田園村莊", "farm": "農場", "garden": "花園",
     "fairytale": "童話", "water": "水邊", "sea": "海港", "town": "小鎮", "japan": "和風", "classic": "經典瓶中模型", "night": "星空夜景"

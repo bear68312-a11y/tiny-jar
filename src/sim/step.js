@@ -35,8 +35,10 @@ function updateEnvironment(world, db, dtH) {
   const base = jar
     ? J.room_light
     : (c.env.light_base + env.sunBoost) * (world.kind === "wild" ? weatherLightMul(world, db) : 1);
-  // 瓶子曬太陽：搬到窗邊（白天全亮，晚上是暖色補光，至少 night_frac），效果立刻看得到
-  env.sunLight = jar && env.sunHours > 0 ? J.sun.light * Math.max(J.sun.night_frac, daylight) : 0;
+  // 瓶子放在窗邊：外面白天出太陽，陽光就會照進來（跟外面的天氣連動，晴天最亮、雨天幾乎沒有）。
+  // world.outside 由遊戲每一步同步外面的天氣；沒有外面世界時（單獨測試）就沒有日照。
+  const sunK = jar && world.outside ? (J.sun.weather[world.outside] ?? 0) * daylight : 0;
+  env.sunLight = J ? J.sun.light * sunK : 0;
   // env.light 是「自然光」，用來判斷白天晚上（動物作息、夜光）；
   // 檯燈是人工光，日夜都一樣亮，另外記在 env.lamp，只加在植物和動物實際照到的光上
   env.light = base * Math.max(floor, daylight);
@@ -62,26 +64,30 @@ function updateEnvironment(world, db, dtH) {
     for (let i = 0; i < cols.length; i++) cols[i].water = Math.max(0, cols[i].water + flux[i]);
   }
   // 蒸發 → 瓶內水氣；水氣凝結 → 平均回到各欄（密閉瓶子的水循環）
-  const sunOn = env.sunBoost > 0 || env.sunLight > 0;
-  const sunEvap = jar ? J.sun.evap_mul : w.sun_evap_mul ?? 3;
-  const sunLeak = jar ? J.sun.leak_mul : w.sun_leak_mul ?? 5;
+  // 瓶子：日照越強蒸發越快（照日照強度內插）；其他種類沿用「有陽光加成就乘上倍率」
+  const sunFrac = jar ? env.sunLight / J.sun.light : env.sunBoost > 0 ? 1 : 0;
+  const sunEvap = 1 + ((jar ? J.sun.evap_mul : w.sun_evap_mul ?? 3) - 1) * sunFrac;
+  const sunLeak = 1 + ((jar ? J.sun.leak_mul : w.sun_leak_mul ?? 5) - 1) * sunFrac;
   let evaporated = 0;
   for (let i = 0; i < cols.length; i++) {
     const k = cols[i];
     const hold = k.soil > 0 ? 1 - w.soil_hold : 1;
     // 蒸發量和水量成正比（水面越大蒸發越多），白天較多、夜晚仍有一些；地表積水不受土壤保水影響
     const lightFactor = w.evap_night + (1 - w.evap_night) * Math.min(2, (env.light + env.sunLight) / w.evap_light_ref);
-    const sunDry = sunOn ? sunEvap : 1;
     const pool = jar ? Math.min(k.water, k.pool || 0) : 0;
-    // 地表積水直接曬到空氣，蒸發得比土裡的水快（pool_evap_mul）
-    const exposed = pool * (w.pool_evap_mul ?? 1) + (k.water - pool) * hold;
-    const ev = Math.min(k.water, exposed * Math.min(1, w.evap_frac_per_h * dtH * lightFactor * sunDry));
+    // 土裡的水：依水量比例蒸發。地表積水：蒸發量看「水面」而不是水量——
+    // 每欄的水面一樣大，所以深的水池（水多）要很久才乾，攤在平地上的薄薄一層水很快就乾。
+    // 被水蓋住的土不會直接曬到空氣，只有水面在蒸發
+    const covered = pool > 0.5;
+    const soilEv = covered ? 0 : (k.water - pool) * hold * Math.min(1, w.evap_frac_per_h * dtH * lightFactor * sunEvap);
+    const poolEv = jar ? Math.min(pool, w.pool_evap_per_h * dtH * lightFactor * sunEvap) : 0;
+    const ev = Math.min(k.water, soilEv + poolEv);
     k.water -= ev;
     evaporated += ev;
   }
   env.vapor += evaporated;
   // 瓶蓋不是完全密封，水氣會慢慢散失；曬太陽時瓶子變熱，水氣散得快很多，多餘的水才真的會離開瓶子
-  env.vapor -= env.vapor * Math.min(1, w.vapor_leak_per_h * dtH * (sunOn ? sunLeak : 1));
+  env.vapor -= env.vapor * Math.min(1, w.vapor_leak_per_h * dtH * sunLeak);
   const condensed = env.vapor * Math.min(1, w.condense_per_h * dtH);
   env.vapor -= condensed;
   for (const k of cols) if (k.water < w.max) k.water = Math.min(w.max, k.water + condensed / cols.length);
@@ -352,7 +358,8 @@ export function stepWorld(world, db) {
     ent.age_h += dtH;
     if (world.kind === "jar" && ent.sp === "tree" && ent.stage < sp.stageIndex.mature &&
         treeProblem(world, db, ent)) scratch.growth = 0;
-    ent.stageH += dtH * scratch.growth;
+    // 枯萎是「走向死亡」的階段，不需要好的生長條件也會繼續，免得枯掉的花永遠留在原地
+    ent.stageH += dtH * (sp.stages[ent.stage].stage === "withered" ? 1 : scratch.growth);
     // 生命階段前進（一步內最多前進一個階段，避免離線快轉時跳過事件）
     const st = sp.stages[ent.stage];
     if (ent.stageH >= st.duration_h) {

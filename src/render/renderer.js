@@ -109,7 +109,7 @@ export class Renderer {
     if (this.cols.n !== world.cols.length) this.cols = makeCols(world.cols.length);
     const db = this.db;
     const hour = gameHour(world);
-    const sunOn = world.env.sunBoost > 0 || world.env.sunLight > 0;
+    const sunOn = world.env.sunBoost > 0 || world.env.sunLight > 8;
     // 開關立即生效，舊存檔若沒有開關則讀環境中的人工光。
     const lamp = world.lamp ?? (world.env.lamp > 0);
     const key = Math.floor(world.time/10)*4 + 2*Number(lamp) + Number(sunOn);
@@ -242,7 +242,8 @@ export class Renderer {
       if (g.pool) blit(p,"prop.puddle",g.x,g.y+6,{alpha:.28});
     }
     this.actors.draw(p, world, db, dt, t, this.geo, "rest");
-    if (world.kind === "jar" && (world.env.sunLight > 0 || world.env.sunHours > 0)) drawSunbeams(p, this.terrain, t, Math.min(1, world.env.sunHours / 1.5));
+    // 窗外出太陽時，光束跟日照強度一起變亮變暗
+    if (world.kind === "jar" && world.env.sunLight > 2) drawSunbeams(p, this.terrain, t, Math.min(1, world.env.sunLight / db.config.jar.sun.light));
   }
 
   /** 植物、苔蘚、石頭、蘑菇、落葉、遺體；同時收集「位置資訊」給動物使用 */

@@ -51,14 +51,17 @@ export function appraise(w,db) {
   }));
   const themes = {};
   for (const e of buildings) for (const tag of db.plans[e.sp].theme) themes[tag]=(themes[tag]??0)+1;
-  const matches = tag => tag === "forest" && kinds.includes("tree") ||
-    ["water","sea"].includes(tag) && (pool || kinds.includes("frog")) ||
-    tag === "night" && kinds.includes("firefly");
-  const [tag,n] = Object.entries(themes).sort(([a,x],[b,y]) => y-x || Number(matches(b))-Number(matches(a)))[0] ?? ["",0];
+  // 主題搭配：看 blueprints.json 的 theme_match，配到幾樣就加幾次分（每樣 +10，最多 +30）
+  const want = db.blueprints.theme_match ?? {};
+  const has = (k) => k === "pool" ? pool : k === "bloom" ? plants.some(e => isBloom(e,db)) : kinds.includes(k);
+  const nameOf = (k) => k === "pool" ? "水池" : k === "bloom" ? "開花" : db.species[k]?.name ?? k;
+  const matched = (tag) => (want[tag] ?? []).filter(has);
+  const [tag,n] = Object.entries(themes).sort(([a,x],[b,y]) => y-x || matched(b).length-matched(a).length)[0] ?? ["",0];
   const percent = 15*Math.max(0,n-1);
+  const got = matched(tag), missingKinds = (want[tag] ?? []).filter(k => !has(k));
   section("風格",[
     [(db.blueprints.themes[tag] ?? "尚無主題")+" · "+n+" 棟，建築加成 "+percent+"%",Math.round(value*percent/100)],
-    ["主題搭配樹木、水池、青蛙或螢火蟲",matches(tag)?20:0],
+    [tag ? (got.length ? "主題搭配："+got.map(nameOf).join("、") : "主題搭配（可以加："+missingKinds.map(nameOf).join("、")+"）") : "主題搭配（先蓋一棟藍圖建築）", Math.min(30, got.length*10)],
   ]);
   const cover = new Set(plants.map(e=>e.col)).size / w.cols.length;
   const flowers = plants.filter(e=>isBloom(e,db)).length;

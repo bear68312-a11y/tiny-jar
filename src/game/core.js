@@ -167,6 +167,7 @@ export function advanceGame(game,db,min) {
     min -= part;
     const stepped = advance(wild,db,part);
     for (const jar of jars) {
+      jar.outside = wild.weather?.state; // 瓶子放在窗邊：窗外的天氣決定有沒有陽光照進來
       advance(jar,db,part);
       if (!stepped || !jar.departures?.length) continue;
       for (const h of jar.departures.splice(0)) {

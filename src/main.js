@@ -94,7 +94,7 @@ async function boot() {
   fit();
 
   // ---- 素材選單 ----
-  const elements = Object.values(db.elements).filter(e => e.kind !== "organism")
+  const elements = Object.values(db.elements).filter(e => e.kind !== "organism" && e.id !== "sun") /* 陽光改成跟外面天氣自動連動，不再手動放 */
     .concat(catalog(db).材料);
   const trayOpts = {
     tray: $("tray"), ghost: $("ghost"), canvas, elements,
@@ -582,16 +582,14 @@ async function boot() {
     const air = jar.env.oxygen ?? cfg.oxygen.start;
     const water = jar.cols.reduce((sum,c)=>sum+c.water,0)/jar.cols.length;
     const lampLight = jar.lamp ? cfg.lamp_light : 0;
-    const sunLight = jar.env.sunLight || 0, sunH = jar.env.sunHours || 0;
-    const source = cfg.room_light + lampLight + (sunH > 0 ? cfg.sun.light : 0);
+    const sunLight = jar.env.sunLight || 0;
     // 模擬每十分鐘更新一次，切換燈光時先顯示此時的入射光。
     const { day_start_h: dawn, day_end_h: dusk, light_night_floor: floor } = db.config.env;
     const hour = gameHour(jar);
     const daylight = hour >= dawn && hour <= dusk ? Math.sin(Math.PI*(hour-dawn)/(dusk-dawn)) : 0;
     // 檯燈日夜都一樣亮；窗邊的光和陽光跟著白天黑夜變化
-    // 曬太陽：白天全亮，晚上是暖色補光（至少 night_frac），和模擬用同一個公式
-    const sunNow = sunH > 0 ? cfg.sun.light * Math.max(cfg.sun.night_frac, daylight) : sunLight;
-    const light = cfg.room_light * Math.max(floor, daylight) + lampLight + sunNow;
+    // 窗邊日照跟外面天氣連動（模擬每十分鐘更新一次）；檯燈切換要立刻反映
+    const light = cfg.room_light * Math.max(floor, daylight) + lampLight + sunLight;
     // 舊版存檔的瓶子（classic）照舊規則養，不顯示燈和空氣
     $("care").hidden = outside || jar.kind !== "jar";
     $("lamp").classList.toggle("on",jar.lamp);
@@ -601,8 +599,8 @@ async function boot() {
     $("air").value = air;
     $("oxygen").textContent = Math.round(air)+"%";
     const pond = jar.cols.reduce((sum,c)=>sum+(c.pool||0),0);
-    $("waterLight").textContent = `水分 ${Math.round(water)}${pond > 5 ? "・水池" : ""}　光照 ${Math.round(light)}${sunH > 0 ? ` ☀${Math.ceil(sunH)}h` : ""}`;
-    $("warning").textContent = [air<cfg.oxygen.bad_at && "缺氧，請種植物", source<cfg.dark.light_day_below && "太暗", water<15 && "太乾，請澆水"].filter(Boolean).join("・");
+    $("waterLight").textContent = `水分 ${Math.round(water)}${pond > 5 ? "・水池" : ""}　光照 ${Math.round(light)}${sunLight > 4 ? " ☀" : ""}`;
+    $("warning").textContent = [air<cfg.oxygen.bad_at && "缺氧，請種植物", (jar.env.light_day ?? 99)<cfg.dark.light_day_below && "太暗，請開檯燈", water<15 && "太乾，請澆水"].filter(Boolean).join("・");
     const hh = String(Math.floor(h)).padStart(2, "0"), mm = String(Math.floor((h % 1) * 60)).padStart(2, "0");
     const ci = civInfo(w, db);
     $("clock").textContent = `第 ${gameDay(w) + 1} 天　${hh}:${mm}${ci ? `　${ci.icon}${ci.pop}` : ""}`;

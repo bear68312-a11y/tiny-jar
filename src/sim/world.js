@@ -204,7 +204,7 @@ export function applyElement(world, db, elementId, col) {
       break;
     case "sun_boost":
       world.env.sunBoost = ef.amount;
-      world.env.sunHours = world.kind === "jar" ? db.config.jar.sun.hours : ef.hours;
+      world.env.sunHours = ef.hours;
       break;
     case "food":
       if (!world.civ) return null;
