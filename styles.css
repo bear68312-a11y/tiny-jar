@@ -279,3 +279,16 @@ button.exhibit { width:100%; color:var(--ink); text-align:left; border:1px solid
 .galleryActions { display:flex; gap:1em }
 .galleryActions .chip { padding:.7em 1.7em; font-size:.86em; background:#fff3d6 }
 .galleryActions .chip:first-child { background:#ffdb7e; color:#553445 }
+
+/* 模型瓶造景 */
+#dioDone { position:absolute; right:3%; bottom:17.5%; z-index:6; background:#38655a; color:#fffbea; font-size:.8em; padding:.45em .9em }
+#sizeBar { position:absolute; left:3%; right:3%; bottom:1%; z-index:7; display:flex; flex-wrap:wrap; gap:.35em; align-items:center; justify-content:center; padding:.55em; background:#fff6e5f5; border-radius:.9em; color:var(--ink); font-size:.78em; box-shadow:0 2px 0 var(--shadow) }
+#sizeBar > span { width:100%; text-align:center; font-weight:600 }
+#sizeBar > small { width:100%; text-align:center; color:#8a5a4a }
+#sizeBar .chip { background:#e9dcc7; font-size:.95em; padding:.4em .7em }
+#sizeBar .chip.primary { background:#38655a; color:#fffbea }
+#sizeBar .chip:disabled { opacity:.45 }
+.dioRow { display:flex; gap:.6em; align-items:center; padding:.45em 0; border-bottom:1px solid #eadcc4 }
+.dioRow canvas { width:2.6em; height:2.6em; image-rendering:pixelated }
+.dioRow > div { flex:1; min-width:0; display:grid }
+.dioRow small { color:#8a7a6e }

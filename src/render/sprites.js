@@ -93,3 +93,13 @@ export function blit(p,name,x,y,{t=0,frame,flip=false,alpha=1,tint,swap}={}) {
   }
   return true
 }
+
+// 給「拉伸建築」用：取出某一幀在圖集裡的位置和像素，讓呼叫端自己切片、重複或整數倍放大。
+export function spriteRect(name,{t=0,frame}={}) {
+  const entry=store.get(name)
+  if(!entry) return null
+  const {info:{w,h,ax,ay,frames,fps},rects,atlas,pixels}=entry
+  const index=Math.floor(frame??t*fps)
+  const [sx,sy]=rects[((index%frames)+frames)%frames]
+  return {w,h,ax,ay,sx,sy,stride:atlas.width,pixels}
+}

@@ -5,6 +5,7 @@ import { drawGround } from "./archetypes/ground.js";
 import { blit } from "./sprites.js";
 import { resting } from "../game/models.js";
 import { hex, lerp, clamp } from "../../vendor/pixelfx/src/core/index.js";
+import { drawDiorama, siteTarget } from "./diorama.js";
 
 const gold=hex("#ffdb7e"),rope=hex("#75454a");
 const LEFT=48, BASE=399, MOUTH=326;
@@ -83,17 +84,21 @@ export function drawKit(p,kit,count,x,y,t,finish=0,plant=false,pigment) {
   }
 }
 
-export function drawModel(p,w,db,t,hits) {
+export function drawModel(p,w,db,t,hits,ghost) {
   if (hits) hits.length=0;
   const a=w.project, kit=db.kits[a?.id], part=kit?.parts[a.index];
   const f=clamp(w.pendingMin/db.config.step_minutes);
   const sleep=resting(w), crew=w.crew;
-  const active=crew.length && !sleep && !w.unpaid && !w.desk?.length && a;
-  const insert=active && a.phase==="insert", basket=active && a.phase==="basket";
+  // 造景裡施工中的建築（沒有舊式模型工程時）
+  const site=!a && w.build ? w.sites?.find(s=>s.uid===w.build.site) : null;
+  const job=a ?? (site ? w.build : null);
+  const active=crew.length && !sleep && !w.unpaid && !w.desk?.length && job;
+  const insert=active && job.phase==="insert", basket=active && job.phase==="basket";
   const finish=a?.phase==="finish"?f:0;
   const pulling=finish && kit.id==="model_ship" && f<.6;
   blit(p,"model.bench",216,768);
   blit(p,"model.glass",216,420);
+  if (!a || w.sites?.length || w.decor?.length || w.cols?.some(c=>c.soil||c.water)) drawDiorama(p,w,db,t,ghost);
   if (kit) drawKit(p,kit,a.index,LEFT,BASE,t,finish,a.plant,a.pigment);
   if (pulling) {
     const u=178+Math.round(63*(1-clamp(f*2.2)));
@@ -102,14 +107,14 @@ export function drawModel(p,w,db,t,hits) {
   }
   // 鑷子先從瓶口伸入，吊籃接手沿索滑到定位點。單人施工時兩次進場。
   if (insert || basket) {
-    const x=LEFT+part.x,y=BASE-part.y;
+    const [x,y]=site?siteTarget(w,db,site):[LEFT+part.x,BASE-part.y];
     const k=insert?clamp(f*1.5):1;
     const tip=Math.round(lerp(417,x,k));
     const drop=basket?clamp(f*1.7):0;
     const py=Math.round(lerp(MOUTH,y,drop));
     if (insert) blit(p,"model.tongs",tip+142,MOUTH+6);
-    if (drop>.87) blit(p,kit.id+"."+part.id,x,y,{swap:["sails","body","roof"].includes(part.id)?paintSwap(kit.id,a.pigment,true):undefined});
-    else blit(p,"model.bundle."+(a.material==="silk"?"cloth":a.material??part.material),tip,py+5);
+    if (drop>.87 && !site) blit(p,kit.id+"."+part.id,x,y,{swap:["sails","body","roof"].includes(part.id)?paintSwap(kit.id,a.pigment,true):undefined});
+    else if (drop<=.87) blit(p,"model.bundle."+(job.material==="silk"?"cloth":job.material??part?.material??"wood"),tip,py+5);
     if (basket) {
       const u=Math.round(lerp(410,x+15,Math.min(1,f*2.3,(1-f)*3.4)));
       const v=Math.round(lerp(MOUTH+20,y-3,Math.min(1,f*1.7,(1-f)*3.4)));

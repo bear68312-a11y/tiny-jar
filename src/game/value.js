@@ -1,3 +1,4 @@
+import { appraiseDiorama } from "./diorama.js";
 import { modelReport } from "./models.js";
 import { hasPool, isAlive, isBloom } from "../sim/workshop.js";
 
@@ -15,7 +16,8 @@ function chainLength(life, db) {
 }
 
 export function appraise(w,db) {
-  if (w.kind==="model") return modelReport(w,db);
+  // 模型瓶：舊式整組模型施工中時看工程進度；其他時候照造景估價（工藝、細節、建築、風格、美感）
+  if (w.kind==="model") return w.project ? modelReport(w,db) : appraiseDiorama(w,db);
   const all = w.entities.filter(isAlive);
   const life = all.filter(e => ["plant","animal","fungus","human"].includes(db.species[e.sp].kingdom));
   const kinds = [...new Set(life.map(e => e.sp))];

@@ -120,7 +120,7 @@ export class Renderer {
       this.frame.light.set(this.bg.light);
       const p=painterFor(this.frame);
       drawShelf(p,this.exhibits,true);
-      drawModel(p,world,this.db,t,this.crewHits);
+      drawModel(p,world,this.db,t,this.crewHits,this.dioGhost);
       this.present();
       return;
     }

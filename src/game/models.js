@@ -3,11 +3,12 @@ import { seedFrom } from "../sim/rng.js";
 import { assignDesk, deskPastime, personName } from "../sim/people.js";
 import { stepDesk } from "./desk.js";
 import { SAVE_VERSION } from "../sim/world.js";
+import { ensureDiorama, stepSites, nextSite, siteSteps } from "./diorama.js";
 
 export function makeModel(seed,clock) {
-  return {version:SAVE_VERSION,kind:"model",seed:String(seed),desk:[],rng:seedFrom(seed+":desk"),started:clock.time,
+  return ensureDiorama({version:SAVE_VERSION,kind:"model",seed:String(seed),desk:[],rng:seedFrom(seed+":desk"),started:clock.time,
     time:clock.time,pendingMin:clock.pendingMin,crew:[],project:null,
-    entities:[],log:[],logSeq:0,toasts:[],discovered:{species:{},events:{}}};
+    entities:[],log:[],logSeq:0,toasts:[],discovered:{species:{},events:{}}});
 }
 
 export const available = w => w.entities.filter(e=>e.sp==="human" && e.stage===1 &&
@@ -81,7 +82,15 @@ export function materialFor(part,bag,fine) {
 
 export function modelReport(w,db) {
   const a=w.project,kit=db.kits[a?.id];
-  if (!kit) return {score:0,sellable:false,status:"選一張模型藍圖開始製作",quality:0};
+  if (!kit) {
+    // 造景：顯示目前施工中的建築
+    const s=w.kind==="model"?nextSite(ensureDiorama(w)):null;
+    if (!s) return {score:0,sellable:false,status:w.sites?.length?"造景完成，可以估價或再蓋":"堆土、倒水、放裝飾，再選藍圖決定位置和大小",quality:0};
+    const steps=siteSteps(db,s),b=w.build?.site===s.uid?w.build:null;
+    const status=w.unpaid?"工資不足，暫停施工":!w.crew.length?"等待雇用工匠":resting(w)?"夜間休息":w.desk?.length?"桌上加工":
+      b?.phase==="insert"?"長鑷子送入":b?.phase==="basket"?"吊籃定位":w.siteMissing?"缺少"+(db.blueprints.materials[w.siteMissing]?.name??"材料"):"製作中";
+    return {score:0,sellable:false,status,quality:0,site:s,siteName:db.plans[s.id].name,progress:(s.index+(b?.work&&steps[s.index]?b.work/steps[s.index].hours:0))/steps.length,stepText:s.index+"/"+steps.length};
+  }
   const part=kit.parts[a.index];
   const avg=a.skillCount?a.skillSum/a.skillCount:w.crew.reduce((s,h)=>s+h.skill,0)/Math.max(1,w.crew.length);
   const skill=Math.min(25,Math.round(avg*1.5)), grade=a.fine?15:0, garden=a.plant?10:0, rush=a.rushed?-15:0;
@@ -114,6 +123,7 @@ function complete(game,db,w) {
 
 // 與野外同一步結算。停工時只補收當期工資，避免離線期間累積無法償還的欠薪。
 export function stepModel(game,db,w) {
+  ensureDiorama(w);
   const {player:p}=game, a=w.project, crew=w.crew;
   if (a?.phase==="finish") return complete(game,db,w);
   const due=crew.filter(h=>w.time>=h.payAt);
@@ -130,7 +140,10 @@ export function stepModel(game,db,w) {
   if (!crew.length) return;
   if (resting(w)) return deskPastime(w,crew,true);
   if (w.desk.length) return stepDesk(game,db,w,record);
-  if (!a) return deskPastime(w,crew,false);
+  if (!a) {
+    if (stepSites(game,db,w,crew,assignDesk)) return; // 造景裡排隊的建築
+    return deskPastime(w,crew,false);
+  }
   const kit=db.kits[a.id],part=kit.parts[a.index];
   if (a.phase==="insert") { a.phase="basket"; return; }
   if (a.phase==="basket") {

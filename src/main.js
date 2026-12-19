@@ -19,6 +19,7 @@ import { Renderer } from "./render/renderer.js";
 import { W, H, TABLE_Y, makeCols } from "./render/layout.js";
 import { askConfirm } from "./ui/confirm.js";
 import { renderBackup, storageWorks } from "./ui/backup.js";
+import { shapeTerrain, colAt as dioCol, inBottle, placeDecor, decorable, placeSite, siteProblem, siteSpec, sizeRules, removeSite, ensureDiorama } from "./game/diorama.js";
 import { createTray } from "./ui/tray.js";
 import { WildRenderer } from "./render/wild/index.js";
 import { bindCamera, swing } from "./ui/wild.js";
@@ -104,7 +105,7 @@ async function boot() {
   const trayOpts = {
     tray: $("tray"), ghost: $("ghost"), canvas, elements,
     onSelect: () => { cancelPlacement(); closeCard(); },
-    inside: (x,y) => renderer.cols.inside(x,y),
+    inside: (x,y) => jar.kind==="model" ? inBottle(x,y) : renderer.cols.inside(x,y),
     describe: id => {
       const item = elements.find(e=>e.id===id);
       toast(item.name+" · "+item.desc+(item.key && !player.bag[item.key]?"（商店可購買）":""));
@@ -112,6 +113,7 @@ async function boot() {
     countOf: (id) => id.startsWith("mat_") ? player.bag[id.slice(4)]??0 : remaining(state.supply, db, id, state.dev.unlimited),
     onHover: (x) => (renderer.hoverX = x),
     onDrop(id, x, y) {
+      if (!outside && jar.kind==="model" && !state.busy) return dropOnDiorama(id,x,y);
       if (outside || jar.kind==="model" || state.busy || !elements.some(e => e.id === id)) return false;
       if (id.startsWith("mat_")) {
         const key=id.slice(4);
@@ -215,11 +217,98 @@ async function boot() {
     if (state.tutorial.action(id, jar)) showGuide();
   }
   function cancelPlacement() {
-    placing = renderer.plan = null;
+    placing = renderer.plan = renderer.dioGhost = null;
     $("placing").hidden = true;
+    $("sizeBar").hidden = true;
+    if (!outside && jar.kind==="model" && $("dioDone").hidden) $("modelBar").hidden = false; // 選完位置，回到工作桌列
+  }
+  // ---- 模型瓶造景：泥土、水、石頭、落葉直接放進橫躺的瓶子 ----
+  function dropOnDiorama(id,x,y) {
+    if (!inBottle(x,y)) { toast("請放進橫躺的瓶子裡"); return false; }
+    const col=dioCol(x);
+    if (["soil","humus","dig","water","scoop"].includes(id)) {
+      if (!shapeTerrain(jar,id,col)) { toast({dig:"這裡沒有土可以挖",scoop:"這裡沒有水可以撈"}[id]??"這裡已經堆滿了"); return false; }
+      save(); return true;
+    }
+    if (id==="stone" || id==="leaves") {
+      ensureDiorama(jar).decor.push({uid:jar.dioUid++,sp:id==="stone"?"stone":"leaf_litter",stage:0,col,x:Math.round(x),seed:jar.dioUid*7});
+      save(); return true;
+    }
+    toast("模型瓶裡可以用：泥土、腐葉土、挖土、積水、撈水、小石頭、落葉。植物和其他東西從採集盒放進來。");
+    return false;
+  }
+  // ---- 選藍圖後調整大小、選位置 ----
+  function paintSizeBar() {
+    const id=placing.plan, r=sizeRules(db,id), s=placing.size, b=db.plans[id];
+    const spec=siteSpec(db,id,s);
+    const col=spec.deluxe?0:placing.col;
+    const err=col==null?"點瓶子裡選位置":siteProblem(game,db,id,col,s);
+    renderer.dioGhost=col==null?null:{site:{id,col,...spec,index:0,steps:1,done:false},error:err};
+    const bar=$("sizeBar"); bar.hidden=false; bar.replaceChildren();
+    $("modelBar").hidden=true;
+    const info=document.createElement("span");
+    info.textContent=b.name+(spec.deluxe?" · 精緻大型":" · "+spec.w+" 欄"+(spec.floors>1?" · "+spec.floors+" 層":""))+(spec.scale>1?" · 2 倍":"")+" · 材料 ×"+(spec.deluxe?"組件":Math.round(spec.factor*10)/10);
+    const btn=(label,fn,on=true)=>{const e=document.createElement("button");e.className="chip";e.textContent=label;e.disabled=!on;e.onclick=()=>{fn();paintSizeBar();};bar.append(e);};
+    bar.append(info);
+    if (!spec.deluxe) {
+      if (r.maxW>r.baseW) { btn("寬－",()=>s.w=Math.max(r.baseW,(s.w??r.baseW)-1),(s.w??r.baseW)>r.baseW); btn("寬＋",()=>s.w=Math.min(r.maxW,(s.w??r.baseW)+1),(s.w??r.baseW)<r.maxW); }
+      if (r.maxFloors>1) { btn("樓－",()=>s.floors=Math.max(1,(s.floors??1)-1),(s.floors??1)>1); btn("樓＋",()=>s.floors=Math.min(r.maxFloors,(s.floors??1)+1),(s.floors??1)<r.maxFloors); }
+      if (r.scales.length>1) btn(s.scale===2?"小一點":"放大 2 倍",()=>s.scale=s.scale===2?1:2);
+    }
+    if (r.kit) btn(spec.deluxe?"一般版":"精緻大型版",()=>s.deluxe=!s.deluxe, spec.deluxe || player.modelPlans?.includes(r.kit));
+    const ok=document.createElement("button"); ok.className="chip primary"; ok.textContent="蓋在這裡"; ok.disabled=!!err;
+    ok.onclick=()=>{ const res=placeSite(game,db,id,col,s); if(res.error) return toast(res.error); toast(b.name+"已排入施工，工匠白天會做零件送進瓶子。"); cancelPlacement(); updateHud(); save(); };
+    const no=document.createElement("button"); no.className="chip"; no.textContent="✕"; no.onclick=cancelPlacement;
+    bar.append(ok,no);
+    const tip=document.createElement("small"); tip.textContent=err||"可以再點別的位置移動"; bar.append(tip);
+  }
+  function openDioPlans() {
+    ensureDiorama(jar);
+    const body=sheet.querySelector(".body");
+    body.replaceChildren();
+    const h=document.createElement("h2"); h.textContent="藍圖造景"; body.append(h);
+    const p0=document.createElement("p"); p0.textContent="和養殖瓶共用藍圖。選一張，調整寬度、樓層或大小，再點瓶子裡的位置。工匠會用背包裡的材料一件件做好送進去。"; body.append(p0);
+    const owned=player.plans.filter(id=>db.plans[id]);
+    if (!owned.length) { const e=document.createElement("p"); e.textContent="還沒有藍圖，先到商店買一張。"; body.append(e); }
+    for (const id of owned) {
+      const b=db.plans[id], r=sizeRules(db,id);
+      const row=document.createElement("div"); row.className="dioRow";
+      row.append(iconCanvas(id));
+      const t=document.createElement("div");
+      t.innerHTML=`<b></b><small></small>`;
+      t.querySelector("b").textContent=b.name;
+      t.querySelector("small").textContent=[r.maxW>r.baseW?"可拉寬到 "+r.maxW+" 欄":"",r.maxFloors>1?"最多 "+r.maxFloors+" 層":"",r.scales.length>1?"可放大 2 倍":"",r.kit?"有精緻大型版":""].filter(Boolean).join("・")||"固定大小";
+      const go=document.createElement("button"); go.className="chip"; go.textContent="選這張";
+      go.onclick=()=>{ sheet.hidden=true; sheetMode=null; placing={plan:id,size:{w:r.baseW,floors:1,scale:1,deluxe:false},col:null}; $("placing").hidden=true; paintSizeBar(); };
+      row.append(t,go); body.append(row);
+    }
+    const queued=jar.sites.filter(s=>!s.done);
+    if (queued.length) {
+      const h4=document.createElement("h4"); h4.textContent="施工佇列"; body.append(h4);
+      for (const s of queued) {
+        const row=document.createElement("div"); row.className="dioRow";
+        const t=document.createElement("div"); t.textContent=db.plans[s.id].name+"　"+s.index+"/"+s.steps+(s.index?"（施工中）":"");
+        row.append(t);
+        if (!s.index) { const x=document.createElement("button"); x.className="chip"; x.textContent="取消"; x.onclick=()=>{removeSite(jar,s.uid);save();openDioPlans();}; row.append(x); }
+        body.append(row);
+      }
+    }
+    sheet.hidden=false;
   }
   $("placing").onclick = cancelPlacement;
   function place(x,y) {
+    if (jar.kind==="model" && placing.plan) {
+      if (!inBottle(x,y)) return toast("請點橫躺的瓶子裡，選建築的位置");
+      const spec=siteSpec(db,placing.plan,placing.size);
+      placing.col=Math.max(0,Math.min(ensureDiorama(jar).cols.length-spec.w,dioCol(x)-Math.floor((spec.w-1)/2)));
+      return paintSizeBar();
+    }
+    if (jar.kind==="model" && !placing.water && inBottle(x,y)) {
+      if (!decorable(placing,db)) return toast("這個不能直接放進瓶子；放到下面的工作桌，讓工匠加工。");
+      if (!placeDecor(game,db,placing,x)) return toast("這裡放不下（植物不能泡在水裡）。");
+      toast("已放進瓶子：乾燥保存，不會長也不會枯。");
+      cancelPlacement();updateHud();save();return;
+    }
     if (jar.kind==="model") {
       if (placing.water) {
         if (!waterDesk(jar,db,x,y)) return toast("請點木頭工作桌上澆水");
@@ -326,7 +415,8 @@ async function boot() {
       if (model) {
         const hit=renderer.crewHits.find(b=>Math.abs(b.x-x)<16 && y>b.y-32 && y<b.y+5);
         if (hit) return observe(hit.h,"工匠 · 熟練度 "+hit.h.skill+" · 心情 "+Math.round(hit.h.mem.mood??100));
-        return openSheet(y>420?"crew":"plans");
+        if (y>420) return openSheet("crew");
+        return openDioPlans();
       }
       const uid = renderer.hitTest(x,y);
       const ent = jar.entities.find(e => e.uid === uid);
@@ -477,6 +567,10 @@ async function boot() {
     sheet.hidden = false;
   };
   for (const mode of ["goals","shop","plans","album","value"]) $(mode+"Btn").onclick=()=>openSheet(mode);
+  $("plansBtn").onclick=()=>jar.kind==="model"?(cancelPlacement(),openDioPlans()):openSheet("plans");
+  // 造景工具：在模型瓶裡打開下方的素材列（泥土、水、挖土、撈水…），按「完成」回到工作桌
+  $("dioBtn").onclick=()=>{ $("modelBar").hidden=true; $("tray").hidden=false; $("dioDone").hidden=false; tray.refresh(); };
+  $("dioDone").onclick=()=>{ $("modelBar").hidden=false; $("tray").hidden=true; $("dioDone").hidden=true; tray.clear(); };
   $("projectBtn").onclick=()=>openSheet("plans");
   $("crewBtn").onclick=()=>openSheet("crew");
   $("exhibitsBtn").onclick=()=>openSheet("exhibits");
@@ -519,7 +613,8 @@ async function boot() {
     stage.classList.toggle("model",model);
     $("modelBar").hidden=!model;
     $("harvest").hidden=outside || jar.kind!=="jar";
-    $("plansBtn").textContent=model?"模型藍圖":"藍圖";
+    $("plansBtn").textContent=model?"藍圖造景":"藍圖";
+    $("dioDone").hidden=true;
     $("tray").hidden=outside || model;
     $("care").hidden=outside || jar.kind!=="jar";
     $("workbar").classList.toggle("wild",outside);
@@ -644,12 +739,12 @@ async function boot() {
     $("clock").textContent = `第 ${gameDay(w) + 1} 天　${hh}:${mm}${ci ? `　${ci.icon}${ci.pop}` : ""}`;
     $("clock").title = ci ? `${ci.name}・${ci.pop} 人` : "";
     if (jar.kind==="model") {
-      const {status,kit,part}=modelReport(jar,db),a=jar.project;
+      const {status,kit,part,siteName,stepText,progress}=modelReport(jar,db),a=jar.project;
       const job=jar.desk[0];
       $("modelState").textContent=w===jar && jar.unpaid?"工資不足，請補足金幣":job?
         "桌上 "+jar.desk.length+"/3 · "+(!jar.crew.length?"請雇用工匠":h<6||h>=18?"夜間休息":db.species[job.ent.sp].name+" "+job.minutes+"/"+db.models.process[job.recipe].minutes+" 分"):kit?
-        [kit.name,a.index+"/"+kit.parts.length,part?.name,status].filter(Boolean).join(" · "):status;
-      $("modelProgress").value=job?job.minutes/db.models.process[job.recipe].minutes:a?(a.index+(part?a.work/part.hours:0))/kit.parts.length:0;
+        [kit.name,a.index+"/"+kit.parts.length,part?.name,status].filter(Boolean).join(" · "):siteName?[siteName,stepText,status].join(" · "):status;
+      $("modelProgress").value=job?job.minutes/db.models.process[job.recipe].minutes:a?(a.index+(part?a.work/part.hours:0))/kit.parts.length:progress??0;
       $("crewBtn").textContent="雇用工匠 "+jar.crew.length+"/3";
       $("exhibitsBtn").textContent="展示品 "+player.exhibits.length;
       if (!cardPressed) refreshCard();
