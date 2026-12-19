@@ -32,7 +32,7 @@ function row(body,item,action,info) {
   const detail=node("div");
   detail.append(node("b",item.name),node("p",item.desc));
   if (info) detail.append(node("small",info));
-  card.append(iconCanvas(item.id),detail,action);
+  card.append(iconCanvas(item.id,{person:item.person}),detail,action);
   body.append(card);
 }
 
@@ -112,7 +112,7 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
       return;
     }
     body.append(node("p","居民 "+ci.pop+" 人　床位 "+ci.housing+"　存糧 "+ci.food.toFixed(1)),
-      node("p","居民白天依序施工。缺材料時會砍成熟的樹、敲小石頭或用厚土燒磚。缺糧時從素材列拖入食物。","sub"));
+      node("p","居民白天依序施工。缺材料時會砍成熟的樹、敲小石頭或用厚土燒磚。缺糧時從素材列拖入食物。安居的成人閒時會備料。每日可收取多餘木材、石材和磚共 6 件。","sub"));
     const stock=node("div",null,"inventory");
     for(const m of goods.材料){
       const n=p.bag[m.key]??0;
@@ -234,5 +234,5 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
       root.append(b);
     }
   }
-  return {shop,plans,value,album,goals:listGoals,shelf,crew:model.crew,exhibits:model.exhibits};
+  return {shop,plans,value,album,goals:listGoals,shelf,crew:model.crew,exhibits:model.exhibits,exhibit:model.exhibit};
 }

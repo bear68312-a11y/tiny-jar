@@ -3,6 +3,7 @@ import { blit, hasSprite } from "../sprites.js";
 import { clockHands } from "../civ.js";
 import { brushes, mood, mix } from "./common.js";
 import { animal } from "./animals.js";
+import { drawPerson } from "../people.js";
 import { person } from "./people.js";
 import { flora } from "./flora.js";
 import { structure } from "./structures.js";
@@ -35,6 +36,11 @@ function poseFor(a,living) {
 }
 
 function drawSprite(p,a,living) {
+  if (a.arch==="human") {
+    const action=poseFor(a,living);
+    const pose=a.dead?"dead":action==="idle"?a.ent.state:action;
+    if (drawPerson(p,a.ent,pose,44,92,a.dead?0:a.time,false,3)) return true;
+  }
   const prefix="closeup."+a.sp+"."+a.stage+".";
   const queen=a.sp==="ant"&&(a.ent.flags?.queen||a.ent.state==="queen");
   const variant=queen?".queen":a.arch==="human"&&a.seed%3?".v"+a.seed%3:"";

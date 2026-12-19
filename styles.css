@@ -264,4 +264,18 @@ html, body { margin: 0; height: 100%; background: #2b2a3a; overflow: hidden; tou
 .sale select { font:inherit; color:var(--ink); background:#fffdf8; border:1px solid #dbc8ac; border-radius:.5em; padding:.4em }
 .exhibit { display:grid; grid-template-columns: 7em 1fr; gap:.4em .8em; margin:1em 0; align-items:center; padding:.6em; background:#fffdf8; border-radius:.8em }
 .exhibit canvas { width:100%; image-rendering:pixelated; grid-row:span 3; cursor:zoom-in }
-.exhibit canvas.big { grid-column:1/-1; grid-row:auto; cursor:zoom-out }
+button.exhibit { width:100%; color:var(--ink); text-align:left; border:1px solid #e8d8c6; font:inherit; cursor:zoom-in }
+.exhibit span { color:#38655a }
+#harvest { position:absolute; right:3%; bottom:12.5%; padding:.65em .85em; font-size:.75em; background:#38655a; color:#fffbea }
+#modelBar .chip { padding:.45em .6em; white-space:nowrap }
+#modelBar > div { display:flex; gap:.35em; justify-content:center }
+#modelBar #waterDesk { background:#396486 }
+.gallery { position:absolute; inset:0; z-index:40; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1em; background:linear-gradient(#202039,#31304b 25%,#553445 72%,#392839); color:#ffe6bf }
+.gallery canvas { width:100%; image-rendering:pixelated; border-bottom:2px solid #975754 }
+.labelCard { width:88%; background:#fff3d6; color:#553445; padding:1.15em 1.5em; border:4px double #da915d; border-radius:.5em; box-shadow:0 .3em #392839; text-align:center; font-size:.86em }
+.labelCard h2 { margin:.4em 0; letter-spacing:.16em }
+.labelCard strong { display:block; padding:.5em; border-block:1px solid #e4c796; color:#944364 }
+.labelCard p { margin:.65em 0 0; line-height:1.5 }
+.galleryActions { display:flex; gap:1em }
+.galleryActions .chip { padding:.7em 1.7em; font-size:.86em; background:#fff3d6 }
+.galleryActions .chip:first-child { background:#ffdb7e; color:#553445 }

@@ -1,3 +1,5 @@
+import { pigments, dyeNames, useSpecial } from "../game/desk.js";
+import { galleryView,paintSwap } from "../render/gallery.js";
 import { askConfirm } from "./confirm.js";
 import { personName } from "./panels.js";
 import { iconCanvas } from "../render/icons.js";
@@ -48,7 +50,7 @@ export function modelPanels({game,db,body,save,refresh,toast,busy,node,button,ro
           if (error) toast(error);
           commit(crew);
         },w.crew.length>=3 || p.coins<db.models.contract);
-        row(body,{id:"human.adult.v"+h.seed%6+".idle",name:label,desc:"熟練度 "+(h.skill??0)+" · 效率 "+Math.round(speed(h)*100)+"%"+due},btn);
+        row(body,{id:"human",person:h,name:label,desc:"熟練度 "+(h.skill??0)+" · 效率 "+Math.round(speed(h)*100)+"%"+due},btn);
       }
     }
     body.append(action("工作桌",plans));
@@ -57,7 +59,7 @@ export function modelPanels({game,db,body,save,refresh,toast,busy,node,button,ro
   function supplies(a,kit) {
     const missing={},bag={...p.bag},n=a.fine?2:1;
     for (const part of kit.parts.slice(a.index+Number(a.work>0))) {
-      if (part.material==="plant") continue;
+      if (part.material==="plant" || part.id==="ropes" && bag.silk>0) continue;
       const k=materialFor(part,bag,a.fine)??part.material;
       const left=(bag[k]??0)-n;
       if (left<0) missing[k]=(missing[k]??0)-left;
@@ -70,6 +72,19 @@ export function modelPanels({game,db,body,save,refresh,toast,busy,node,button,ro
     const w=game.jar,a=w.project;
     header("模型工作桌　● "+p.coins,plans);
     body.append(action("雇用工匠 · "+w.crew.length+" / 3",crew),action("展示品 · "+p.exhibits.length,exhibits));
+    body.append(node("h4","桌上加工　"+w.desk.length+" / 3"),
+      node("p","從採集盒選一樣，再點桌面。工匠會先加工，夜間休息。顏料與植物優先用於製作中的模型，多餘的留在背包。","sub"));
+    for (const job of w.desk) body.append(node("p",db.species[job.ent.sp].name+" · "+job.minutes+" / "+db.models.process[job.recipe].minutes+" 分"));
+    body.append(node("p","蜘蛛絲 ×"+(p.bag.silk??0)+" · 裝帆船繩索時自動代替布，品質加 5 分。"));
+    if (a?.pigment) body.append(node("p",dyeNames[a.pigment]+"花朵顏料 · 品質加 5 分"));
+    if (a?.silk) body.append(node("p","已用蜘蛛絲製作繩索 · 品質加 5 分"));
+    if (a?.plant && a.id!=="model_house") body.append(node("p","已鋪上草地 · 品質加 10 分"));
+    for (const key of [...pigments.map(c=>"dye_"+c),"moss","grass"]) {
+      if (!p.bag[key]) continue;
+      const dye=key.startsWith("dye_"),label=dye?dyeNames[key.slice(4)]+"顏料":db.species[key].name;
+      body.append(action("使用"+label+" ×"+p.bag[key],()=>{useSpecial(game,key);commit(plans)},
+        !a || a.phase==="finish" || !!(dye?a.pigment:a.plant)));
+    }
     if (!a) {
       body.append(node("p","選一張永久藍圖。開工時逐件從背包扣材料，精選用量加倍，品質加 15 分。","sub"));
       for (const kit of db.models.list) {
@@ -109,7 +124,7 @@ export function modelPanels({game,db,body,save,refresh,toast,busy,node,button,ro
     for (const [i,item] of kit.parts.entries()) {
       const b=node("div",null,"scorePart");
       const materials=item.material==="plant"?"花或苔蘚（選配）":[item.material,...item.alternatives??[]].map(k=>db.blueprints.materials[k].name).join("或");
-      b.append(node("strong",(i<a.index?"✓ ":i===a.index?"▶ ":"")+item.name),node("div",materials+" · "+item.hours+" 工時"));
+      b.append(node("strong",(i<a.index?"✓ ":i===a.index?"▶ ":"")+item.name),node("div",materials+(item.id==="ropes"?"或蜘蛛絲":"")+" · "+item.hours+" 工時"));
       body.append(b);
     }
   }
@@ -123,21 +138,54 @@ export function modelPanels({game,db,body,save,refresh,toast,busy,node,button,ro
       node("p","熟練度會隨組裝增加。完工後到展示品清單出售。","sub"),action("展示品",exhibits));
   }
   function exhibits() {
-    body.replaceChildren(node("h2","展示品　"+p.exhibits.length+" 件"));
+    header("展示品　"+p.exhibits.length+" 件",exhibits);
     if(!p.exhibits.length)body.append(node("p","模型完成後會自動收藏，最近三件會放在房間牆上。"));
     for(const e of [...p.exhibits].reverse()) {
-      const kit=db.kits[e.model],price=priceOf(kit,e.quality);
-      const card=node("section",null,"exhibit");
-      const image=iconCanvas("closeup."+kit.id+".built.idle");
-      image.title="點一下放大";
-      image.onclick=()=>image.classList.toggle("big");
-      card.append(image,node("strong",kit.name),node("small",e.date+" · 品質 "+e.quality),
-        action("賣出 · "+price+" 金",async()=>{
-          if (!await askConfirm("確定以 "+price+" 金幣賣出"+kit.name+"？這件展示品會從收藏和陳列架移除。",{ok:"賣出",danger:true})) return;
-          if (!busy() && sellExhibit(game,db,e.id,true)) {toast("售出獲得 "+price+" 金幣");commit(exhibits)}
-        }));
+      const kit=db.kits[e.model];
+      const card=node("button",null,"exhibit");
+      card.onclick=()=>exhibit(e);
+      card.append(iconCanvas(e.thumbnail,{swap:paintSwap(e.model,e.pigment)}),node("strong",kit.name),
+        node("small",e.date+" · 品質 "+e.quality),node("span","放大欣賞　›"));
       body.append(card);
     }
   }
-  return {plans,crew,value,exhibits,sync};
+
+  function exhibit(e) {
+    if (busy() || !p.exhibits.includes(e)) return;
+    const kit=db.kits[e.model],price=priceOf(kit,e.quality);
+    const root=node("section",null,"gallery"),canvas=node("canvas"),card=node("section",null,"labelCard");
+    root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");
+    root.setAttribute("aria-label",kit.name);
+    canvas.width=432;canvas.height=300;
+    const context=canvas.getContext("2d"),render=galleryView(),image=context.createImageData(432,300);
+    const materials=[e.pigment && dyeNames[e.pigment]+"花朵顏料",e.silk && "蜘蛛絲繩索",db.species[e.plant]?.name].filter(Boolean);
+    card.append(node("small","收藏編號　"+String(e.id).padStart(3,"0")+"　 ·　"+e.date+" 完成"),
+      node("h2",kit.name),node("strong","品質　"+e.quality+" / 100"),
+      node("p","工匠　"+(e.artisans?.join("、")||"未記錄")),
+      node("p","特別材料　"+(materials.join("、")||"無")));
+    const controls=node("div",null,"galleryActions");
+    const close=button("關閉",()=>root.remove());
+    const sell=action("賣出 · "+price+" 金",async()=>{
+      if (!await askConfirm("確定以 "+price+" 金幣賣出"+kit.name+"？這件展示品會從收藏和陳列架移除。",{ok:"賣出",danger:true})) return;
+      if (!busy() && sellExhibit(game,db,e.id,true)) {
+        root.remove();toast("售出獲得 "+price+" 金幣");
+        refresh();save();
+        if (!body.closest("[hidden]")) exhibits();
+      }
+    });
+    controls.append(sell,close);
+    root.append(canvas,card,controls);
+    document.getElementById("stage").append(root);
+    close.focus();
+    let last=-100;
+    function animate(now) {
+      if (!root.isConnected) return;
+      if (now-last>=80) {
+        image.data.set(render(e,now/1000));context.putImageData(image,0,0);last=now;
+      }
+      requestAnimationFrame(animate);
+    }
+    animate(performance.now());
+  }
+  return {plans,crew,value,exhibits,exhibit,sync};
 }

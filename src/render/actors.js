@@ -1,6 +1,7 @@
 // 動物在畫面上的位置與動作。模擬只知道「在哪一欄、在做什麼」，這裡把它變成連續、自然的移動：
 // 蝴蝶在花朵間飛、停在花心採蜜；螞蟻沿著地面走；蜘蛛在網中央等待；捕捉時播放演出。
-import { bridgeDeck } from "./civ.js";
+import { drawPerson } from "./people.js";
+import { bridgeDeck, deliveryActive } from "./civ.js";
 import { rand, clamp, ease, lerp, hex } from "../../vendor/pixelfx/src/core/index.js";
 import { FLOOR_Y, CX, JAR, innerHalf, INNER_LEFT, INNER_RIGHT } from "./layout.js";
 import {
@@ -49,6 +50,12 @@ function sprite(p,ent,stage,a,t,action,x=a.x,y=a.y) {
     if (state === "returning" && ent.sp === "ant") action="carry";
     else if (state === "curled" && ent.sp !== "pillbug") action="sleep";
     else if (poses[state] && !(action==="fly" && state==="feeding")) action=poses[state];
+  }
+  if (ent.sp==="human" && drawPerson(p,ent,action,x,y,t,a.dir<0)) {
+    a.name="human."+stage+".v"+ent.seed%6+"."+action;
+    a.hitY=action==="swim"?6:ent.stage===0?10:13;
+    a.pose=action;
+    return true;
   }
   if (a.pose!==action || a.artStage!==stage || a.seed!==ent.seed) {
     const key=ent.sp+"."+stage+".";
@@ -211,7 +218,9 @@ export class Actors {
       else if (arch === "crawler") this.crawler(p, ent, a, L, dt, t, geo, world);
       else if (arch === "burrower") this.worm(p, ent, a, L, dt, t, world, st);
       else if (arch === "hopper") this.frog(p, ent, a, L, dt, t, world);
-      else if (arch === "human") this.person(p, ent, a, dt, t, world);
+      else if (arch === "human") {
+        if (!deliveryActive(world) || world.harvest.courier.uid!==ent.uid) this.person(p,ent,a,dt,t,world);
+      }
       else this.spider(p, ent, a, L, dt, t, webs.get(ent.uid), world);
     }
     for (const uid of this.a.keys()) if (!alive.has(uid)) { forgetCreature(this.a.get(uid)); this.a.delete(uid); this.scenes.delete(uid); }
@@ -541,14 +550,14 @@ export class Actors {
     const land=Math.round(this.r.groundAt(x));
     a.y=deck??(land+(cols.outdoor?16+ent.seed%15:1));
     const work=["chop","build","farm","brick","gather","mining"].includes(state);
-    let pose=state==="carry"?"carry":moving?"walk":work?"work":"idle";
+    let pose=state==="carry"?"carry":moving?(running?"run":"walk"):work?"work":"idle";
     const clock=world.time+world.pendingMin;
     if (["startled","look","stretch","cover_head","shake","dripping","sleep","sit"].includes(state)) pose=state;
     if (state==="arriving" || state==="shake") {
       a.dir=Math.floor(t*(state==="shake"?7:2))%2?1:-1;
       pose=state==="shake"?"shake":"look";
     }
-    if (state==="stars") pose="sit";
+    if (state==="stars") pose="stars";
     if (state==="tag" && fun?.hiding) pose="sit";
     if (state==="chase_bug" && fun?.pounce && !moving) pose="pounce";
     if (climbing && Math.abs(d)<12) {
@@ -588,7 +597,7 @@ export class Actors {
     if (!sprite(p,ent,a.stage,a,t,pose)) p.rect(x-3,a.y-14,7,14,SILK);
     if (deck===null && state!=="swim" && !cols.outdoor && land>pond(x) && moving)
       blit(p,"mood.splash",x,pond(x)+2,{t});
-    if (ent.mem.emote) blit(p,"emote."+ent.mem.emote,a.x,a.y-(ent.stage===0?19:26)+Math.sin(t*4));
+    if (ent.mem.emote) blit(p,"emote."+ent.mem.emote,a.x,a.y-(pose==="swim"?16:ent.stage===0?25:32)+Math.sin(t*4));
   }
 
   // ---------- 蜘蛛 ----------

@@ -4,8 +4,8 @@ import { iconCanvas } from "../render/icons.js";
 import { GIFTS, giftsLeft } from "../game/rewards.js";
 import { civInfo, canPickUp } from "../sim/index.js";
 
-const NAMES = ["小米", "阿土", "小葉", "阿石", "小禾", "阿木", "小露", "阿岩", "小苗", "阿谷", "小溪", "阿樹", "小晴", "阿風", "小穗", "阿林"];
-export const personName = (ent) => NAMES[ent.seed % NAMES.length] + (ent.uid % 7 ? "" : "二");
+export { personName } from "../sim/people.js";
+import { personName } from "../sim/people.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const dayOf = (t) => Math.floor(t / 1440) + 1;

@@ -2,6 +2,17 @@
   "_note": "x 從瓶內左端向右，y 從底座向上，單位為像素。每件用一份材料，精選用兩份。工時以工匠小時計。",
   "contract": 6, "wage": 4,
   "bottle": {"id":"model","name":"模型瓶","desc":"橫躺的玻璃瓶和工作桌，可雇用村莊工匠製作展示品。","price":45},
+  "process": {
+    "stone":       {"minutes":120,"action":"hammer","product":"stone","count":2},
+    "leaf_litter": {"minutes":60,"action":"cut","product":"wood","count":1},
+    "twig":        {"minutes":90,"action":"cut","product":"wood","count":1},
+    "wildflower":  {"minutes":90,"action":"pound","product":"pigment","count":1},
+    "moss":        {"minutes":60,"action":"cut","product":"garden","count":1},
+    "grass":       {"minutes":60,"action":"cut","product":"garden","count":1},
+    "spider":      {"minutes":180,"action":"spin","product":"silk","count":1,"release":true},
+    "bug":         {"minutes":60,"action":"play_bug","species":["pillbug","ladybug","ant","aphid","bee","beetle","butterfly","mosquito","firefly"],"release":true,"mood":5},
+    "other":       {"minutes":60,"action":"shrug","return":true}
+  },
   "list": [
     {"id":"model_house","name":"瓶中小屋","price":12,"value":145,"desc":"紅瓦小屋，點亮窗燈，種一座迷你花園。","parts":[
       {"id":"base","name":"地基","material":"stone","hours":2,"x":130,"y":0,"action":"plane"},

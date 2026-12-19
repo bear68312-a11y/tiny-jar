@@ -161,7 +161,50 @@ export function updateWorkshop(w, db, dt) {
       h.state = "sleep";
       if (home && !walkTo(w,h,home.col)) h.state="walk_home";
     } else if (site?.state === "construct") work(w, db, h, site, dt);
-    else h.state = h.stage === 0 ? "play" : "idle";
+    else {
+      const ready=home && !hungry && h.stage===1 && m.mood>=60 && !h.flags.sick && !h.flags.breathless;
+      if (!ready || !prepareStock(w,db,h,dt)) h.state = h.stage === 0 ? "play" : "idle";
+    }
   }
 }
 
+
+export const harvestKeys=["wood","stone","brick"];
+export function surplus(w,db) {
+  const free={};
+  for (const k of harvestKeys) free[k]=Math.floor(w.civ.store[k]??0);
+  for (const b of w.entities) {
+    if (!isAlive(b) || b.state!=="construct" || !db.plans[b.sp]) continue;
+    for (const k of harvestKeys)
+      free[k]-=Math.max(0,(db.plans[b.sp].cost[k]??0)-(b.mem.delivered?.[k]??0));
+  }
+  for (const k of harvestKeys) free[k]=Math.max(0,free[k]);
+  return free;
+}
+
+// 空閒時只修枝、取石屑或取厚土。保留原石與至少四層土，避免破壞既有造景。
+function prepareStock(w,db,h,dt) {
+  const stock=w.civ.store;
+  const tree=livingOf(w,"tree").find(e=>e.stage===db.species.tree.stageIndex.mature && e.hp>.8);
+  const stone=livingOf(w,"stone")[0],soil=w.cols.findIndex(c=>c.soil>=4.25);
+  const dest={wood:tree?.col,stone:stone?.col,brick:soil};
+  const id=harvestKeys.filter(k=>dest[k]>=0 && (stock[k]??0)<2)
+    .sort((a,b)=>(stock[a]??0)-(stock[b]??0))[0];
+  if (!id) return false;
+  h.state={wood:"chop",stone:"mining",brick:"brick"}[id];
+  if (!walkTo(w,h,workSpot(w,h,dest[id]))) return true;
+  const m=h.mem;
+  m.reserve=(m.reserveType===id?m.reserve:0)+dt;
+  m.reserveType=id;
+  if (m.reserve>=2-1e-8) {
+    m.reserve=0;
+    if (id==="wood") tree.hp-=.04;
+    if (id==="brick") {
+      const c=w.cols[soil];
+      c.soil-=.25;
+      c.humus=Math.min(c.humus,c.soil);
+    }
+    stock[id]=(stock[id]??0)+1;
+  }
+  return true;
+}

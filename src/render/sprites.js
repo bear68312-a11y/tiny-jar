@@ -53,8 +53,9 @@ export async function loadSprites(fetchOrRead, onProgress) {
 export const hasSprite=name=>store.has(name)
 export const spriteInfo=name=>store.get(name)?.info
 
+// swap 對照無號 RGBA 色碼，先替換材質色再套用環境光。
 // t 的單位為秒。tint 接受 pixelfx 色碼、十六進位色或環境光 RGB 倍率陣列。
-export function blit(p,name,x,y,{t=0,frame,flip=false,alpha=1,tint}={}) {
+export function blit(p,name,x,y,{t=0,frame,flip=false,alpha=1,tint,swap}={}) {
   const entry=store.get(name)
   if(!entry) return false
   const {info:{w,h,ax,ay,frames,fps},rects,atlas}=entry
@@ -72,7 +73,7 @@ export function blit(p,name,x,y,{t=0,frame,flip=false,alpha=1,tint}={}) {
       let dst=(top+j-p.oy)*p.w+left+x0-p.ox
       let pos=(sy+j)*atlas.width+sx+(flip?w-1-x0:x0)
       for(let i=x0;i<x1;i++,dst++,pos+=step){
-        const c=pixels[pos], a=c>>>24
+        const src=pixels[pos], c=swap?.get(src)??src, a=c>>>24
         if(a===255) p.C[dst]=c
         else if(a) p.blendPx(left+i,top+j,c,a/255)
       }
@@ -81,13 +82,12 @@ export function blit(p,name,x,y,{t=0,frame,flip=false,alpha=1,tint}={}) {
   }
   const rgb=tint==null||Array.isArray(tint)?0:hex(tint)
   const [r,g,b]=Array.isArray(tint)?tint:[(rgb&255)/255,((rgb>>>8)&255)/255,((rgb>>>16)&255)/255]
-  const src=atlas.data
+  const src=entry.pixels
   for(let j=y0;j<y1;j++) for(let i=x0;i<x1;i++){
-    const off=((sy+j)*atlas.width+sx+(flip?w-1-i:i))*4
-    const a=opacity*src[off+3]/255
+    const pixel=src[(sy+j)*atlas.width+sx+(flip?w-1-i:i)]
+    const c=swap?.get(pixel)??pixel,a=opacity*(c>>>24)/255
     if(!a) continue
-    const color=tint==null?0xff000000|src[off]|src[off+1]<<8|src[off+2]<<16:
-      0xff000000|Math.min(255,Math.max(0,src[off]*r))|Math.min(255,Math.max(0,src[off+1]*g))<<8|Math.min(255,Math.max(0,src[off+2]*b))<<16
+    const color=tint==null?c:0xff000000|Math.min(255,Math.max(0,(c&255)*r))|Math.min(255,Math.max(0,((c>>>8)&255)*g))<<8|Math.min(255,Math.max(0,((c>>>16)&255)*b))<<16
     if(a===1) p.put(left+i,top+j,color)
     else p.blendPx(left+i,top+j,color,a)
   }

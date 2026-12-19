@@ -74,6 +74,13 @@ export function buildDb(raw) {
   const model = raw.models;
   if (!Array.isArray(model?.list) || model.list.length!==3 || !(model.contract>0 && model.wage>0) ||
       model.bottle?.id!=="model" || !model.bottle.desc || !(model.bottle.price>0)) problems.push("模型瓶設定有誤");
+  for (const key of ["stone","leaf_litter","twig","wildflower","moss","grass","spider","bug","other"]) {
+    const r=model?.process?.[key];
+    if (!r || !Number.isInteger(r.minutes) || r.minutes<60 || r.minutes>180 || r.minutes%raw.world.step_minutes ||
+        !r.action || r.product && (!["wood","stone","pigment","silk","garden"].includes(r.product) || !(r.count>0)) ||
+        key==="bug" && (!Array.isArray(r.species) || r.species.some(k=>species[k]?.kingdom!=="animal")))
+      problems.push("桌上加工設定有誤："+key);
+  }
   for (const kit of Array.isArray(model?.list)?model.list:[]) {
     if (!kit.id?.startsWith("model_") || kits[kit.id] || !kit.name || !kit.desc ||
         !(kit.price>0 && kit.value>0) || !Array.isArray(kit.parts) || !kit.parts.length) problems.push("模型藍圖有誤："+kit.id);

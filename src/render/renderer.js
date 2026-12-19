@@ -14,7 +14,7 @@ import { Actors } from "./actors.js";
 import { drawTree } from "./archetypes/flora.js";
 import { DropFx } from "./drops.js";
 import { nestGeometry, drawNest } from "./nest.js";
-import { drawBuildings, lightBuildings, drawCar, drawSmog } from "./civ.js";
+import { drawCourier, drawBuildings, lightBuildings, drawCar, drawSmog } from "./civ.js";
 import { blit } from "./sprites.js";
 
 // 地面層的原型與繪製順序（數字小的先畫）
@@ -46,6 +46,7 @@ export class Renderer {
     this.nests = new Map(); // 巢 uid → 畫面上的通道與房間（螞蟻在地底走路用）
     this.nestHits = [];
     this.buildHits = [];
+    this.crewHits = [];
     this.buildings = new Map(); // 建築 uid → 畫面上的位置
     this.groundList = [];
     this.falls = new Map(); // uid → { y, vy }：剛放入、還在掉落的個體
@@ -119,7 +120,7 @@ export class Renderer {
       this.frame.light.set(this.bg.light);
       const p=painterFor(this.frame);
       drawShelf(p,this.exhibits,true);
-      drawModel(p,world,this.db,t);
+      drawModel(p,world,this.db,t,this.crewHits);
       this.present();
       return;
     }
@@ -237,6 +238,7 @@ export class Renderer {
     }
     drawShelf(p,this.exhibits);
     drawJarFront(p,this.cols.n);
+    drawCourier(p,world,this.cols,this.groundAt,t);
     this.present();
   }
 

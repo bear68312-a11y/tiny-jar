@@ -6,6 +6,9 @@
     "patch": "一叢", "pin": "菇蕾", "cap": "成熟", "spore": "噴孢子", "rest": "", "litter": "", "pool": "", "nest": "", "sapling": "樹苗", "nymph": "若蟲", "tadpole": "蝌蚪", "hive": "", "built": "", "child": "小孩", "elder": "長者"
   },
   "states": {
+    "study":"仔細研究", "inspect":"拿起來看看", "spin":"收集蛛絲", "hammer":"敲磨石頭", "cut":"修剪整形", "pound":"搗花做顏料", "play_bug":"和小蟲玩", "shrug":"想不到用途",
+    "can":"坐在顏料罐上晃腳", "nap":"靠著線軸打盹", "balance":"走平衡木", "peek":"偷看模型", "chips":"互丟木屑", "chat":"聊聊天",
+    "saw":"鋸木", "paint":"上漆", "plane":"刨平零件", "sew":"縫製零件",
     "startled":"嚇了一跳！", "cover_head":"抱頭躲水", "shake":"甩掉水珠", "arriving":"東張西望", "look":"轉頭看你", "stretch":"曬太陽伸懶腰",
     "climb":"爬樹晃腳", "chase_bug":"追小蟲", "play_water":"打水漂", "tag":"玩鬼抓人", "poke_hive":"偷碰蜂巢", "fleeing_bees":"被蜜蜂追！", "swim":"躲在水裡", "dripping":"濕答答地上岸", "stars":"看星星", "sit":"坐著發呆",
     "idle": "安靜", "growing": "生長中", "dormant": "休眠中（等待濕潤的土）", "wilting": "缺水，有點垂頭",

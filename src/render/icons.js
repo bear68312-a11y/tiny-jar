@@ -1,4 +1,5 @@
 import { createFrame, painterFor, hex } from "../../vendor/pixelfx/src/core/index.js";
+import { drawPerson } from "./people.js";
 import { blit, hasSprite, spriteInfo } from "./sprites.js";
 
 const aliases = {
@@ -14,9 +15,10 @@ const aliases = {
 export function iconCanvas(id, opts = {}) {
   const name = aliases[id] ?? ["icon."+id, "prop."+id, id+".adult.idle", id+".done", id, id+".idle"].find(hasSprite);
   const info = spriteInfo(name);
-  const size = info ? Math.max(16, info.w, info.h) + 2 : 18;
+  const size = opts.person ? 34 : info ? Math.max(16, info.w, info.h) + 2 : 18;
   const f = createFrame(size, size), p = painterFor(f);
-  if (info) blit(p, name, (size-info.w)/2+info.ax, (size-info.h)/2+info.ay);
+  if (opts.person) drawPerson(p,opts.person,"idle",16,32);
+  else if (info) blit(p, name, (size-info.w)/2+info.ax, (size-info.h)/2+info.ay,{swap:opts.swap});
   else p.text("?", 6, 6, hex("#655678"));
   if (opts.silhouette) {
     const ink = hex("#5a5266");

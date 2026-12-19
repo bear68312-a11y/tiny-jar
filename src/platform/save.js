@@ -1,4 +1,5 @@
 // 本機存檔只寫 jars，讀檔後再讓 jar 指向使用中的世界，避免重複儲存。
+import { seedFrom } from "../sim/rng.js";
 import { createWild, advance, SAVE_VERSION } from "../sim/index.js";
 import { makeJar, newPlayer, switchJar } from "../game/core.js";
 
@@ -25,7 +26,11 @@ export function migrate(save,db) {
       jar.civ ??= {food:0,store:{}};
       jar.civ.store ??= {};
     }
-    if (jar.kind==="model") continue;
+    if (jar.kind==="model") {
+      jar.desk??=[];
+      jar.rng??=seedFrom(jar.seed+":desk");
+      continue;
+    }
     jar.capMul ??= jar.cols.length/db.config.cols;
     jar.started ??= db.config.start_hour*60;
     jar.pendingMin ??= 0;

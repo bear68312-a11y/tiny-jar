@@ -1,5 +1,6 @@
 import { hex, clamp, lerp } from "../../vendor/pixelfx/src/core/index.js";
 import { CX, FLOOR_Y, INNER_LEFT, INNER_RIGHT, innerHalf, JAR } from "./layout.js";
+import { drawPerson } from "./people.js";
 import { blit, spriteInfo } from "./sprites.js";
 import { PAL } from "./palette.js";
 
@@ -160,4 +161,34 @@ export function drawSmog(p, k, groundAt) {
     const a = k*.22*(1-(y-JAR.shoulder0)/(FLOOR_Y-JAR.shoulder0)*.5);
     for (let x=Math.ceil(CX-h); x<CX+h; x++) if (y<=groundAt(x)) p.blendPx(x,y,smog,a);
   }
+}
+
+
+// 送貨只借用居民的外貌與位置，施工、飢餓和人口仍由模擬管理。
+export function deliveryActive(w) {
+  return w.harvest?.courier && w.time+w.pendingMin-w.harvest.at<7;
+}
+export function drawCourier(p,w,cols,groundAt,t) {
+  if (!deliveryActive(w)) return;
+  const {courier:h,at,taken}=w.harvest,k=clamp((w.time+w.pendingMin-at)/7);
+  const x0=cols.center(h.col),lip=cols.n===8?124:cols.n===16?185:89;
+  const points=[[0,x0,groundAt(Math.round(x0))],[.26,212,lip+4],[.4,291,lip-4],[.51,389,226],[.81,385,616],[1,273,637]];
+  const i=points.findIndex(([u])=>u>k);
+  if (i<=0) return;
+  const [a,x1,y1]=points[i-1],[b,x2,y2]=points[i],f=(k-a)/(b-a);
+  const x=Math.round(lerp(x1,x2,f)),y=Math.round(lerp(y1,y2,f));
+  if (k<.81) {
+    const anchor=k<.4?213:291;
+    const bend=k>.51?389:anchor;
+    for (const [offset,color] of [[0,"#ffdb7e"],[1,"#75454a"]]) {
+      if (k>.51) p.line(anchor+offset,lip,bend+offset,226,hex(color));
+      p.line(bend+offset,k>.51?226:lip,x+offset,y-12,hex(color));
+    }
+  }
+  p.glow(x,y-12,32,warm,.35);
+  if (k>.76) for (const [j,key] of Object.keys(taken).entries())
+    blit(p,"model.bundle."+key,284+34*j,637);
+  drawPerson(p,h,k<.26?"climb":"delivery",x,y,t,k>.6);
+  if (k<.26) blit(p,"doll.pack",x-7,y-6);
+  if (k>.24) blit(p,"emote.note",x,y-32);
 }

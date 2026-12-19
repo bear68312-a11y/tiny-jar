@@ -2,7 +2,8 @@
 import { addEntity, createWorld } from "../sim/world.js";
 import { catchEntity, releaseInto } from "../sim/wild.js";
 import { advance } from "../sim/step.js";
-import { isAlive } from "../sim/workshop.js";
+import { isAlive, surplus, harvestKeys } from "../sim/workshop.js";
+import { updateReactions } from "../sim/people.js";
 import { makeModel, stepModel } from "./models.js";
 import { appraise } from "./value.js";
 
@@ -54,6 +55,9 @@ function fresh(game,db,cols,kind="jar") {
   return kind==="model" ? makeModel(seed,game.wild) : makeJar(db,seed,cols,game.wild);
 }
 
+// 研究後要退回的東西仍佔採集盒一格，避免外出補滿後無處可放。
+export const boxUsed=game=>game.box.length+game.jars.reduce((n,w)=>n+(w.desk?.filter(j=>j.recipe==="other").length??0),0);
+
 export function buy(game, db, id, qty=1) {
   const {player:p,wild,box} = game;
   const item = Object.values(catalog(db)).flat().find(x => x.id === id);
@@ -72,7 +76,7 @@ export function buy(game, db, id, qty=1) {
     if (game.jars.length >= 4) return "桌上最多放 4 個瓶子";
     game.jars.push(fresh(game,db,item.cols,id==="model"?"model":"jar"));
   } else if (item.sp) {
-    if (box.length >= db.wild.capture.box_max) return "採集盒已滿";
+    if (boxUsed(game) >= db.wild.capture.box_max) return "採集盒已滿";
     const origin = createWorld(db,wild.seed + ":shop:" + ++p.serial);
     const e = addEntity(origin,db,item.sp,{col:0,stage:item.stage,origin:"shop"});
     e.born = wild.time;
@@ -96,7 +100,7 @@ export function deliver(game, id, n=1) {
 
 export function collect(game, db, uid, tool) {
   const {player:p,box,wild} = game;
-  if (box.length >= db.wild.capture.box_max) return {fail:"full"};
+  if (boxUsed(game) >= db.wild.capture.box_max) return {fail:"full"};
   if (tool === "invite" && !p.invite) return {fail:"locked"};
   const result = catchEntity(wild,db,uid,tool);
   const e = result.ent;
@@ -192,6 +196,7 @@ export function advanceGame(game,db,min) {
     for (const jar of jars) {
       if (jar.kind==="model") {
         jar.time=wild.time; jar.pendingMin=wild.pendingMin;
+        updateReactions(jar,jar.time+jar.pendingMin);
         if (stepped) stepModel(game,db,jar);
         continue;
       }
@@ -229,4 +234,30 @@ export async function catchUpGame(game,db,min,{gentle=true,onProgress,yieldFn,ba
     for (const w of worlds) delete w.gentle;
   }
   return {fromSeq,toSeq:jar.logSeq,discoveredBefore,gameMin:jar.time-before};
+}
+
+export const dailyLimit=6;
+export function harvestLeft(w) {
+  return dailyLimit-(w.harvest?.day===Math.floor(w.time/1440)?w.harvest.count:0);
+}
+
+export function harvest(game,db) {
+  const {jar:w,player:{bag}}=game;
+  if (w.kind!=="jar") return {};
+  const free=surplus(w,db),taken={};
+  let left=harvestLeft(w);
+  for (const k of harvestKeys) {
+    const n=Math.min(left,free[k]);
+    if (!n) continue;
+    w.civ.store[k]-=n;
+    bag[k]=(bag[k]??0)+n;
+    taken[k]=n;
+    left-=n;
+  }
+  if (Object.keys(taken).length) {
+    const h=w.entities.find(e=>e.sp==="human" && isAlive(e));
+    w.harvest={day:Math.floor(w.time/1440),count:dailyLimit-left,at:w.time+w.pendingMin,
+      courier:h && {uid:h.uid,seed:h.seed,stage:h.stage,col:h.col},taken};
+  }
+  return taken;
 }

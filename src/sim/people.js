@@ -51,16 +51,27 @@ export function react(w,db,h,event,col=h.col) {
     emote=m.hits>1?"sweat":"alert";
     duration=m.hits>1?4:1.5;
   } else if (event==="look") {
-    if (["shy","sleep","walk_home","cover_head"].includes(h.state)) return;
+    if (w.kind!=="model" && ["shy","sleep","walk_home","cover_head"].includes(h.state)) return;
     emote=h.seed%2?"note":"question";
+  }
+  if (w.kind==="model" && event==="water") {
+    state="cover_head"; emote="sweat"; duration=4;
   }
   const events=w.reactions??=[];
   const prior=events.find(r=>r.uid===h.uid);
   const r={uid:h.uid,event,col,at:t,until:t+duration*second,second,previous:prior?.previous??h.state};
   if (prior) events.splice(events.indexOf(prior),1);
   events.push(r);
+  if (w.kind==="model") {
+    const [x,y]=deskPosition(w,h);
+    r.route=prior?prior.route:m.route;
+    r.emote=prior?prior.emote:m.emote;
+    const dir=x>350?-1:x<80?1:x<col?-1:1;
+    m.route={x,y,tx:x+(event==="water"?dir*55:0),ty:y,since:t,arrive:t+second*1.7,flip:event==="water" && dir<0};
+  }
   h.state=state;
   m.emote=emote;
+  if (w.kind==="model") return;
   if (state==="cover_head") {
     r.dir=fleeDir(w,h,col);
     walkTo(w,h,h.col+r.dir);
@@ -70,14 +81,20 @@ export function react(w,db,h,event,col=h.col) {
 export function updateReactions(w,t) {
   if (!w.reactions?.length) return;
   w.reactions=w.reactions.filter(r=>{
-    const h=w.entities.find(e=>e.uid===r.uid && alive(e));
+    const h=(w.crew??w.entities).find(e=>e.uid===r.uid && alive(e));
     if (!h) return false;
     const age=(t-r.at)/r.second;
     if (r.dir && age>=.9 && !r.ran) { walkTo(w,h,h.col+r.dir); r.ran=true; }
-    if (r.dir && age>=2) h.state="shake";
+    if ((r.dir || w.kind==="model" && r.event==="water") && age>=2) h.state="shake";
     if (t<r.until) return true;
     h.state=r.previous;
     delete h.mem.emote;
+    if (w.kind==="model") {
+      const [x,y]=deskPosition(w,h,r.until);
+      const dest=r.route??{tx:x,ty:y};
+      h.mem.route={...dest,x,y,since:r.until,arrive:r.until+2};
+      if (r.emote) h.mem.emote=r.emote;
+    }
     return false;
   });
 }
@@ -206,4 +223,65 @@ export function pastime(w,db,h,free) {
     }
   }
   return true;
+}
+
+const NAMES = ["小米", "阿土", "小葉", "阿石", "小禾", "阿木", "小露", "阿岩", "小苗", "阿谷", "小溪", "阿樹", "小晴", "阿風", "小穗", "阿林"];
+export const personName = (ent) => NAMES[ent.seed % NAMES.length] + (ent.uid % 7 ? "" : "二");
+
+// 工匠的路徑與村莊欄位分開保存，換工作時從上一段路徑接續。
+export function deskPosition(w,h,at=now(w)) {
+  const route=h.mem.route;
+  if (!route) return [101+112*w.crew.indexOf(h),551];
+  const {x,y,tx,ty,since,arrive}=route;
+  const f=Math.min(1,Math.max(0,(at-since)/Math.max(.01,arrive-since)));
+  return [Math.round(x+(tx-x)*f),Math.round(y+(ty-y)*f)];
+}
+
+export function assignDesk(w,h,state,tx,ty,flip=false,emote) {
+  const m=h.mem, old=m.route;
+  if (w.reactions?.some(r=>r.uid===h.uid)) return;
+  if (!old || old.tx!==tx || old.ty!==ty) {
+    const [x,y]=deskPosition(w,h,w.time);
+    m.route={x,y,tx,ty,since:w.time,arrive:w.time+Math.min(9,Math.hypot(tx-x,ty-y)/34)};
+  }
+  m.route.flip=flip;
+  h.state=state;
+  if (emote) m.emote=emote;
+  else delete m.emote;
+}
+
+// 兩人的活動共用起訖時間；任一人被叫去工作，另一人也重新選擇。
+export function deskPastime(w,free,night) {
+  const spots={can:[267,468],nap:[385,541],balance:[132,589],peek:[194,448]};
+  const ready=free.filter(h=>!w.reactions?.some(r=>r.uid===h.uid));
+  for (const h of ready) {
+    const a=h.mem.fun;
+    if (a && (a.until<=w.time || !!a.night!==night || a.partner && !ready.some(k=>k.uid===a.partner && k.mem.fun?.partner===h.uid)))
+      delete h.mem.fun;
+  }
+  for (const h of ready) {
+    const i=w.crew.indexOf(h);
+    if (!h.mem.fun) {
+      let duration=rngInt(w,3,8)*10;
+      if (night) {
+        const stars=w.time%1440>=1080 && w.time%1440<1320 && (i+Math.floor(w.time/1440))%2===0;
+        if (stars) duration=Math.min(duration,1320-w.time);
+        start(w,h,stars?"stars":"sleep",duration,{night,spot:[95+116*i,560]});
+      } else {
+        const friend=ready.find(k=>k!==h && !k.mem.fun);
+        const options=Object.keys(spots).filter(s=>!ready.some(k=>k.mem.fun?.state===s));
+        if (friend) options.push("chat","chips");
+        const state=options[rngInt(w,0,options.length-1)];
+        if (spots[state]) start(w,h,state,duration,{spot:spots[state]});
+        else {
+          const gap=state==="chips"?64:32;
+          start(w,h,state,duration,{partner:friend.uid,spot:[191-gap/2,476]});
+          start(w,friend,state,duration,{partner:h.uid,spot:[191+gap/2,476],flip:true});
+        }
+      }
+    }
+    const {state,spot,flip,since}=h.mem.fun;
+    const x=state==="balance"?spot[0]+Math.round(130*(1-Math.cos((w.time-since)*Math.PI/30))/2):spot[0];
+    assignDesk(w,h,state,x,spot[1],flip || state==="nap",({stars:"star",chat:"note",peek:"question"})[state]);
+  }
 }

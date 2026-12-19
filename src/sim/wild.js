@@ -162,7 +162,7 @@ export function catchChance(world, db, ent, toolId) {
   }
   if (C.not_catchable.includes(arch)) return 0;
   if (world.kind === "wild" && !surfaceVisible(world, db, ent)) return 0;
-  if (sp.id === "tree" && (ent.dead || ent.stage > sp.stageIndex[C.tree_max_stage])) return 0;
+  if (sp.id === "tree" && !ent.dead && ent.stage !== sp.stageIndex.withered && ent.stage > sp.stageIndex[C.tree_max_stage]) return 0;
   let p = tool.chance[arch] ?? tool.chance.default ?? 0;
   if (p <= 0) return 0;
   if (toolId === "net" && world.netUpgrade) p += .15;

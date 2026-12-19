@@ -1,8 +1,11 @@
 // 模型瓶只有時鐘、合約和工程。借來的居民保留原本的編號、外觀、年齡與熟練度。
+import { seedFrom } from "../sim/rng.js";
+import { assignDesk, deskPastime, personName } from "../sim/people.js";
+import { stepDesk } from "./desk.js";
 import { SAVE_VERSION } from "../sim/world.js";
 
 export function makeModel(seed,clock) {
-  return {version:SAVE_VERSION,kind:"model",seed:String(seed),started:clock.time,
+  return {version:SAVE_VERSION,kind:"model",seed:String(seed),desk:[],rng:seedFrom(seed+":desk"),started:clock.time,
     time:clock.time,pendingMin:clock.pendingMin,crew:[],project:null,
     entities:[],log:[],logSeq:0,toasts:[],discovered:{species:{},events:{}}};
 }
@@ -33,6 +36,7 @@ export function hire(game,db,uid) {
   delete h.mem.fun;
   delete h.mem.emote;
   h.skill??=0;
+  h.mem.mood??=90;
   h.state="idle";
   h.payAt=w.time+1440;
   w.crew.push(h);
@@ -44,6 +48,10 @@ export function dismiss(game,uid,w=game.jar) {
   if (!(i>=0)) return false;
   const [h]=w.crew.splice(i,1);
   delete h.payAt;
+  delete h.mem.route;
+  delete h.mem.fun;
+  delete h.mem.emote;
+  if (w.reactions) w.reactions=w.reactions.filter(r=>r.uid!==uid);
   h.state="idle";
   game.wild.entities.push(h);
   game.wild.onContract--;
@@ -77,11 +85,12 @@ export function modelReport(w,db) {
   const part=kit.parts[a.index];
   const avg=a.skillCount?a.skillSum/a.skillCount:w.crew.reduce((s,h)=>s+h.skill,0)/Math.max(1,w.crew.length);
   const skill=Math.min(25,Math.round(avg*1.5)), grade=a.fine?15:0, garden=a.plant?10:0, rush=a.rushed?-15:0;
-  const quality=Math.min(100,55+skill+grade+garden+rush);
+  const pigment=a.pigment?5:0,silk=a.silk?5:0;
+  const quality=Math.min(100,55+skill+grade+garden+rush+pigment+silk);
   const status=a.phase==="finish"?"最後調整":w.unpaid?"工資不足，暫停施工":!w.crew.length?"等待雇用工匠":
-    resting(w)?"夜間休息":a.phase==="insert"?"長鑷子送入":a.phase==="basket"?"吊籃定位":a.missing?"等待材料":"製作中";
+    resting(w)?"夜間休息":w.desk?.length?"桌上加工":a.phase==="insert"?"長鑷子送入":a.phase==="basket"?"吊籃定位":a.missing?"等待材料":"製作中";
   return {score:priceOf(kit,quality),quality,sellable:false,status,kit,part,
-    lines:[["基本品質",55],["熟練度",skill],["精選材料",grade],["花園植物",garden],["趕工",rush]]};
+    lines:[["基本品質",55],["熟練度",skill],["精選材料",grade],["花園植物",garden],["花朵顏料",pigment],["蜘蛛絲",silk],["趕工",rush]]};
 }
 
 export function sellExhibit(game,db,id,confirmed=false) {
@@ -95,7 +104,8 @@ export function sellExhibit(game,db,id,confirmed=false) {
 function complete(game,db,w) {
   const {kit,quality}=modelReport(w,db),p=game.player;
   const day=Math.floor(w.time/1440)+1;
-  p.exhibits.push({id:++p.serial,model:kit.id,quality,date:"第 "+day+" 天",thumbnail:"icon."+kit.id,plant:w.project.plant??null});
+  p.exhibits.push({id:++p.serial,model:kit.id,quality,date:"第 "+day+" 天",thumbnail:"icon."+kit.id,plant:w.project.plant??null,
+    pigment:w.project.pigment??null,silk:!!w.project.silk,artisans:w.project.contributors?Object.values(w.project.contributors):w.crew.map(personName)});
   p.madeModel=true;
   record(w,kit.name+"完成！品質 "+quality+"，工匠已回村。");
   for (const h of [...w.crew]) dismiss(game,h.uid,w);
@@ -111,12 +121,16 @@ export function stepModel(game,db,w) {
   if (wages>p.coins) {
     if (!w.unpaid) record(w,"工資不足，補足 "+wages+" 金幣後自動復工。");
     w.unpaid=true;
+    deskPastime(w,crew,resting(w));
     return;
   }
   w.unpaid=false;
   p.coins-=wages;
   for (const h of due) h.payAt=w.time+1440;
-  if (!a || !crew.length || resting(w)) return;
+  if (!crew.length) return;
+  if (resting(w)) return deskPastime(w,crew,true);
+  if (w.desk.length) return stepDesk(game,db,w,record);
+  if (!a) return deskPastime(w,crew,false);
   const kit=db.kits[a.id],part=kit.parts[a.index];
   if (a.phase==="insert") { a.phase="basket"; return; }
   if (a.phase==="basket") {
@@ -131,11 +145,20 @@ export function stepModel(game,db,w) {
     return;
   }
   if (!a.work && part.material!=="plant") {
-    const id=materialFor(part,p.bag,a.fine);
+    const id=part.id==="ropes" && p.bag.silk>0?"silk":materialFor(part,p.bag,a.fine);
     a.missing=!id;
-    if (!id) return;
+    if (!id) return deskPastime(w,crew,false);
     a.material=id;
-    p.bag[id]-=a.fine?2:1;
+    if (id==="silk") a.silk=true;
+    p.bag[id]-=a.fine && id!=="silk"?2:1;
+  }
+  // 只有實際加工過零件才署名，解約後仍保留原貢獻者。
+  a.contributors??={};
+  for (const [i,h] of crew.entries()) {
+    a.contributors[h.uid]=personName(h);
+    delete h.mem.fun;
+    const task=i===0?part.action:part.action==="saw"?"plane":part.action==="sew"?"sew":"paint";
+    assignDesk(w,h,task,[101,214,335][i],[551,566,543][i],i===2);
   }
   if (a.rush) a.rushed=true;
   a.work+=crew.reduce((s,h)=>s+speed(h),0)*db.config.step_minutes/60*(a.rush?1.6:1);
