@@ -181,7 +181,9 @@ html, body { margin: 0; height: 100%; background: #2b2a3a; overflow: hidden; tou
 #hud { white-space:nowrap }
 .hud-right { gap:.15em }
 .hud-right .chip { padding:.35em .55em }
-#zoomOut { position:absolute; right:0; top:600% }
+#zoomCtl { position:absolute; right:2.5%; top:42%; display:flex; flex-direction:column; gap:.45em; z-index:4; pointer-events:none }
+#zoomCtl .chip { pointer-events:auto; font-size:1.25em; width:1.9em; height:1.9em; padding:0; line-height:1; display:grid; place-items:center }
+#zoomCtl .chip:disabled { opacity:.4 }
 #care[hidden] { display:none }
 
 /* 工作桌保留玻璃內的操作空間。桌面縮圖和上方選單分別固定在素材列與照顧列旁。 */

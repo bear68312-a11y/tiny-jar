@@ -8,12 +8,14 @@
     "stone": "提供陰影和棲所，小小人也能敲成石材。",
     "humus": "富含養分的土，適合獨角仙幼蟲。",
     "leaves": "落葉會逐漸分解，為土壤補充養分。",
-    "dig": "挖掉一層土（旁邊少挖一點），可以挖出水池或把土整平。"
+    "dig": "挖掉一層土（旁邊少挖一點），可以挖出水池或把土整平。",
+    "scoop": "把這裡和旁邊的積水撈走，只撈地面上的水，不會把土弄乾。"
   },
   "elements": [
     { "id": "food", "name": "食物", "kind": "material", "desc": "給小小人補充 4 份存糧，菜園和風車也會產糧。", "effect": { "op": "food", "amount": 4 } },
     { "id": "soil",      "name": "泥土", "kind": "material", "effect": { "op": "add_soil", "depth": 1, "spread": 2, "nutrients": 40, "water": 10 } },
     { "id": "water",     "name": "積水", "kind": "material", "effect": { "op": "add_water", "amount": 45, "jar_amount": 22, "spread": 1 } },
+    { "id": "scoop",     "name": "撈水", "kind": "control",  "effect": { "op": "remove_water", "amount": 30, "spread": 1 } },
     { "id": "dig",       "name": "挖土", "kind": "control",  "effect": { "op": "remove_soil", "depth": 1, "spread": 1 } },
     { "id": "sun",       "name": "陽光", "kind": "control",  "effect": { "op": "sun_boost", "amount": 30, "hours": 24 } },
     { "id": "stone",     "name": "小石頭", "kind": "material", "effect": { "op": "spawn", "species": "stone" } },

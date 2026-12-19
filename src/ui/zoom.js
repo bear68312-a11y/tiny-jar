@@ -1,13 +1,11 @@
-// 放大觀察：雙擊（或雙指以外的單指操作）放大到指定點，放大後單指拖曳可以移動視野，再雙擊或按「縮小」還原。
-// 電腦上也可以用滑鼠滾輪縮放。放大只改變畫布的 CSS transform，像素依然清楚，點選和放素材都照常運作。
+// 放大觀察：用畫面旁邊的「＋／－」按鈕（或電腦的滑鼠滾輪）縮放，放大後單指拖曳可以移動視野。
+// 點一下就是選取，不再用雙擊放大（雙擊容易誤觸，也會讓點選變慢）。放大只改變畫布的 CSS transform，像素依然清楚，點選和放素材都照常運作。
 
-const ZOOM_IN = 2.5;
 const TAP_MOVE = 8;
-const DOUBLE_MS = 320;
 
 export function createZoom(canvas, stage, { onTap, onChange }) {
   let z = 1, ox = 0, oy = 0;
-  let down = null, lastTap = null;
+  let down = null;
 
   canvas.style.transformOrigin = "0 0";
   const apply = () => {
@@ -51,14 +49,6 @@ export function createZoom(canvas, stage, { onTap, onChange }) {
     const d = down;
     down = null;
     if (d.moved) return;
-    const now = performance.now();
-    if (lastTap && now - lastTap.t < DOUBLE_MS && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
-      const [sx, sy] = stagePoint(e);
-      zoomAt(sx, sy, z > 1 ? 1 : ZOOM_IN);
-      lastTap = null;
-      return;
-    }
-    lastTap = { t: now, x: e.clientX, y: e.clientY };
     onTap?.(e.clientX, e.clientY);
   });
   canvas.addEventListener("pointercancel", () => (down = null));
@@ -72,6 +62,9 @@ export function createZoom(canvas, stage, { onTap, onChange }) {
 
   return {
     get zoomed() { return z > 1; },
-    reset() { lastTap = down = null; z = 1; ox = oy = 0; apply(); },
+    get level() { return z; },
+    /** 以畫面中央為準放大（f > 1）或縮小（f < 1） */
+    zoomBy(f) { zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, z * f); },
+    reset() { down = null; z = 1; ox = oy = 0; apply(); },
   };
 }

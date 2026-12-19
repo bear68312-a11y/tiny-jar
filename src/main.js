@@ -120,7 +120,7 @@ async function boot() {
       if (hint) { toast(hint); return false; }
       const added = applyElement(state.world, db, id, col);
       if (!added) {
-        toast("這裡已經太擠了");
+        toast({ scoop: "這裡沒有積水可以撈", dig: "這裡沒有土可以挖" }[id] ?? "這裡已經太擠了");
         return false;
       }
       consume(state.supply, db, id, state.dev.unlimited);
@@ -305,9 +305,25 @@ async function boot() {
       if (ent) observe(ent);
       else closeCard();
     },
-    onChange: (z) => ($("zoomOut").hidden = z <= 1),
+    onChange: () => paintZoom(),
   });
-  $("zoomOut").onclick = () => zoom.reset();
+  // 畫面右側的拉近／拉遠按鈕：瓶子用 CSS 放大，外面用鏡頭放大
+  let zoomShown = "";
+  const paintZoom = () => {
+    const z = outside ? camera.zoom : zoom.level;
+    const key = outside + ":" + z.toFixed(3);
+    if (key === zoomShown) return;
+    zoomShown = key;
+    $("zoomPlus").disabled = z >= (outside ? 3.2 : 4) - 1e-3;
+    $("zoomMinus").disabled = z <= 1 + 1e-3;
+  };
+  const zoomStep = (f) => {
+    if (outside) camera.zoomAt(W / 2, camera.zoom * f);
+    else zoom.zoomBy(f);
+    paintZoom();
+  };
+  $("zoomPlus").onclick = () => zoomStep(1.5);
+  $("zoomMinus").onclick = () => zoomStep(1 / 1.5);
 
   // ---- 截圖分享 ----
   $("shotBtn").onclick = async () => {
@@ -609,6 +625,7 @@ async function boot() {
   function frame(now) {
     const dt = Math.min(0.25, (now - last) / 1000);
     last = now;
+    paintZoom(); // 滾輪或兩指縮放後同步＋／－按鈕
     if (!state.busy && !document.hidden) {
       // 新手第一次採集和入瓶時降低瓶內傷害。
       if (state.tutorial.active) state.world.gentle = true;

@@ -12,6 +12,7 @@
       { "id":"beetle_grub", "sp":"beetle", "stage":"larva", "name":"獨角仙幼蟲", "price":36, "desc":"放進深厚的腐葉土，等牠化蛹。" },
       { "id":"firefly", "sp":"firefly", "stage":"adult", "name":"螢火蟲", "price":28, "desc":"入夜後會在瓶子裡亮起微光。" },
       { "id":"tadpole", "sp":"frog", "stage":"tadpole", "name":"蝌蚪", "price":18, "desc":"養在水池裡，長大後會跳上岸。" },
+      { "id":"frog", "sp":"frog", "stage":"adult", "name":"青蛙", "price":32, "desc":"會吃蚊子和小蟲。瓶子裡要有水池讓牠泡水、產卵。" },
       { "id":"bee", "sp":"bee", "name":"蜜蜂", "price":12, "desc":"會為花授粉，還能在大樹上築巢。" }
     ],
     "瓶子": [

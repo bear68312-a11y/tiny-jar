@@ -161,6 +161,20 @@ export function applyElement(world, db, elementId, col) {
         k.water = Math.min(c.water.max, k.water + ef.water * f);
       });
       break;
+    case "remove_water": {
+      // 撈水：只撈地表積水（超過土能吸住的部分），中間撈 amount，旁邊依距離少撈一點
+      let got = 0;
+      spread(ef.spread, (k, f) => {
+        const cap = Math.min(c.water.soak_max ?? Infinity, c.water.soak_base + c.water.soak_per_soil * Math.max(0, k.soil));
+        const take = Math.min(Math.max(0, k.water - cap), ef.amount * f);
+        if (take <= 0) return;
+        k.water -= take;
+        k.pool = Math.max(0, (k.pool || 0) - take);
+        got += take;
+      });
+      if (got <= 0) return null;
+      break;
+    }
     case "remove_soil": {
       // 挖土：中間挖 depth，旁邊依距離少挖一點；養分、腐葉土跟著土一起變少，土裡的水也一起被挖走
       let dug = 0;

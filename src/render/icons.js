@@ -4,7 +4,7 @@ import { blit, hasSprite, spriteInfo } from "./sprites.js";
 const aliases = {
   acorn:"tree.seed", human:"human.adult.v0.idle", netUpgrade:"icon.net",
   small:"icon.jar", medium:"icon.jar", large:"icon.jar", mat_stone:"icon.stone",
-  leaves:"icon.leaf_litter", trowel:"icon.shovel", dig:"icon.shovel", seed:"wildflower.seed",
+  leaves:"icon.leaf_litter", trowel:"icon.shovel", dig:"icon.shovel", scoop:"icon.jar", seed:"wildflower.seed",
   flower:"wildflower.bloom", wildflower:"wildflower.bloom", mushroom:"mushroom.cap",
   grass:"grass.mature", moss:"moss.patch", tree:"tree.young", sapling:"tree.sapling",
   aphid:"aphid.nymph.idle", beetle_grub:"beetle.larva.idle", tadpole:"frog.tadpole.idle",

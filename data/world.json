@@ -26,7 +26,7 @@
     "soak_base": 18,
     "soak_per_soil": 12,
     "soak_max": 60,
-    "pool_evap_mul": 2.5,
+    "pool_evap_mul": 1,
     "pool_height": 0.025,
     "pool_flow_per_h": 6,
     "pool_max": 400,

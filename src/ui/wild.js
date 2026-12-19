@@ -40,15 +40,9 @@ export function bindCamera(canvas, camera, tap) {
     if (!points.delete(e.pointerId) || !start) return;
     start=null;
     const {x,y}=point(e);
-    if (pending && Math.hypot(x-pending.x,y-pending.y)<32) {
-      cancelTap();
-      camera.zoomAt(x,camera.zoom>1 ? 1 : 2);
-      return;
-    }
-    // 等候雙擊期間鎖定原本點到的個體，避免飛蟲移動後抓錯。
-    const uid=camera.hitTest(x,y);
+    // 點一下立刻採集／查看（縮放改用畫面旁的＋／－按鈕，不再等雙擊）
     cancelTap();
-    pending={x,y,timer:setTimeout(()=>{ pending=null; tap(uid,x,y); },245)};
+    tap(camera.hitTest(x,y),x,y);
   });
   canvas.addEventListener("wheel",e=>{
     if(e.ctrlKey) return;
