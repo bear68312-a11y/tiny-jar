@@ -1,0 +1,77 @@
+{
+  "_note": "真菌與苔蘚。",
+  "rules": [
+    {
+      "id": "decay_with_fungus", "desc": "23 有分解者時遺體和落葉分解快很多",
+      "match": { "dead": true },
+      "when": ["col.n_decomposer > 0", "col.humidity >= 30"],
+      "effects": [{ "op": "mass", "per_h": -0.05 }, { "op": "col", "stat": "nutrients", "per_h": 2.0 }]
+    },
+    {
+      "id": "litter_keeps_moist", "desc": "落葉蓋著的地方比較保濕",
+      "match": { "dead": true, "tags_all": ["material"] },
+      "effects": [{ "op": "col", "stat": "water", "per_h": 0.08 }]
+    },
+    {
+      "id": "mushroom_sprouts", "desc": "24 潮濕陰暗、有腐爛物的地方冒出蘑菇",
+      "match": { "dead": true },
+      "when": ["col.humidity > 60", "col.light_day < 50", "col.n_fungus < 1"],
+      "chance_per_h": 0.012,
+      "effects": [{ "op": "spawn", "species": "mushroom", "stage": "pin" }, { "op": "emit", "event": "mushroom_up", "first_only": true }]
+    },
+    {
+      "id": "mushroom_spores", "desc": "24 蘑菇噴出孢子，附近可能長出新的蘑菇",
+      "trigger": "stage_enter", "match": { "tags_all": ["fungus"], "stage_in": ["spore"] },
+      "effects": [{ "op": "emit", "event": "spore" }]
+    },
+    {
+      "id": "spores_land", "desc": "24 孢子落地",
+      "trigger": "stage_enter", "match": { "tags_all": ["fungus"], "stage_in": ["spore"] },
+      "chance": 0.5,
+      "effects": [{ "op": "spawn", "species": "self", "stage": "pin", "near": 2 }]
+    },
+    {
+      "id": "mushroom_dries", "desc": "蘑菇怕乾",
+      "match": { "tags_all": ["fungus"] },
+      "when": ["col.humidity < 35"],
+      "effects": [{ "op": "hp", "per_h": -0.05 }, { "op": "set_state", "state": "drying" }]
+    },
+    {
+      "id": "mushroom_feeds", "desc": "蘑菇靠分解吃東西；沒有腐爛物就長不好",
+      "match": { "tags_all": ["fungus"] },
+      "when": ["col.n_dead < 1"],
+      "effects": [{ "op": "growth_mul", "value": 0.5 }]
+    },
+    {
+      "id": "moss_spreads", "desc": "25 苔蘚在潮濕陰暗處擴散",
+      "match": { "tags_all": ["moss"] },
+      "when": ["col.humidity > 50", "col.light_day < 50"],
+      "chance_per_h": 0.015,
+      "effects": [{ "op": "spawn", "species": "self", "near": 1 }, { "op": "emit", "event": "moss_spread", "first_only": true }]
+    },
+    {
+      "id": "moss_likes_stone", "desc": "苔蘚靠著石頭特別好長",
+      "match": { "tags_all": ["moss"] },
+      "when": ["col.n_mineral > 0", "col.humidity > 40"],
+      "chance_per_h": 0.01,
+      "effects": [{ "op": "spawn", "species": "self", "near": 1 }]
+    },
+    {
+      "id": "moss_holds_water", "desc": "苔蘚幫土壤保住水分",
+      "match": { "tags_all": ["moss"] },
+      "effects": [{ "op": "col", "stat": "water", "per_h": 0.12 }]
+    },
+    {
+      "id": "moss_dries", "desc": "苔蘚太乾會枯黃",
+      "match": { "tags_all": ["moss"] },
+      "when": ["col.humidity < 30"],
+      "effects": [{ "op": "hp", "per_h": -0.02 }, { "op": "set_state", "state": "drying" }]
+    },
+    {
+      "id": "moss_recovers", "desc": "苔蘚濕潤時恢復",
+      "match": { "tags_all": ["moss"] },
+      "when": ["col.humidity >= 40"],
+      "effects": [{ "op": "hp", "per_h": 0.02 }, { "op": "set_state", "state": "idle" }]
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "_note": "外面的世界（野外）。比瓶子寬很多，天氣自己會變；生物被抓走後會從旁邊慢慢再來。col 是欄位 0..cols-1。",
+  "cols": 48,
+  "canopy_max": 8,
+  "caps": { "_note": "野外個別物種的數量上限（沒寫的用瓶子容量 × 野外寬度倍數）", "aphid": 18, "mosquito": 5, "spider": 5, "ant": 30, "grass": 45, "tree": 24 },
+  "ground": { "soil": [5, 7], "humus": 1.2, "water": 30, "nutrients": 45 },
+  "place": [
+    { "sp": "tree", "stage": "mature", "cols": [6, 30, 41] },
+    { "sp": "tree", "stage": "young", "cols": [18] },
+    { "sp": "tree", "stage": "seed", "cols": [4, 32, 39] },
+    { "sp": "tree", "stage": "sapling", "cols": [8, 28, 43] },
+    { "sp": "grass", "stage": "mature", "n": 26 },
+    { "sp": "wildflower", "stage": "mature", "n": 12 },
+    { "sp": "moss", "stage": 0, "n": 5 },
+    { "sp": "mushroom", "stage": 0, "n": 3, "cols": [5, 31, 40] },
+    { "sp": "leaf_litter", "n": 6, "dead": true },
+    { "sp": "stone", "n": 5 },
+    { "sp": "ant", "n": 10, "cols": [11, 12, 36] },
+    { "sp": "earthworm", "n": 6 },
+    { "sp": "beetle", "n": 3 },
+    { "sp": "pillbug", "n": 5 },
+    { "sp": "snail", "n": 3 },
+    { "sp": "ladybug", "n": 3 },
+    { "sp": "aphid", "n": 5 },
+    { "sp": "butterfly", "n": 4 },
+    { "sp": "bee", "n": 4, "cols": [29, 30, 31, 32] },
+    { "sp": "firefly", "n": 4 },
+    { "sp": "spider", "n": 2 },
+    { "sp": "frog", "n": 2, "cols": [23, 24] },
+    { "sp": "mosquito", "n": 3 }
+  ],
+  "village": {
+    "_note": "野外的小小人村莊：一開始就蓋好，他們照常生活，但野外不會自己擴建或發展時代。",
+    "era": 2,
+    "target": 7,
+    "buildings": [
+      { "sp": "campfire", "col": 22 },
+      { "sp": "house", "col": 19 },
+      { "sp": "hut", "col": 24 },
+      { "sp": "hut", "col": 25 },
+      { "sp": "field", "col": 26 },
+      { "sp": "field", "col": 27 }
+    ],
+    "humans": { "adult": 5, "child": 2 },
+    "food": 40, "wood": 20
+  },
+  "weather": {
+    "_note": "天氣狀態機。h 是持續小時範圍，next 是下一個天氣的機率。晴天會像放了陽光一樣曬乾積水；下雨每小時替各欄加水。",
+    "start": "clear",
+    "states": {
+      "clear":  { "name": "晴天", "h": [10, 26], "sun": 8, "next": { "cloudy": 0.8, "clear": 0.2 } },
+      "cloudy": { "name": "多雲", "h": [4, 12], "sun": 0, "light_mul": 0.7, "next": { "rain": 0.65, "clear": 0.35 } },
+      "rain":   { "name": "下雨", "h": [3, 9], "sun": 0, "light_mul": 0.45, "water_per_h": 3, "next": { "cloudy": 0.5, "clear": 0.5 } }
+    },
+    "after_rain_h": 10
+  },
+  "respawn": {
+    "_note": "每小時檢查：數量低於 target 時，以 per_h 機率從世界左右邊緣（或指定 cols）來一隻。when: day / night / after_rain。",
+    "list": [
+      { "sp": "butterfly", "target": 4, "per_h": 0.12, "when": "day" },
+      { "sp": "bee", "target": 4, "per_h": 0.1, "when": "day", "cols": [28, 34] },
+      { "sp": "ladybug", "target": 3, "per_h": 0.06 },
+      { "sp": "aphid", "target": 5, "per_h": 0.08 },
+      { "sp": "firefly", "target": 4, "per_h": 0.12, "when": "night" },
+      { "sp": "mosquito", "target": 3, "per_h": 0.06 },
+      { "sp": "ant", "target": 8, "per_h": 0.1 },
+      { "sp": "earthworm", "target": 6, "per_h": 0.15, "when": "after_rain" },
+      { "sp": "beetle", "target": 3, "per_h": 0.05, "when": "night" },
+      { "sp": "pillbug", "target": 4, "per_h": 0.06 },
+      { "sp": "snail", "target": 3, "per_h": 0.08, "when": "after_rain" },
+      { "sp": "spider", "target": 2, "per_h": 0.03 },
+      { "sp": "frog", "target": 2, "per_h": 0.03, "when": "after_rain", "cols": [20, 27] },
+      { "sp": "wildflower", "target": 10, "per_h": 0.05, "stage": 0 },
+      { "sp": "grass", "target": 22, "per_h": 0.08, "stage": 0 },
+      { "sp": "mushroom", "target": 3, "per_h": 0.05, "when": "after_rain", "stage": 0 }
+    ]
+  },
+  "capture": {
+    "_note": "捕捉工具。chance 依物種的 archetype 查表（找不到用 default）；0 代表這個工具抓不到。sleeping_bonus：睡著或在休息時比較好抓。",
+    "box_max": 12,
+    "sleeping_bonus": 0.2,
+    "hp_fail_bonus": 0.15,
+    "tools": {
+      "invite": { "name": "邀請信", "icon": "invite", "desc": "邀請醒著、在戶外的小小人，每人每天一次。", "chance": { "adult": 0.6, "child": 0.3, "elder": 0.4 } },
+      "net":    { "desc": "撈飛蟲和跳躍中的青蛙，休息時更好抓。", "name": "捕蟲網", "icon": "net",   "chance": { "flyer": 0.65, "hopper": 0.35, "default": 0 } },
+      "jar":    { "desc": "罩住地表的小蟲、蜘蛛或蝸牛。", "name": "玻璃罐", "icon": "jar",   "chance": { "crawler": 0.8, "burrower": 0.85, "hopper": 0.45, "weaver": 0.6, "flyer": 0.15, "default": 0 } },
+      "trowel": { "desc": "挖花草、苔蘚、橡實、新芽與樹苗，也能撿石頭。", "name": "小鏟子", "icon": "trowel", "chance": { "plant": 1, "grass": 1, "moss": 1, "fungus": 1, "stone": 1, "litter": 1, "tree": 0.9, "default": 0 } }
+    },
+    "tree_max_stage": "sapling",
+    "not_catchable": ["nest", "building", "hive", "puddle"]
+  }
+}

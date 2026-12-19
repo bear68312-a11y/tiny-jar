@@ -1,0 +1,168 @@
+{
+ "_note": "水窪與水生生物。",
+ "rules": [
+  {
+   "id": "puddle_keeps_wet",
+   "desc": "水窪讓所在欄位保持積水",
+   "match": {
+    "tags_all": [
+     "puddle"
+    ]
+   },
+   "when": [
+    "col.water < 78",
+    "col.pool < 1",
+    "env.sunBoost < 1"
+   ],
+   "effects": [
+    {
+     "op": "col",
+     "stat": "water",
+     "per_h": 4
+    }
+   ]
+  },
+  {
+   "id": "puddle_evaporates",
+   "desc": "水窪慢慢變小（約 3～4 天）；陽光強時乾得更快",
+   "match": {
+    "tags_all": [
+     "puddle"
+    ]
+   },
+   "effects": [
+    {
+     "op": "stock",
+     "per_h": -0.011
+    }
+   ]
+  },
+  {
+   "id": "puddle_sun",
+   "desc": "陽光把水窪曬乾（約半天）",
+   "match": {
+    "tags_all": [
+     "puddle"
+    ]
+   },
+   "when": [
+    "env.sunBoost > 0"
+   ],
+   "effects": [
+    {
+     "op": "stock",
+     "per_h": -0.08
+    }
+   ]
+  },
+  {
+   "id": "puddle_dries_up",
+   "desc": "水窪乾掉",
+   "match": {
+    "tags_all": [
+     "puddle"
+    ]
+   },
+   "when": [
+    "self.stock <= 0"
+   ],
+   "effects": [
+    {
+     "op": "emit",
+     "event": "puddle_dried"
+    },
+    {
+     "op": "remove"
+    }
+   ]
+  },
+  {
+   "id": "mosquito_arrives",
+   "desc": "14 潮濕的瓶中，水窪偶爾會出現蚊子卵（假設是從瓶口縫隙飛進來的）",
+   "match": {
+    "tags_all": [
+     "puddle"
+    ]
+   },
+   "when": [
+    "env.humidity > 45",
+    "col.n_aquatic < 1",
+    "self.stock > 0.4"
+   ],
+   "chance_per_h": 0.012,
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "mosquito",
+     "stage": "egg"
+    },
+    {
+     "op": "emit",
+     "event": "mosquito_egg",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "mosquito_lays",
+   "desc": "14 蚊子在水窪產卵",
+   "match": {
+    "tags_all": [
+     "water_layer"
+    ]
+   },
+   "when": [
+    "self.hunger < 60",
+    "env.n_puddle > 0"
+   ],
+   "chance_per_h": 0.04,
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "self",
+     "stage": "egg",
+     "at_tag": "puddle"
+    }
+   ]
+  },
+  {
+   "id": "wriggler_appears",
+   "desc": "15 孑孓孵化",
+   "trigger": "stage_enter",
+   "match": {
+    "tags_all": [
+     "aquatic",
+     "larva"
+    ]
+   },
+   "effects": [
+    {
+     "op": "emit",
+     "event": "wriggler"
+    }
+   ]
+  },
+  {
+   "id": "aquatic_dries",
+   "desc": "15 水窪乾掉，水裡的卵和幼蟲就活不了",
+   "match": {
+    "tags_all": [
+     "aquatic"
+    ]
+   },
+   "when": [
+    "col.n_puddle < 1"
+   ],
+   "effects": [
+    {
+     "op": "hp",
+     "per_h": -0.3
+    },
+    {
+     "op": "set_state",
+     "state": "drying"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "puddle",
+  "name": "水窪",
+  "unit": "攤",
+  "desc": "積在同一處的水。會慢慢蒸發，期間讓這一欄保持潮濕。",
+  "kingdom": "material",
+  "tags": ["material", "puddle", "water"],
+  "archetype": "puddle",
+  "biomass": 0,
+  "lifecycle": [
+    { "stage": "pool", "duration_h": 1000000, "stock_max": 1 }
+  ],
+  "capacity": { "per_jar": 12, "per_col": 1 },
+  "codex": { "group": "素材", "hint": "" }
+}

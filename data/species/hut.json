@@ -1,0 +1,24 @@
+{
+  "id": "hut",
+  "name": "草屋",
+  "unit": "間",
+  "desc": "用樹枝和草蓋的小屋，可以住兩個人。",
+  "kingdom": "structure",
+  "tags": [
+    "structure",
+    "building"
+  ],
+  "archetype": "building",
+  "biomass": 0,
+  "lifecycle": [
+    {
+      "stage": "built",
+      "label": "",
+      "duration_h": 1000000
+    }
+  ],
+  "codex": {
+    "group": "文明",
+    "hint": "有了木頭，就能遮風避雨。"
+  }
+}

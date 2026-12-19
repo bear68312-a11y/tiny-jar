@@ -1,0 +1,17 @@
+{
+  "id": "spider",
+  "name": "小圓蛛",
+  "unit": "隻",
+  "desc": "在高處拉起圓形的網，耐心等待飛過的小蟲。很久沒抓到東西就會換地方。",
+  "kingdom": "animal",
+  "tags": ["animal", "arachnid", "predator", "small"],
+  "archetype": "weaver",
+  "biomass": 0.06,
+  "lifecycle": [
+    { "stage": "adult", "duration_h": 600, "hunger_per_h": 0.45 }
+  ],
+  "behavior": { "hungry_at": 40, "speed": 1, "build_h": 2, "eat_h": 2 },
+  "capacity": { "per_jar": 3 },
+  "visual": { "body": ["#2b2230", "#5a4656", "#9c7f86"], "mark": "#e8c98e", "web": "#e9eef0" },
+  "codex": { "group": "蛛形", "hint": "需要一個可以掛網的地方。" }
+}

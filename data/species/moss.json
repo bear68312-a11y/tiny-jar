@@ -1,0 +1,16 @@
+{
+  "id": "moss",
+  "name": "苔蘚",
+  "unit": "叢",
+  "desc": "喜歡潮濕又陰暗的地方，會慢慢往旁邊擴散，幫土壤保住水分。",
+  "kingdom": "plant",
+  "tags": ["plant", "producer", "moss", "surface", "shade_loving", "water_tolerant"],
+  "archetype": "moss",
+  "biomass": 0.3,
+  "lifecycle": [
+    { "stage": "patch", "duration_h": 720 }
+  ],
+  "capacity": { "per_jar": 12, "per_col": 1 },
+  "visual": { "ramp": ["#2c4a33", "#3f6a42", "#5f8f52", "#8dbb6a", "#bedc8e"] },
+  "codex": { "group": "植物", "hint": "陰影裡、濕氣重的角落。" }
+}

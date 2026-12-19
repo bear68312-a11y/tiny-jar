@@ -1,0 +1,106 @@
+{
+  "id": "tree",
+  "name": "小樹",
+  "unit": "棵",
+  "desc": "要好幾天才長大的樹。長大後遮出一片樹蔭，樹幹會流出樹液，葉子落下變成腐葉土。",
+  "kingdom": "plant",
+  "tags": [
+    "plant",
+    "producer",
+    "surface",
+    "tree",
+    "medium"
+  ],
+  "archetype": "tree",
+  "biomass": 4,
+  "lifecycle": [
+    {
+      "stage": "seed",
+      "label": "橡實",
+      "duration_h": 12,
+      "tags_add": [
+        "seed",
+        "tiny"
+      ],
+      "biomass": 0.05
+    },
+    {
+      "stage": "sprout",
+      "duration_h": 20,
+      "tags_add": [
+        "sprout"
+      ],
+      "biomass": 0.2
+    },
+    {
+      "stage": "sapling",
+      "duration_h": 48,
+      "tags_add": [
+        "food_leaf",
+        "web_anchor"
+      ],
+      "label": "樹苗",
+      "biomass": 0.8
+    },
+    {
+      "stage": "young",
+      "duration_h": 96,
+      "tags_add": [
+        "food_leaf",
+        "shade",
+        "web_anchor"
+      ],
+      "label": "小樹",
+      "shade": 0.25,
+      "biomass": 2
+    },
+    {
+      "stage": "mature",
+      "duration_h": 4000,
+      "tags_add": [
+        "food_leaf",
+        "shade",
+        "web_anchor",
+        "sap"
+      ],
+      "label": "大樹",
+      "shade": 0.4,
+      "stock_max": 1,
+      "stock_regen_per_h": 0.06
+    },
+    {
+      "stage": "withered",
+      "duration_h": 72,
+      "tags_add": [
+        "web_anchor"
+      ]
+    }
+  ],
+  "capacity": {
+    "per_jar": 3,
+    "per_col": 1
+  },
+  "visual": {
+    "height": [
+      88,
+      112
+    ],
+    "leaf": [
+      "#24402f",
+      "#38603f",
+      "#558a4f",
+      "#82b368",
+      "#b5d98a"
+    ],
+    "bark": [
+      "#3c2a22",
+      "#5a3f2e",
+      "#7a573d",
+      "#9a7552"
+    ]
+  },
+  "codex": {
+    "group": "植物",
+    "hint": "需要很深的土和很多耐心。"
+  }
+}

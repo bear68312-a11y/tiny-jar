@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#2b2a3a">
+  <title>瓶中小世界</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="瓶中小世界">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="view" width="432" height="768"></canvas>
+
+    <canvas id="outdoors" width="432" height="768" hidden></canvas>
+    <nav id="scenes">
+      <button class="chip" id="outside">外面</button>
+      <button class="chip" id="inside">我的瓶子</button>
+      <button class="chip" id="boxBtn"></button>
+    </nav>
+    <nav id="workbar" aria-label="工作桌">
+      <button class="chip" id="shopBtn">商店 <b id="coins"></b></button>
+      <button class="chip" id="plansBtn">藍圖</button>
+      <button class="chip" id="valueBtn">估價</button>
+      <button class="chip" id="albumBtn">作品集</button>
+    </nav>
+    <nav id="shelf" aria-label="桌上的瓶子"></nav>
+    <div id="weather" class="chip"></div>
+    <div id="care">
+      <button id="lamp" class="chip" title="開燈能幫植物生長、產氧，預防動物缺光生病。"></button>
+      <label>空氣 <meter id="air" min="0" max="100"></meter> <span id="oxygen"></span></label>
+      <span id="waterLight"></span>
+      <strong id="warning"></strong>
+    </div>
+    <div id="tools" role="toolbar" aria-label="採集工具"></div>
+    <button id="west" class="chip pan" aria-label="向左移動">‹</button>
+    <button id="east" class="chip pan" aria-label="向右移動">›</button>
+    <div id="hud">
+      <div class="hud-left"><div id="clock">第 1 天 08:00</div><button id="speedBtn" class="chip" aria-label="時間快轉">⏩ ×1</button><button id="zoomOut" class="chip" hidden>🔍 縮小</button></div>
+      <div class="hud-right">
+        <button id="goalsBtn" class="chip">📋 目標</button>
+        <button id="codexBtn" class="chip" aria-label="圖鑑" title="圖鑑">📖</button>
+        <button id="journalBtn" class="chip" aria-label="生態紀錄" title="生態紀錄">📜</button>
+        <button id="shotBtn" class="chip" aria-label="截圖分享" title="截圖分享">📷</button>
+        <button id="giftBtn" class="chip" aria-label="小禮物" title="小禮物">🎁</button>
+        <button id="backupBtn" class="chip" aria-label="存檔備份" title="存檔備份">💾</button>
+        <button id="devToggle" class="chip" aria-label="開發面板" title="開發面板">⚙</button>
+      </div>
+    </div>
+
+    <div id="toasts" aria-live="polite"></div>
+
+    <div id="guide" hidden>
+      <p class="text"></p>
+      <div class="actions"><button class="skip">跳過教學</button><button class="go chip primary" hidden></button></div>
+    </div>
+
+    <div id="card" class="panel" hidden></div>
+
+    <div id="sheet" class="sheet" hidden>
+      <button class="close" aria-label="關閉">✕</button>
+      <div class="body"></div>
+    </div>
+
+    <div id="summary" class="sheet center" hidden>
+      <div class="body"></div>
+      <button class="chip primary ok">繼續遊戲</button>
+    </div>
+
+    <div id="catchup" hidden>
+      <p>瓶子裡的時間正在流動……</p>
+      <div class="progress"><b></b></div>
+    </div>
+
+    <button class="chip" id="placing" hidden></button>
+    <div id="tray" role="toolbar" aria-label="素材"></div>
+    <button id="trayL" class="trayArrow" aria-label="往左看更多素材" hidden>‹</button>
+    <button id="trayR" class="trayArrow" aria-label="往右看更多素材" hidden>›</button>
+
+    <div id="dev" hidden>
+      <div class="row"><span>時間倍率</span><div id="speeds"></div></div>
+      <div class="row"><span>環境</span><span id="envInfo"></span></div>
+      <div class="row"><button id="awayTest" class="chip">模擬離開 8 小時</button><button id="reset" class="chip danger">重置遊戲</button></div>
+      <div id="log"></div>
+    </div>
+  </div>
+  <div id="ghost" hidden></div>
+  <div id="boot"><span>載入中…</span><div class="progress"><b></b></div></div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

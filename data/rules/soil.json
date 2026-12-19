@@ -1,0 +1,55 @@
+{
+  "_note": "土裡的生活：蚯蚓。螞蟻挖巢由 src/sim/nest.js 與 behaviors.js 的 colony 處理。",
+  "rules": [
+    {
+      "id": "worm_eats_remains", "desc": "蚯蚓吃土裡的遺體和落葉，留下養分和腐植質",
+      "scope": "pair", "match": { "tags_all": ["worm"], "state": "eating" },
+      "target": { "dead": true },
+      "effects": [
+        { "op": "hunger", "per_h": -30 },
+        { "op": "mass", "who": "target", "per_h": -0.04 },
+        { "op": "col", "stat": "nutrients", "per_h": 1.5 },
+        { "op": "col", "stat": "humus", "per_h": 0.01 },
+        { "op": "emit", "event": "worm_eat", "first_only": true }
+      ]
+    },
+    {
+      "id": "worm_eats_humus", "desc": "沒有遺體時，蚯蚓吃腐植質",
+      "match": { "tags_all": ["worm"], "state": "eating" },
+      "when": ["col.humus > 0.1", "col.mass_dead <= 0"],
+      "effects": [
+        { "op": "hunger", "per_h": -20 },
+        { "op": "col", "stat": "humus", "per_h": -0.01 },
+        { "op": "col", "stat": "nutrients", "per_h": 0.8 }
+      ]
+    },
+    {
+      "id": "worm_casts", "desc": "蚯蚓鑽過的土慢慢變肥",
+      "match": { "tags_all": ["worm"], "state": "tunneling" },
+      "when": ["col.nutrients < 70"],
+      "effects": [{ "op": "col", "stat": "nutrients", "per_h": 0.15 }, { "op": "emit", "event": "worm_tunnel", "first_only": true }]
+    },
+    {
+      "id": "worm_dries", "desc": "土太乾，蚯蚓縮成一團、慢慢衰弱",
+      "match": { "tags_all": ["worm"], "state": "curled" },
+      "effects": [{ "op": "hp", "per_h": -0.03 }]
+    },
+    {
+      "id": "worm_exposed", "desc": "沒有土可以鑽，蚯蚓很快就會乾掉",
+      "match": { "tags_all": ["worm"], "state": "exposed" },
+      "effects": [{ "op": "hp", "per_h": -0.1 }, { "op": "emit", "event": "worm_no_soil", "first_only": true }]
+    },
+    {
+      "id": "worm_surface_tired", "desc": "一直待在地面，蚯蚓會累",
+      "match": { "tags_all": ["worm"], "state": "surfacing" },
+      "effects": [{ "op": "hp", "per_h": -0.006 }]
+    },
+    {
+      "id": "worm_breeds", "desc": "吃得飽、土又夠厚，蚯蚓會慢慢變多",
+      "match": { "tags_all": ["worm"], "state_not": "exposed" },
+      "when": ["self.hunger < 30", "col.soil >= 1.5", "col.water >= 8"],
+      "chance_per_h": 0.008,
+      "effects": [{ "op": "spawn", "species": "self", "near": 1 }, { "op": "emit", "event": "worm_born", "first_only": true }]
+    }
+  ]
+}

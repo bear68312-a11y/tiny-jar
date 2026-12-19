@@ -1,0 +1,64 @@
+{
+  "_note": "瓶子與環境的物理參數。數值皆可調整，用來平衡遊戲節奏。",
+  "cols": 12,
+  "step_minutes": 10,
+  "base_scale": 72,
+  "start_hour": 8,
+  "env": {
+    "light_base": 45,
+    "light_night_floor": 0.05,
+    "day_start_h": 6,
+    "day_end_h": 18,
+    "light_day_ema_h": 12
+  },
+  "water": {
+    "evap_frac_per_h": 0.04,
+    "evap_night": 0.3,
+    "evap_light_ref": 50,
+    "soil_hold": 0.4,
+    "spread_per_h": 0.04,
+    "condense_per_h": 0.08,
+    "vapor_leak_per_h": 0.12,
+    "sun_evap_mul": 3,
+    "sun_leak_mul": 5,
+    "max": 100,
+    "_pool": "瓶子（jar）的水池：每欄土能吸 soak_base + soak_per_soil × 土深 的水，多出來的是地表積水；pool_height 是每單位積水的高度（土的單位），pool_flow_per_h 是流速，pool_max 是一欄最多的水",
+    "soak_base": 18,
+    "soak_per_soil": 12,
+    "soak_max": 60,
+    "pool_evap_mul": 2.5,
+    "pool_height": 0.025,
+    "pool_flow_per_h": 6,
+    "pool_max": 400,
+    "pool_puddle_on": 6,
+    "pool_puddle_off": 2
+  },
+  "humidity": {
+    "start": 20,
+    "base": 15,
+    "from_water": 0.6,
+    "from_vapor": 1.5,
+    "relax_per_h": 0.15,
+    "col_mix_env": 0.5,
+    "col_mix_water": 0.8
+  },
+  "shade": { "per_entity": 0.12, "max": 0.6 },
+  "count_tags": ["plant", "flower", "nectar", "seed", "food_leaf", "web_anchor", "puddle", "decomposer", "moss", "fungus", "mineral", "flying_insect", "crawling_insect", "arachnid", "aquatic", "burrower", "tree", "sap", "aphid", "snail", "frog", "grass", "worm", "human", "building", "bee", "hive"],
+  "puddle_species": "puddle",
+  "puddle": { "on_soil": 70, "on_glass": 30 },
+  "animals": { "starve_at": 100, "starve_hp_per_h": 0.06 },
+  "offline": {
+    "_note": "離線進度：離開 full_h 小時內全速；到 until_h 小時之間以 half_rate 計算；超過就不再計算。離線時生命值損失 × damage_mul，並保住玩家放入物種的最後一隻。",
+    "full_h": 8, "until_h": 24, "half_rate": 0.5, "damage_mul": 0.5, "min_summary_min": 60
+  },
+  "nutrients": { "max": 100 },
+  "jar": {
+    "_note": "玩家自己照顧的瓶子（kind: jar）。光＝窗邊微光＋檯燈＋陽光；氧氣由植物在有光時產生、動物消耗。",
+    "room_light": 10,
+    "lamp_light": 36,
+    "sun": { "_note": "曬太陽：持續 hours 小時（在 elements.json），白天全亮、晚上至少 night_frac；蒸發 evap_mul 倍、水氣散出 leak_mul 倍", "hours": 6, "light": 55, "night_frac": 0.6, "evap_mul": 4, "leak_mul": 6 },
+    "oxygen": { "start": 80, "make_k": 1.5, "use_k": 0.4, "plant_min": 0.1, "plant_max": 4, "animal_base": 0.12, "animal_mass": 1.2, "fungus": 0.05, "leak_to": 55, "leak_per_h": 0.02, "bad_at": 30, "hp_per_h": 0.05 },
+    "dark": { "light_day_below": 14, "sick_after_h": 36, "recover_mul": 2, "hp_per_h": 0.012 }
+  },
+  "log_max": 500
+}

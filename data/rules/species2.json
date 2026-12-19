@@ -1,0 +1,996 @@
+{
+ "_note": "擴充 B 的物種：小草、樹、蚜蟲、瓢蟲、獨角仙、青蛙、蝸牛、螢火蟲、鼠婦。",
+ "rules": [
+  {
+   "id": "smog_hurts_insects",
+   "desc": "空氣太混濁，會飛的小蟲受不了",
+   "match": {
+    "tags_all": [
+     "flying_insect"
+    ]
+   },
+   "when": [
+    "env.pollution > 0.6"
+   ],
+   "effects": [
+    {
+     "op": "hp",
+     "per_h": -0.006
+    }
+   ]
+  },
+  {
+   "id": "grass_spreads",
+   "desc": "小草蔓延",
+   "match": {
+    "tags_all": [
+     "grass"
+    ],
+    "stage_in": [
+     "mature"
+    ]
+   },
+   "when": [
+    "col.nutrients > 15",
+    "col.water > 10"
+   ],
+   "chance_per_h": 0.02,
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "self",
+     "stage": "seed",
+     "near": 2
+    },
+    {
+     "op": "emit",
+     "event": "grass_spread",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "tree_needs_deep_soil",
+   "desc": "樹要深的土才長得好",
+   "match": {
+    "tags_all": [
+     "tree"
+    ],
+    "tags_none": [
+     "seed"
+    ]
+   },
+   "when": [
+    "col.soil < 2"
+   ],
+   "effects": [
+    {
+     "op": "growth_mul",
+     "value": 0.3
+    },
+    {
+     "op": "emit",
+     "event": "tree_shallow",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "tree_grows_up",
+   "desc": "長成大樹",
+   "trigger": "stage_enter",
+   "match": {
+    "tags_all": [
+     "tree"
+    ],
+    "stage_in": [
+     "mature"
+    ]
+   },
+   "effects": [
+    {
+     "op": "emit",
+     "event": "tree_mature"
+    }
+   ]
+  },
+  {
+   "id": "tree_sapling",
+   "desc": "樹苗",
+   "trigger": "stage_enter",
+   "match": {
+    "tags_all": [
+     "tree"
+    ],
+    "stage_in": [
+     "sapling"
+    ]
+   },
+   "effects": [
+    {
+     "op": "emit",
+     "event": "tree_sapling",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "tree_drops_leaves",
+   "desc": "大樹落葉 → 變成腐葉土的原料",
+   "match": {
+    "tags_all": [
+     "tree"
+    ],
+    "stage_in": [
+     "mature"
+    ]
+   },
+   "chance_per_h": 0.03,
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "leaf_litter",
+     "dead": true,
+     "mass": 1.0,
+     "near": 2
+    },
+    {
+     "op": "emit",
+     "event": "leaf_fall",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "tree_seeds",
+   "desc": "大樹偶爾掉下種子",
+   "match": {
+    "tags_all": [
+     "tree"
+    ],
+    "stage_in": [
+     "mature"
+    ]
+   },
+   "when": [
+    "col.nutrients > 20"
+   ],
+   "chance_per_h": 0.002,
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "self",
+     "stage": "seed",
+     "near": 4
+    },
+    {
+     "op": "emit",
+     "event": "tree_seed",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "tree_humus",
+   "desc": "樹下慢慢積出腐葉土",
+   "match": {
+    "tags_all": [
+     "tree"
+    ],
+    "stage_in": [
+     "mature"
+    ]
+   },
+   "when": [
+    "col.humidity > 35"
+   ],
+   "effects": [
+    {
+     "op": "col",
+     "stat": "humus",
+     "per_h": 0.003
+    }
+   ]
+  },
+  {
+   "id": "aphid_arrives",
+   "desc": "植物長得茂盛時，葉子上出現蚜蟲（假設是從瓶口縫隙飛進來的）",
+   "match": {
+    "tags_all": [
+     "plant",
+     "food_leaf"
+    ],
+    "stage_in": [
+     "mature",
+     "bloom",
+     "young",
+     "bud"
+    ]
+   },
+   "when": [
+    "env.n_plant >= 5",
+    "env.n_aphid < 1"
+   ],
+   "chance_per_h": 0.002,
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "aphid"
+    },
+    {
+     "op": "emit",
+     "event": "aphid_arrive",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "aphid_sucks",
+   "desc": "蚜蟲吸植物汁液",
+   "scope": "pair",
+   "match": {
+    "tags_all": [
+     "aphid"
+    ]
+   },
+   "target": {
+    "tags_all": [
+     "plant",
+     "food_leaf"
+    ]
+   },
+   "effects": [
+    {
+     "op": "hunger",
+     "per_h": -20
+    },
+    {
+     "op": "hp",
+     "who": "target",
+     "per_h": -0.002
+    }
+   ]
+  },
+  {
+   "id": "aphid_multiplies",
+   "desc": "吃飽的蚜蟲很快就變多",
+   "match": {
+    "tags_all": [
+     "aphid"
+    ]
+   },
+   "when": [
+    "self.hunger < 30",
+    "col.n_food_leaf > 0"
+   ],
+   "chance_per_h": 0.025,
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "self",
+     "near": 1
+    },
+    {
+     "op": "emit",
+     "event": "aphid_boom",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "ant_milks_aphid",
+   "desc": "螞蟻照顧蚜蟲、喝牠們的蜜露",
+   "scope": "pair",
+   "match": {
+    "tags_all": [
+     "scavenger"
+    ],
+    "state": "foraging"
+   },
+   "target": {
+    "tags_all": [
+     "aphid"
+    ]
+   },
+   "effects": [
+    {
+     "op": "hunger",
+     "per_h": -25
+    },
+    {
+     "op": "emit",
+     "event": "ant_aphid",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "ladybug_eats_aphid",
+   "desc": "瓢蟲成蟲吃蚜蟲",
+   "scope": "pair",
+   "match": {
+    "tags_all": [
+     "ladybug",
+     "flying_insect"
+    ],
+    "state": "feeding"
+   },
+   "target": {
+    "tags_all": [
+     "aphid"
+    ]
+   },
+   "chance_per_h": 0.6,
+   "effects": [
+    {
+     "op": "kill",
+     "who": "target",
+     "cause": "被瓢蟲吃掉"
+    },
+    {
+     "op": "hunger",
+     "add": -35
+    },
+    {
+     "op": "emit",
+     "event": "ladybug_eat"
+    }
+   ]
+  },
+  {
+   "id": "ladybug_larva_eats",
+   "desc": "瓢蟲幼蟲也吃蚜蟲",
+   "scope": "pair",
+   "range": 1,
+   "match": {
+    "tags_all": [
+     "ladybug",
+     "larva"
+    ]
+   },
+   "target": {
+    "tags_all": [
+     "aphid"
+    ]
+   },
+   "when": [
+    "self.hunger > 15"
+   ],
+   "chance_per_h": 0.5,
+   "effects": [
+    {
+     "op": "kill",
+     "who": "target",
+     "cause": "被瓢蟲幼蟲吃掉"
+    },
+    {
+     "op": "hunger",
+     "add": -40
+    },
+    {
+     "op": "emit",
+     "event": "ladybug_larva",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "ladybug_lays",
+   "desc": "吃飽的瓢蟲在蚜蟲附近產卵",
+   "match": {
+    "tags_all": [
+     "ladybug",
+     "flying_insect"
+    ]
+   },
+   "when": [
+    "self.hunger < 40",
+    "env.n_aphid >= 2"
+   ],
+   "chance_per_h": 0.05,
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "self",
+     "stage": 0,
+     "at_tag": "aphid"
+    },
+    {
+     "op": "emit",
+     "event": "ladybug_egg",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "grub_eats_humus",
+   "desc": "獨角仙幼蟲吃腐葉土",
+   "match": {
+    "tags_all": [
+     "grub"
+    ],
+    "state": "eating"
+   },
+   "when": [
+    "col.humus > 0.05"
+   ],
+   "effects": [
+    {
+     "op": "hunger",
+     "per_h": -25
+    },
+    {
+     "op": "col",
+     "stat": "humus",
+     "per_h": -0.006
+    },
+    {
+     "op": "col",
+     "stat": "nutrients",
+     "per_h": 0.4
+    },
+    {
+     "op": "emit",
+     "event": "grub_eat",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "grub_no_soil",
+   "desc": "幼蟲離開土很快就不行了",
+   "match": {
+    "tags_all": [
+     "burrower"
+    ],
+    "state": "exposed",
+    "tags_none": [
+     "worm"
+    ]
+   },
+   "effects": [
+    {
+     "op": "hp",
+     "per_h": -0.08
+    }
+   ]
+  },
+  {
+   "id": "beetle_pupa",
+   "desc": "獨角仙化蛹",
+   "trigger": "stage_enter",
+   "match": {
+    "tags_all": [
+     "beetle"
+    ],
+    "stage_in": [
+     "pupa"
+    ]
+   },
+   "effects": [
+    {
+     "op": "emit",
+     "event": "beetle_pupa"
+    }
+   ]
+  },
+  {
+   "id": "beetle_emerges",
+   "desc": "獨角仙羽化",
+   "trigger": "stage_enter",
+   "match": {
+    "tags_all": [
+     "beetle"
+    ],
+    "stage_in": [
+     "adult"
+    ]
+   },
+   "effects": [
+    {
+     "op": "emit",
+     "event": "beetle_adult"
+    }
+   ]
+  },
+  {
+   "id": "beetle_sap",
+   "desc": "獨角仙吸樹液",
+   "scope": "pair",
+   "match": {
+    "tags_all": [
+     "beetle",
+     "flying_insect"
+    ],
+    "state": "feeding"
+   },
+   "target": {
+    "tags_all": [
+     "sap"
+    ]
+   },
+   "when": [
+    "target.stock > 0.1"
+   ],
+   "effects": [
+    {
+     "op": "hunger",
+     "per_h": -30
+    },
+    {
+     "op": "stock",
+     "who": "target",
+     "per_h": -0.2
+    },
+    {
+     "op": "emit",
+     "event": "beetle_sap",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "beetle_lays",
+   "desc": "獨角仙在腐葉土裡產卵",
+   "match": {
+    "tags_all": [
+     "beetle",
+     "flying_insect"
+    ]
+   },
+   "when": [
+    "self.hunger < 50",
+    "col.humus > 0.3",
+    "col.soil >= 1.5"
+   ],
+   "chance_per_h": 0.02,
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "self",
+     "stage": "egg"
+    },
+    {
+     "op": "emit",
+     "event": "beetle_egg",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "frog_catches",
+   "desc": "青蛙用舌頭捕捉飛過的小蟲",
+   "scope": "pair",
+   "range": 1,
+   "match": {
+    "tags_all": [
+     "frog",
+     "predator"
+    ],
+    "state": "hunting"
+   },
+   "target": {
+    "tags_all": [
+     "flying_insect",
+     "tiny"
+    ]
+   },
+   "when": [
+    "self.hunger > 15"
+   ],
+   "chance_per_h": 0.3,
+   "effects": [
+    {
+     "op": "kill",
+     "who": "target",
+     "cause": "被青蛙吃掉"
+    },
+    {
+     "op": "hunger",
+     "add": -45
+    },
+    {
+     "op": "emit",
+     "event": "frog_catch"
+    }
+   ]
+  },
+  {
+   "id": "frog_dry",
+   "desc": "太乾青蛙會不舒服",
+   "match": {
+    "tags_all": [
+     "frog",
+     "predator"
+    ]
+   },
+   "when": [
+    "col.humidity < 30"
+   ],
+   "effects": [
+    {
+     "op": "hp",
+     "per_h": -0.02
+    },
+    {
+     "op": "set_state",
+     "state": "drying"
+    }
+   ]
+  },
+  {
+   "id": "frog_legs",
+   "desc": "蝌蚪長出腳上岸",
+   "trigger": "stage_enter",
+   "match": {
+    "tags_all": [
+     "frog",
+     "predator"
+    ]
+   },
+   "effects": [
+    {
+     "op": "emit",
+     "event": "frog_land"
+    }
+   ]
+  },
+  {
+   "id": "tadpole_hatch",
+   "desc": "青蛙卵孵出蝌蚪",
+   "trigger": "stage_enter",
+   "match": {
+    "tags_all": [
+     "frog",
+     "larva"
+    ]
+   },
+   "effects": [
+    {
+     "op": "emit",
+     "event": "tadpole"
+    }
+   ]
+  },
+  {
+   "id": "frog_lays",
+   "desc": "吃飽的青蛙在水窪產卵",
+   "match": {
+    "tags_all": [
+     "frog",
+     "predator"
+    ]
+   },
+   "when": [
+    "self.hunger < 35",
+    "env.n_puddle > 0",
+    "env.n_frog < 4"
+   ],
+   "chance_per_h": 0.006,
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "self",
+     "stage": "egg",
+     "at_tag": "puddle"
+    },
+    {
+     "op": "emit",
+     "event": "frog_egg",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "snail_eats",
+   "desc": "蝸牛啃葉子和苔蘚",
+   "scope": "pair",
+   "match": {
+    "tags_all": [
+     "snail"
+    ],
+    "state": "foraging"
+   },
+   "target": {
+    "tags_any": [
+     "food_leaf",
+     "moss"
+    ]
+   },
+   "effects": [
+    {
+     "op": "hunger",
+     "per_h": -20
+    },
+    {
+     "op": "hp",
+     "who": "target",
+     "per_h": -0.006
+    },
+    {
+     "op": "emit",
+     "event": "snail_eat",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "snail_seals",
+   "desc": "太乾蝸牛躲進殼裡",
+   "match": {
+    "tags_all": [
+     "snail"
+    ]
+   },
+   "when": [
+    "col.humidity < 40"
+   ],
+   "effects": [
+    {
+     "op": "set_state",
+     "state": "sealed"
+    },
+    {
+     "op": "hunger",
+     "per_h": -0.4
+    },
+    {
+     "op": "hp",
+     "per_h": -0.004
+    },
+    {
+     "op": "emit",
+     "event": "snail_seal",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "snail_breeds",
+   "desc": "潮濕又吃飽，蝸牛會變多",
+   "match": {
+    "tags_all": [
+     "snail"
+    ]
+   },
+   "when": [
+    "self.hunger < 30",
+    "col.humidity > 55"
+   ],
+   "chance_per_h": 0.008,
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "self",
+     "near": 1
+    },
+    {
+     "op": "emit",
+     "event": "snail_born",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "firefly_larva_hunts",
+   "desc": "螢火蟲幼蟲吃蝸牛",
+   "scope": "pair",
+   "match": {
+    "tags_all": [
+     "firefly",
+     "larva"
+    ],
+    "state": "foraging"
+   },
+   "target": {
+    "tags_all": [
+     "snail"
+    ]
+   },
+   "when": [
+    "self.hunger > 30"
+   ],
+   "chance_per_h": 0.02,
+   "effects": [
+    {
+     "op": "kill",
+     "who": "target",
+     "cause": "被螢火蟲幼蟲吃掉"
+    },
+    {
+     "op": "hunger",
+     "add": -90
+    },
+    {
+     "op": "emit",
+     "event": "firefly_larva_eat",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "firefly_lays",
+   "desc": "螢火蟲在潮濕的苔蘚邊產卵",
+   "match": {
+    "tags_all": [
+     "firefly",
+     "flying_insect"
+    ]
+   },
+   "when": [
+    "env.humidity > 50",
+    "env.n_moss > 0",
+    "env.n_snail > 0"
+   ],
+   "chance_per_h": 0.02,
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "self",
+     "stage": "egg",
+     "at_tag": "moss"
+    },
+    {
+     "op": "emit",
+     "event": "firefly_egg",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "firefly_glow",
+   "desc": "螢火蟲羽化",
+   "trigger": "stage_enter",
+   "match": {
+    "tags_all": [
+     "firefly",
+     "flying_insect"
+    ]
+   },
+   "effects": [
+    {
+     "op": "emit",
+     "event": "firefly_adult"
+    }
+   ]
+  },
+  {
+   "id": "firefly_night",
+   "desc": "夜裡的螢火蟲",
+   "match": {
+    "tags_all": [
+     "firefly",
+     "flying_insect"
+    ]
+   },
+   "when": [
+    "env.light < 3"
+   ],
+   "effects": [
+    {
+     "op": "emit",
+     "event": "firefly_light",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "pillbug_eats",
+   "desc": "鼠婦吃落葉和遺體",
+   "scope": "pair",
+   "match": {
+    "tags_all": [
+     "pillbug"
+    ],
+    "state": "foraging"
+   },
+   "target": {
+    "dead": true
+   },
+   "effects": [
+    {
+     "op": "hunger",
+     "per_h": -25
+    },
+    {
+     "op": "mass",
+     "who": "target",
+     "per_h": -0.03
+    },
+    {
+     "op": "col",
+     "stat": "nutrients",
+     "per_h": 0.8
+    },
+    {
+     "op": "col",
+     "stat": "humus",
+     "per_h": 0.006
+    },
+    {
+     "op": "emit",
+     "event": "pillbug_eat",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "pillbug_curls",
+   "desc": "太乾鼠婦捲成球",
+   "match": {
+    "tags_all": [
+     "pillbug"
+    ]
+   },
+   "when": [
+    "col.humidity < 35"
+   ],
+   "effects": [
+    {
+     "op": "set_state",
+     "state": "curled"
+    },
+    {
+     "op": "hp",
+     "per_h": -0.008
+    }
+   ]
+  },
+  {
+   "id": "pillbug_breeds",
+   "desc": "潮濕的地方鼠婦會變多",
+   "match": {
+    "tags_all": [
+     "pillbug"
+    ]
+   },
+   "when": [
+    "self.hunger < 30",
+    "col.humidity > 50"
+   ],
+   "chance_per_h": 0.006,
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "self",
+     "near": 1
+    },
+    {
+     "op": "emit",
+     "event": "pillbug_born",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "hive_new_bee",
+   "desc": "蜂蜜夠多時，蜂巢會多出新的蜜蜂",
+   "match": {
+    "tags_all": [
+     "hive"
+    ]
+   },
+   "when": [
+    "self.stock >= 1",
+    "env.n_bee < 10"
+   ],
+   "chance_per_h": 0.06,
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "bee",
+     "stage": "adult"
+    },
+    {
+     "op": "stock",
+     "add": -1
+    },
+    {
+     "op": "emit",
+     "event": "bee_born",
+     "first_only": true
+    }
+   ]
+  }
+ ]
+}

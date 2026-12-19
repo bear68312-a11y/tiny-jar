@@ -1,0 +1,17 @@
+{
+  "id": "earthworm",
+  "name": "蚯蚓",
+  "unit": "條",
+  "desc": "住在土裡的翻土高手。吃落葉和遺體，讓土變得又鬆又肥；下大水時會爬到地面透氣。",
+  "kingdom": "animal",
+  "tags": ["animal", "burrower", "worm", "decomposer", "soil", "small"],
+  "archetype": "burrower",
+  "biomass": 0.15,
+  "lifecycle": [
+    { "stage": "adult", "duration_h": 900, "hunger_per_h": 0.7 }
+  ],
+  "behavior": { "min_soil": 1, "flood_at": 72, "dry_at": 6, "hungry_at": 35, "wander": 0.25 },
+  "capacity": { "per_jar": 8 },
+  "visual": { "body": ["#8a4a52", "#b86b72", "#d99098", "#f0b7b9"] },
+  "codex": { "group": "地底", "hint": "鬆鬆的、濕濕的土裡，住著誰？" }
+}

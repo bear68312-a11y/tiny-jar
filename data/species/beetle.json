@@ -1,0 +1,99 @@
+{
+  "id": "beetle",
+  "name": "獨角仙",
+  "unit": "隻",
+  "desc": "幼蟲在腐葉土裡吃上好幾天，化蛹後羽化成頭上有角的甲蟲，晚上飛到樹上吸樹液。",
+  "kingdom": "animal",
+  "tags": [
+    "animal",
+    "medium",
+    "beetle"
+  ],
+  "archetype": "flyer",
+  "biomass": 0.3,
+  "lifecycle": [
+    {
+      "stage": "egg",
+      "duration_h": 48,
+      "tags_add": [
+        "egg",
+        "tiny",
+        "burrower"
+      ],
+      "archetype": "burrower",
+      "biomass": 0.01
+    },
+    {
+      "stage": "larva",
+      "duration_h": 240,
+      "tags_add": [
+        "larva",
+        "grub",
+        "burrower"
+      ],
+      "archetype": "burrower",
+      "hunger_per_h": 0.45,
+      "label": "幼蟲",
+      "behavior": {
+        "min_soil": 1,
+        "flood_at": 80,
+        "dry_at": 4,
+        "hungry_at": 25,
+        "wander": 0.1,
+        "eats": "humus"
+      }
+    },
+    {
+      "stage": "pupa",
+      "duration_h": 72,
+      "tags_add": [
+        "pupa",
+        "burrower"
+      ],
+      "archetype": "burrower",
+      "label": "蛹"
+    },
+    {
+      "stage": "adult",
+      "duration_h": 360,
+      "tags_add": [
+        "flying_insect",
+        "air"
+      ],
+      "hunger_per_h": 0.9
+    }
+  ],
+  "behavior": {
+    "seek": "n_sap",
+    "seek_min": 0,
+    "hungry_at": 30,
+    "wander": 0.3,
+    "speed": 1,
+    "nocturnal": true,
+    "perch": "sap",
+    "min_soil": 1,
+    "flood_at": 80,
+    "dry_at": 4
+  },
+  "capacity": {
+    "per_jar": 6
+  },
+  "visual": {
+    "sprite": "beetle",
+    "body": [
+      "#1e120d",
+      "#3b2418",
+      "#6a4129",
+      "#9c6a44"
+    ],
+    "larva": [
+      "#c9b98f",
+      "#efe3c2",
+      "#fffaf0"
+    ]
+  },
+  "codex": {
+    "group": "昆蟲",
+    "hint": "厚厚的腐葉土裡，藏著一隻胖胖的幼蟲……"
+  }
+}

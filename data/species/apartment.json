@@ -1,0 +1,24 @@
+{
+  "id": "apartment",
+  "name": "公寓",
+  "unit": "棟",
+  "desc": "好幾層樓的現代公寓，每個窗戶後面都有一戶人家。會帶來一點空氣污染。",
+  "kingdom": "structure",
+  "tags": [
+    "structure",
+    "building"
+  ],
+  "archetype": "building",
+  "biomass": 0,
+  "lifecycle": [
+    {
+      "stage": "built",
+      "label": "",
+      "duration_h": 1000000
+    }
+  ],
+  "codex": {
+    "group": "文明",
+    "hint": "現代都市的房子。"
+  }
+}

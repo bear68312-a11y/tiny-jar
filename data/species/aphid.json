@@ -1,0 +1,40 @@
+{
+  "id": "aphid",
+  "name": "蚜蟲",
+  "unit": "隻",
+  "desc": "綠綠的小蟲，聚在葉子上吸汁液，繁殖得非常快。螞蟻喜歡牠們分泌的蜜露，瓢蟲最愛吃牠們。",
+  "kingdom": "animal",
+  "tags": [
+    "animal",
+    "aphid",
+    "tiny",
+    "herbivore"
+  ],
+  "archetype": "flyer",
+  "biomass": 0.005,
+  "lifecycle": [
+    {
+      "stage": "nymph",
+      "label": "若蟲",
+      "duration_h": 170,
+      "tags_add": [],
+      "hunger_per_h": 0.6
+    }
+  ],
+  "capacity": {
+    "per_jar": 24,
+    "per_col": 6
+  },
+  "visual": {
+    "sprite": "aphid",
+    "body": [
+      "#4f7a3a",
+      "#8cc05a",
+      "#c9e88a"
+    ]
+  },
+  "codex": {
+    "group": "昆蟲",
+    "hint": "植物長得很茂盛的瓶子裡，葉子上會出現小綠點……"
+  }
+}

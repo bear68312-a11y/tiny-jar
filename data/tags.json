@@ -1,0 +1,9 @@
+{
+  "kingdom": ["plant", "fungus", "animal", "mineral", "material", "structure", "human"],
+  "role": ["producer", "pollinator", "decomposer", "predator", "herbivore", "nectar_feeder", "scavenger", "decomposer_bug"],
+  "body": ["seed", "sprout", "flower", "moss", "flying_insect", "crawling_insect", "arachnid", "larva", "egg", "pupa", "puddle", "burrower", "grass", "tree", "aphid", "ladybug", "beetle", "grub", "frog", "snail", "firefly", "pillbug", "worm", "human", "building", "bee", "hive"],
+  "size": ["tiny", "small", "medium"],
+  "habitat": ["air", "surface", "soil", "water", "aquatic"],
+  "provides": ["nectar", "shelter", "web_anchor", "shade", "food_leaf", "nutrients", "nest", "sap"],
+  "trait": ["water_tolerant", "drought_tolerant", "shade_loving", "tutorial", "leaf_layer", "water_layer"]
+}

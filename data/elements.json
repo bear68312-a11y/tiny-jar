@@ -1,0 +1,40 @@
+{
+  "_note": "玩家可以拖進瓶子的元素。kind: material=材料（無限使用）、control=環境調節（無限使用）、organism=生物（每日補給）。",
+  "supply": { "organism_daily": 3, "ad_bonus": 1 },
+  "descriptions": {
+    "soil": "堆高土層並增加養分，種樹至少需要兩層土。",
+    "water": "澆濕附近的土，多餘的水會流到低窪處。",
+    "sun": "曬太陽六小時，增加光照、加快蒸發。",
+    "stone": "提供陰影和棲所，小小人也能敲成石材。",
+    "humus": "富含養分的土，適合獨角仙幼蟲。",
+    "leaves": "落葉會逐漸分解，為土壤補充養分。",
+    "dig": "挖掉一層土（旁邊少挖一點），可以挖出水池或把土整平。"
+  },
+  "elements": [
+    { "id": "food", "name": "食物", "kind": "material", "desc": "給小小人補充 4 份存糧，菜園和風車也會產糧。", "effect": { "op": "food", "amount": 4 } },
+    { "id": "soil",      "name": "泥土", "kind": "material", "effect": { "op": "add_soil", "depth": 1, "spread": 2, "nutrients": 40, "water": 10 } },
+    { "id": "water",     "name": "積水", "kind": "material", "effect": { "op": "add_water", "amount": 45, "jar_amount": 22, "spread": 1 } },
+    { "id": "dig",       "name": "挖土", "kind": "control",  "effect": { "op": "remove_soil", "depth": 1, "spread": 1 } },
+    { "id": "sun",       "name": "陽光", "kind": "control",  "effect": { "op": "sun_boost", "amount": 30, "hours": 24 } },
+    { "id": "stone",     "name": "小石頭", "kind": "material", "effect": { "op": "spawn", "species": "stone" } },
+    { "id": "humus",     "name": "腐葉土", "kind": "material", "effect": { "op": "add_soil", "depth": 1, "spread": 2, "nutrients": 70, "water": 18, "humus": 1 } },
+    { "id": "leaves",    "name": "落葉", "kind": "material", "effect": { "op": "spawn", "species": "leaf_litter", "dead": true, "mass": 2.5 } },
+    { "id": "seed",      "name": "種子", "kind": "organism", "effect": { "op": "spawn", "species": "wildflower", "stage": "seed" } },
+    { "id": "flower",    "name": "花朵", "kind": "organism", "effect": { "op": "spawn", "species": "wildflower", "stage": "bloom" } },
+    { "id": "moss",      "name": "苔蘚", "kind": "organism", "effect": { "op": "spawn", "species": "moss" } },
+    { "id": "mushroom",  "name": "蘑菇", "kind": "organism", "effect": { "op": "spawn", "species": "mushroom", "stage": "cap" } },
+    { "id": "butterfly", "name": "蝴蝶", "kind": "organism", "effect": { "op": "spawn", "species": "butterfly", "stage": "adult" } },
+    { "id": "ant",       "name": "螞蟻", "kind": "organism", "effect": { "op": "spawn", "species": "ant", "count": 3 } },
+    { "id": "spider",    "name": "蜘蛛", "kind": "organism", "effect": { "op": "spawn", "species": "spider" } },
+    { "id": "earthworm", "name": "蚯蚓", "kind": "organism", "effect": { "op": "spawn", "species": "earthworm", "count": 2 } },
+    { "id": "grass",     "name": "草籽", "kind": "organism", "effect": { "op": "spawn", "species": "grass", "stage": "seed", "count": 2 } },
+    { "id": "sapling",   "name": "樹苗", "kind": "organism", "effect": { "op": "spawn", "species": "tree", "stage": "sapling" } },
+    { "id": "ladybug",   "name": "瓢蟲", "kind": "organism", "effect": { "op": "spawn", "species": "ladybug", "stage": "adult" } },
+    { "id": "beetle_grub", "name": "獨角仙幼蟲", "kind": "organism", "effect": { "op": "spawn", "species": "beetle", "stage": "larva" } },
+    { "id": "tadpole",   "name": "蝌蚪", "kind": "organism", "effect": { "op": "spawn", "species": "frog", "stage": "tadpole", "count": 2 } },
+    { "id": "snail",     "name": "蝸牛", "kind": "organism", "effect": { "op": "spawn", "species": "snail" } },
+    { "id": "firefly",   "name": "螢火蟲", "kind": "organism", "effect": { "op": "spawn", "species": "firefly", "stage": "adult", "count": 2 } },
+    { "id": "bee",       "name": "蜜蜂", "kind": "organism", "effect": { "op": "spawn", "species": "bee", "count": 3 } },
+    { "id": "pillbug",   "name": "鼠婦", "kind": "organism", "effect": { "op": "spawn", "species": "pillbug", "count": 3 } }
+  ]
+}

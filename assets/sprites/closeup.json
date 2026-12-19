@@ -1,0 +1,6369 @@
+{
+  "image": "closeup.png",
+  "sprites": {
+    "closeup.bp_tent.built.idle": {
+      "frames": [
+        [
+          0,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_tent.built.night": {
+      "frames": [
+        [
+          97,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_tent.built.construct": {
+      "frames": [
+        [
+          194,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_cabin.built.idle": {
+      "frames": [
+        [
+          291,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_cabin.built.night": {
+      "frames": [
+        [
+          388,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_cabin.built.construct": {
+      "frames": [
+        [
+          485,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_garden_farm.built.idle": {
+      "frames": [
+        [
+          582,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_garden_farm.built.night": {
+      "frames": [
+        [
+          679,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_garden_farm.built.construct": {
+      "frames": [
+        [
+          776,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_stone_cottage.built.idle": {
+      "frames": [
+        [
+          873,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_stone_cottage.built.night": {
+      "frames": [
+        [
+          970,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_stone_cottage.built.construct": {
+      "frames": [
+        [
+          1067,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_gazebo.built.idle": {
+      "frames": [
+        [
+          1164,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_gazebo.built.night": {
+      "frames": [
+        [
+          1261,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_gazebo.built.construct": {
+      "frames": [
+        [
+          1358,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_bridge.built.idle": {
+      "frames": [
+        [
+          1455,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_bridge.built.night": {
+      "frames": [
+        [
+          1552,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_bridge.built.construct": {
+      "frames": [
+        [
+          1649,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_treehouse.built.idle": {
+      "frames": [
+        [
+          1746,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_treehouse.built.night": {
+      "frames": [
+        [
+          1843,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_treehouse.built.construct": {
+      "frames": [
+        [
+          1940,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_windmill.built.idle": {
+      "frames": [
+        [
+          2037,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_windmill.built.night": {
+      "frames": [
+        [
+          2134,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_windmill.built.construct": {
+      "frames": [
+        [
+          2231,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_watermill.built.idle": {
+      "frames": [
+        [
+          2328,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_watermill.built.night": {
+      "frames": [
+        [
+          2425,
+          0,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_watermill.built.construct": {
+      "frames": [
+        [
+          0,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_bakery.built.idle": {
+      "frames": [
+        [
+          97,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_bakery.built.night": {
+      "frames": [
+        [
+          194,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_bakery.built.construct": {
+      "frames": [
+        [
+          291,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_shrine.built.idle": {
+      "frames": [
+        [
+          388,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_shrine.built.night": {
+      "frames": [
+        [
+          485,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_shrine.built.construct": {
+      "frames": [
+        [
+          582,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_post_office.built.idle": {
+      "frames": [
+        [
+          679,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_post_office.built.night": {
+      "frames": [
+        [
+          776,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_post_office.built.construct": {
+      "frames": [
+        [
+          873,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_chapel.built.idle": {
+      "frames": [
+        [
+          970,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_chapel.built.night": {
+      "frames": [
+        [
+          1067,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_chapel.built.construct": {
+      "frames": [
+        [
+          1164,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_lighthouse.built.idle": {
+      "frames": [
+        [
+          1261,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_lighthouse.built.night": {
+      "frames": [
+        [
+          1358,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_lighthouse.built.construct": {
+      "frames": [
+        [
+          1455,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_clock_tower.built.idle": {
+      "frames": [
+        [
+          1552,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_clock_tower.built.night": {
+      "frames": [
+        [
+          1649,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_clock_tower.built.construct": {
+      "frames": [
+        [
+          1746,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_ship.built.idle": {
+      "frames": [
+        [
+          1843,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_ship.built.night": {
+      "frames": [
+        [
+          1940,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_ship.built.construct": {
+      "frames": [
+        [
+          2037,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_car.built.idle": {
+      "frames": [
+        [
+          2134,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_car.built.night": {
+      "frames": [
+        [
+          2231,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_car.built.construct": {
+      "frames": [
+        [
+          2328,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_train.built.idle": {
+      "frames": [
+        [
+          2425,
+          97,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_train.built.night": {
+      "frames": [
+        [
+          0,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_train.built.construct": {
+      "frames": [
+        [
+          97,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_castle.built.idle": {
+      "frames": [
+        [
+          194,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_castle.built.night": {
+      "frames": [
+        [
+          291,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_castle.built.construct": {
+      "frames": [
+        [
+          388,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_observatory.built.idle": {
+      "frames": [
+        [
+          485,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_observatory.built.night": {
+      "frames": [
+        [
+          582,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bp_observatory.built.construct": {
+      "frames": [
+        [
+          679,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bg.day": {
+      "frames": [
+        [
+          776,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bg.night": {
+      "frames": [
+        [
+          873,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bg.soil": {
+      "frames": [
+        [
+          970,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.adult.idle": {
+      "frames": [
+        [
+          1067,
+          194,
+          96,
+          96
+        ],
+        [
+          1164,
+          194,
+          96,
+          96
+        ],
+        [
+          1261,
+          194,
+          96,
+          96
+        ],
+        [
+          1358,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.adult.eat": {
+      "frames": [
+        [
+          1455,
+          194,
+          96,
+          96
+        ],
+        [
+          1552,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.adult.sleep": {
+      "frames": [
+        [
+          1649,
+          194,
+          96,
+          96
+        ],
+        [
+          1746,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.adult.sad": {
+      "frames": [
+        [
+          1843,
+          194,
+          96,
+          96
+        ],
+        [
+          1940,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.adult.fear": {
+      "frames": [
+        [
+          2037,
+          194,
+          96,
+          96
+        ],
+        [
+          2134,
+          194,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.adult.idle": {
+      "frames": [
+        [
+          2231,
+          194,
+          96,
+          96
+        ],
+        [
+          2328,
+          194,
+          96,
+          96
+        ],
+        [
+          2425,
+          194,
+          96,
+          96
+        ],
+        [
+          0,
+          291,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.adult.eat": {
+      "frames": [
+        [
+          97,
+          291,
+          96,
+          96
+        ],
+        [
+          194,
+          291,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.adult.sleep": {
+      "frames": [
+        [
+          291,
+          291,
+          96,
+          96
+        ],
+        [
+          388,
+          291,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.adult.sad": {
+      "frames": [
+        [
+          485,
+          291,
+          96,
+          96
+        ],
+        [
+          582,
+          291,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.adult.fear": {
+      "frames": [
+        [
+          679,
+          291,
+          96,
+          96
+        ],
+        [
+          776,
+          291,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.adult.idle": {
+      "frames": [
+        [
+          873,
+          291,
+          96,
+          96
+        ],
+        [
+          970,
+          291,
+          96,
+          96
+        ],
+        [
+          1067,
+          291,
+          96,
+          96
+        ],
+        [
+          1164,
+          291,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.adult.eat": {
+      "frames": [
+        [
+          1261,
+          291,
+          96,
+          96
+        ],
+        [
+          1358,
+          291,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.adult.sleep": {
+      "frames": [
+        [
+          1455,
+          291,
+          96,
+          96
+        ],
+        [
+          1552,
+          291,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.adult.sad": {
+      "frames": [
+        [
+          1649,
+          291,
+          96,
+          96
+        ],
+        [
+          1746,
+          291,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.adult.fear": {
+      "frames": [
+        [
+          1843,
+          291,
+          96,
+          96
+        ],
+        [
+          1940,
+          291,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bee.adult.idle": {
+      "frames": [
+        [
+          2037,
+          291,
+          96,
+          96
+        ],
+        [
+          2134,
+          291,
+          96,
+          96
+        ],
+        [
+          2231,
+          291,
+          96,
+          96
+        ],
+        [
+          2328,
+          291,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bee.adult.eat": {
+      "frames": [
+        [
+          2425,
+          291,
+          96,
+          96
+        ],
+        [
+          0,
+          388,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bee.adult.sleep": {
+      "frames": [
+        [
+          97,
+          388,
+          96,
+          96
+        ],
+        [
+          194,
+          388,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bee.adult.sad": {
+      "frames": [
+        [
+          291,
+          388,
+          96,
+          96
+        ],
+        [
+          388,
+          388,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.bee.adult.fear": {
+      "frames": [
+        [
+          485,
+          388,
+          96,
+          96
+        ],
+        [
+          582,
+          388,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.aphid.nymph.perch": {
+      "frames": [
+        [
+          679,
+          388,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.aphid.nymph.idle": {
+      "frames": [
+        [
+          776,
+          388,
+          96,
+          96
+        ],
+        [
+          873,
+          388,
+          96,
+          96
+        ],
+        [
+          970,
+          388,
+          96,
+          96
+        ],
+        [
+          1067,
+          388,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.aphid.nymph.eat": {
+      "frames": [
+        [
+          1164,
+          388,
+          96,
+          96
+        ],
+        [
+          1261,
+          388,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.aphid.nymph.sleep": {
+      "frames": [
+        [
+          1358,
+          388,
+          96,
+          96
+        ],
+        [
+          1455,
+          388,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.aphid.nymph.sad": {
+      "frames": [
+        [
+          1552,
+          388,
+          96,
+          96
+        ],
+        [
+          1649,
+          388,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.aphid.nymph.fear": {
+      "frames": [
+        [
+          1746,
+          388,
+          96,
+          96
+        ],
+        [
+          1843,
+          388,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ant.adult.idle": {
+      "frames": [
+        [
+          1940,
+          388,
+          96,
+          96
+        ],
+        [
+          2037,
+          388,
+          96,
+          96
+        ],
+        [
+          2134,
+          388,
+          96,
+          96
+        ],
+        [
+          2231,
+          388,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ant.adult.eat": {
+      "frames": [
+        [
+          2328,
+          388,
+          96,
+          96
+        ],
+        [
+          2425,
+          388,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ant.adult.sleep": {
+      "frames": [
+        [
+          0,
+          485,
+          96,
+          96
+        ],
+        [
+          97,
+          485,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ant.adult.sad": {
+      "frames": [
+        [
+          194,
+          485,
+          96,
+          96
+        ],
+        [
+          291,
+          485,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ant.adult.fear": {
+      "frames": [
+        [
+          388,
+          485,
+          96,
+          96
+        ],
+        [
+          485,
+          485,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ant.adult.idle.queen": {
+      "frames": [
+        [
+          582,
+          485,
+          96,
+          96
+        ],
+        [
+          679,
+          485,
+          96,
+          96
+        ],
+        [
+          776,
+          485,
+          96,
+          96
+        ],
+        [
+          873,
+          485,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ant.adult.eat.queen": {
+      "frames": [
+        [
+          970,
+          485,
+          96,
+          96
+        ],
+        [
+          1067,
+          485,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ant.adult.sleep.queen": {
+      "frames": [
+        [
+          1164,
+          485,
+          96,
+          96
+        ],
+        [
+          1261,
+          485,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ant.adult.sad.queen": {
+      "frames": [
+        [
+          1358,
+          485,
+          96,
+          96
+        ],
+        [
+          1455,
+          485,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ant.adult.fear.queen": {
+      "frames": [
+        [
+          1552,
+          485,
+          96,
+          96
+        ],
+        [
+          1649,
+          485,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.adult.idle": {
+      "frames": [
+        [
+          1746,
+          485,
+          96,
+          96
+        ],
+        [
+          1843,
+          485,
+          96,
+          96
+        ],
+        [
+          1940,
+          485,
+          96,
+          96
+        ],
+        [
+          2037,
+          485,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.adult.eat": {
+      "frames": [
+        [
+          2134,
+          485,
+          96,
+          96
+        ],
+        [
+          2231,
+          485,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.adult.sleep": {
+      "frames": [
+        [
+          2328,
+          485,
+          96,
+          96
+        ],
+        [
+          2425,
+          485,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.adult.sad": {
+      "frames": [
+        [
+          0,
+          582,
+          96,
+          96
+        ],
+        [
+          97,
+          582,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.adult.fear": {
+      "frames": [
+        [
+          194,
+          582,
+          96,
+          96
+        ],
+        [
+          291,
+          582,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.adult.idle": {
+      "frames": [
+        [
+          388,
+          582,
+          96,
+          96
+        ],
+        [
+          485,
+          582,
+          96,
+          96
+        ],
+        [
+          582,
+          582,
+          96,
+          96
+        ],
+        [
+          679,
+          582,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.adult.eat": {
+      "frames": [
+        [
+          776,
+          582,
+          96,
+          96
+        ],
+        [
+          873,
+          582,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.adult.sleep": {
+      "frames": [
+        [
+          970,
+          582,
+          96,
+          96
+        ],
+        [
+          1067,
+          582,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.adult.sad": {
+      "frames": [
+        [
+          1164,
+          582,
+          96,
+          96
+        ],
+        [
+          1261,
+          582,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.adult.fear": {
+      "frames": [
+        [
+          1358,
+          582,
+          96,
+          96
+        ],
+        [
+          1455,
+          582,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.spider.adult.perch": {
+      "frames": [
+        [
+          1552,
+          582,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.spider.adult.idle": {
+      "frames": [
+        [
+          1649,
+          582,
+          96,
+          96
+        ],
+        [
+          1746,
+          582,
+          96,
+          96
+        ],
+        [
+          1843,
+          582,
+          96,
+          96
+        ],
+        [
+          1940,
+          582,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.spider.adult.eat": {
+      "frames": [
+        [
+          2037,
+          582,
+          96,
+          96
+        ],
+        [
+          2134,
+          582,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.spider.adult.sleep": {
+      "frames": [
+        [
+          2231,
+          582,
+          96,
+          96
+        ],
+        [
+          2328,
+          582,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.spider.adult.sad": {
+      "frames": [
+        [
+          2425,
+          582,
+          96,
+          96
+        ],
+        [
+          0,
+          679,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.spider.adult.fear": {
+      "frames": [
+        [
+          97,
+          679,
+          96,
+          96
+        ],
+        [
+          194,
+          679,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.adult.idle": {
+      "frames": [
+        [
+          291,
+          679,
+          96,
+          96
+        ],
+        [
+          388,
+          679,
+          96,
+          96
+        ],
+        [
+          485,
+          679,
+          96,
+          96
+        ],
+        [
+          582,
+          679,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.adult.eat": {
+      "frames": [
+        [
+          679,
+          679,
+          96,
+          96
+        ],
+        [
+          776,
+          679,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.adult.sleep": {
+      "frames": [
+        [
+          873,
+          679,
+          96,
+          96
+        ],
+        [
+          970,
+          679,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.adult.sad": {
+      "frames": [
+        [
+          1067,
+          679,
+          96,
+          96
+        ],
+        [
+          1164,
+          679,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.adult.fear": {
+      "frames": [
+        [
+          1261,
+          679,
+          96,
+          96
+        ],
+        [
+          1358,
+          679,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.egg.perch": {
+      "frames": [
+        [
+          1455,
+          679,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.tadpole.perch": {
+      "frames": [
+        [
+          1552,
+          679,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.egg.perch": {
+      "frames": [
+        [
+          1649,
+          679,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.larva.perch": {
+      "frames": [
+        [
+          1746,
+          679,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.pupa.perch": {
+      "frames": [
+        [
+          1843,
+          679,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.tadpole.idle": {
+      "frames": [
+        [
+          1940,
+          679,
+          96,
+          96
+        ],
+        [
+          2037,
+          679,
+          96,
+          96
+        ],
+        [
+          2134,
+          679,
+          96,
+          96
+        ],
+        [
+          2231,
+          679,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.tadpole.eat": {
+      "frames": [
+        [
+          2328,
+          679,
+          96,
+          96
+        ],
+        [
+          2425,
+          679,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.tadpole.sleep": {
+      "frames": [
+        [
+          0,
+          776,
+          96,
+          96
+        ],
+        [
+          97,
+          776,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.tadpole.sad": {
+      "frames": [
+        [
+          194,
+          776,
+          96,
+          96
+        ],
+        [
+          291,
+          776,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.tadpole.fear": {
+      "frames": [
+        [
+          388,
+          776,
+          96,
+          96
+        ],
+        [
+          485,
+          776,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.snail.adult.idle": {
+      "frames": [
+        [
+          582,
+          776,
+          96,
+          96
+        ],
+        [
+          679,
+          776,
+          96,
+          96
+        ],
+        [
+          776,
+          776,
+          96,
+          96
+        ],
+        [
+          873,
+          776,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.snail.adult.eat": {
+      "frames": [
+        [
+          970,
+          776,
+          96,
+          96
+        ],
+        [
+          1067,
+          776,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.snail.adult.sleep": {
+      "frames": [
+        [
+          1164,
+          776,
+          96,
+          96
+        ],
+        [
+          1261,
+          776,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.snail.adult.sad": {
+      "frames": [
+        [
+          1358,
+          776,
+          96,
+          96
+        ],
+        [
+          1455,
+          776,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.snail.adult.fear": {
+      "frames": [
+        [
+          1552,
+          776,
+          96,
+          96
+        ],
+        [
+          1649,
+          776,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.earthworm.adult.idle": {
+      "frames": [
+        [
+          1746,
+          776,
+          96,
+          96
+        ],
+        [
+          1843,
+          776,
+          96,
+          96
+        ],
+        [
+          1940,
+          776,
+          96,
+          96
+        ],
+        [
+          2037,
+          776,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.earthworm.adult.eat": {
+      "frames": [
+        [
+          2134,
+          776,
+          96,
+          96
+        ],
+        [
+          2231,
+          776,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.earthworm.adult.sleep": {
+      "frames": [
+        [
+          2328,
+          776,
+          96,
+          96
+        ],
+        [
+          2425,
+          776,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.earthworm.adult.sad": {
+      "frames": [
+        [
+          0,
+          873,
+          96,
+          96
+        ],
+        [
+          97,
+          873,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.earthworm.adult.fear": {
+      "frames": [
+        [
+          194,
+          873,
+          96,
+          96
+        ],
+        [
+          291,
+          873,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.pillbug.adult.idle": {
+      "frames": [
+        [
+          388,
+          873,
+          96,
+          96
+        ],
+        [
+          485,
+          873,
+          96,
+          96
+        ],
+        [
+          582,
+          873,
+          96,
+          96
+        ],
+        [
+          679,
+          873,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.pillbug.adult.eat": {
+      "frames": [
+        [
+          776,
+          873,
+          96,
+          96
+        ],
+        [
+          873,
+          873,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.pillbug.adult.sleep": {
+      "frames": [
+        [
+          970,
+          873,
+          96,
+          96
+        ],
+        [
+          1067,
+          873,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.pillbug.adult.sad": {
+      "frames": [
+        [
+          1164,
+          873,
+          96,
+          96
+        ],
+        [
+          1261,
+          873,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.pillbug.adult.fear": {
+      "frames": [
+        [
+          1358,
+          873,
+          96,
+          96
+        ],
+        [
+          1455,
+          873,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.egg.idle": {
+      "frames": [
+        [
+          1552,
+          873,
+          96,
+          96
+        ],
+        [
+          1649,
+          873,
+          96,
+          96
+        ],
+        [
+          1746,
+          873,
+          96,
+          96
+        ],
+        [
+          1843,
+          873,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.egg.eat": {
+      "frames": [
+        [
+          1940,
+          873,
+          96,
+          96
+        ],
+        [
+          2037,
+          873,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.egg.sleep": {
+      "frames": [
+        [
+          2134,
+          873,
+          96,
+          96
+        ],
+        [
+          2231,
+          873,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.egg.sad": {
+      "frames": [
+        [
+          2328,
+          873,
+          96,
+          96
+        ],
+        [
+          2425,
+          873,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.egg.fear": {
+      "frames": [
+        [
+          0,
+          970,
+          96,
+          96
+        ],
+        [
+          97,
+          970,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.egg.idle": {
+      "frames": [
+        [
+          194,
+          970,
+          96,
+          96
+        ],
+        [
+          291,
+          970,
+          96,
+          96
+        ],
+        [
+          388,
+          970,
+          96,
+          96
+        ],
+        [
+          485,
+          970,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.egg.eat": {
+      "frames": [
+        [
+          582,
+          970,
+          96,
+          96
+        ],
+        [
+          679,
+          970,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.egg.sleep": {
+      "frames": [
+        [
+          776,
+          970,
+          96,
+          96
+        ],
+        [
+          873,
+          970,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.egg.sad": {
+      "frames": [
+        [
+          970,
+          970,
+          96,
+          96
+        ],
+        [
+          1067,
+          970,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.egg.fear": {
+      "frames": [
+        [
+          1164,
+          970,
+          96,
+          96
+        ],
+        [
+          1261,
+          970,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.egg.idle": {
+      "frames": [
+        [
+          1358,
+          970,
+          96,
+          96
+        ],
+        [
+          1455,
+          970,
+          96,
+          96
+        ],
+        [
+          1552,
+          970,
+          96,
+          96
+        ],
+        [
+          1649,
+          970,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.egg.eat": {
+      "frames": [
+        [
+          1746,
+          970,
+          96,
+          96
+        ],
+        [
+          1843,
+          970,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.egg.sleep": {
+      "frames": [
+        [
+          1940,
+          970,
+          96,
+          96
+        ],
+        [
+          2037,
+          970,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.egg.sad": {
+      "frames": [
+        [
+          2134,
+          970,
+          96,
+          96
+        ],
+        [
+          2231,
+          970,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.egg.fear": {
+      "frames": [
+        [
+          2328,
+          970,
+          96,
+          96
+        ],
+        [
+          2425,
+          970,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.egg.idle": {
+      "frames": [
+        [
+          0,
+          1067,
+          96,
+          96
+        ],
+        [
+          97,
+          1067,
+          96,
+          96
+        ],
+        [
+          194,
+          1067,
+          96,
+          96
+        ],
+        [
+          291,
+          1067,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.egg.eat": {
+      "frames": [
+        [
+          388,
+          1067,
+          96,
+          96
+        ],
+        [
+          485,
+          1067,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.egg.sleep": {
+      "frames": [
+        [
+          582,
+          1067,
+          96,
+          96
+        ],
+        [
+          679,
+          1067,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.egg.sad": {
+      "frames": [
+        [
+          776,
+          1067,
+          96,
+          96
+        ],
+        [
+          873,
+          1067,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.egg.fear": {
+      "frames": [
+        [
+          970,
+          1067,
+          96,
+          96
+        ],
+        [
+          1067,
+          1067,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.egg.idle": {
+      "frames": [
+        [
+          1164,
+          1067,
+          96,
+          96
+        ],
+        [
+          1261,
+          1067,
+          96,
+          96
+        ],
+        [
+          1358,
+          1067,
+          96,
+          96
+        ],
+        [
+          1455,
+          1067,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.egg.eat": {
+      "frames": [
+        [
+          1552,
+          1067,
+          96,
+          96
+        ],
+        [
+          1649,
+          1067,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.egg.sleep": {
+      "frames": [
+        [
+          1746,
+          1067,
+          96,
+          96
+        ],
+        [
+          1843,
+          1067,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.egg.sad": {
+      "frames": [
+        [
+          1940,
+          1067,
+          96,
+          96
+        ],
+        [
+          2037,
+          1067,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.egg.fear": {
+      "frames": [
+        [
+          2134,
+          1067,
+          96,
+          96
+        ],
+        [
+          2231,
+          1067,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.egg.idle": {
+      "frames": [
+        [
+          2328,
+          1067,
+          96,
+          96
+        ],
+        [
+          2425,
+          1067,
+          96,
+          96
+        ],
+        [
+          0,
+          1164,
+          96,
+          96
+        ],
+        [
+          97,
+          1164,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.egg.eat": {
+      "frames": [
+        [
+          194,
+          1164,
+          96,
+          96
+        ],
+        [
+          291,
+          1164,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.egg.sleep": {
+      "frames": [
+        [
+          388,
+          1164,
+          96,
+          96
+        ],
+        [
+          485,
+          1164,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.egg.sad": {
+      "frames": [
+        [
+          582,
+          1164,
+          96,
+          96
+        ],
+        [
+          679,
+          1164,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.frog.egg.fear": {
+      "frames": [
+        [
+          776,
+          1164,
+          96,
+          96
+        ],
+        [
+          873,
+          1164,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.larva.idle": {
+      "frames": [
+        [
+          970,
+          1164,
+          96,
+          96
+        ],
+        [
+          1067,
+          1164,
+          96,
+          96
+        ],
+        [
+          1164,
+          1164,
+          96,
+          96
+        ],
+        [
+          1261,
+          1164,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.larva.eat": {
+      "frames": [
+        [
+          1358,
+          1164,
+          96,
+          96
+        ],
+        [
+          1455,
+          1164,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.larva.sleep": {
+      "frames": [
+        [
+          1552,
+          1164,
+          96,
+          96
+        ],
+        [
+          1649,
+          1164,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.larva.sad": {
+      "frames": [
+        [
+          1746,
+          1164,
+          96,
+          96
+        ],
+        [
+          1843,
+          1164,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.larva.fear": {
+      "frames": [
+        [
+          1940,
+          1164,
+          96,
+          96
+        ],
+        [
+          2037,
+          1164,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.larva.idle": {
+      "frames": [
+        [
+          2134,
+          1164,
+          96,
+          96
+        ],
+        [
+          2231,
+          1164,
+          96,
+          96
+        ],
+        [
+          2328,
+          1164,
+          96,
+          96
+        ],
+        [
+          2425,
+          1164,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.larva.eat": {
+      "frames": [
+        [
+          0,
+          1261,
+          96,
+          96
+        ],
+        [
+          97,
+          1261,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.larva.sleep": {
+      "frames": [
+        [
+          194,
+          1261,
+          96,
+          96
+        ],
+        [
+          291,
+          1261,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.larva.sad": {
+      "frames": [
+        [
+          388,
+          1261,
+          96,
+          96
+        ],
+        [
+          485,
+          1261,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.larva.fear": {
+      "frames": [
+        [
+          582,
+          1261,
+          96,
+          96
+        ],
+        [
+          679,
+          1261,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.larva.idle": {
+      "frames": [
+        [
+          776,
+          1261,
+          96,
+          96
+        ],
+        [
+          873,
+          1261,
+          96,
+          96
+        ],
+        [
+          970,
+          1261,
+          96,
+          96
+        ],
+        [
+          1067,
+          1261,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.larva.eat": {
+      "frames": [
+        [
+          1164,
+          1261,
+          96,
+          96
+        ],
+        [
+          1261,
+          1261,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.larva.sleep": {
+      "frames": [
+        [
+          1358,
+          1261,
+          96,
+          96
+        ],
+        [
+          1455,
+          1261,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.larva.sad": {
+      "frames": [
+        [
+          1552,
+          1261,
+          96,
+          96
+        ],
+        [
+          1649,
+          1261,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.larva.fear": {
+      "frames": [
+        [
+          1746,
+          1261,
+          96,
+          96
+        ],
+        [
+          1843,
+          1261,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.larva.idle": {
+      "frames": [
+        [
+          1940,
+          1261,
+          96,
+          96
+        ],
+        [
+          2037,
+          1261,
+          96,
+          96
+        ],
+        [
+          2134,
+          1261,
+          96,
+          96
+        ],
+        [
+          2231,
+          1261,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.larva.eat": {
+      "frames": [
+        [
+          2328,
+          1261,
+          96,
+          96
+        ],
+        [
+          2425,
+          1261,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.larva.sleep": {
+      "frames": [
+        [
+          0,
+          1358,
+          96,
+          96
+        ],
+        [
+          97,
+          1358,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.larva.sad": {
+      "frames": [
+        [
+          194,
+          1358,
+          96,
+          96
+        ],
+        [
+          291,
+          1358,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.larva.fear": {
+      "frames": [
+        [
+          388,
+          1358,
+          96,
+          96
+        ],
+        [
+          485,
+          1358,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.larva.idle": {
+      "frames": [
+        [
+          582,
+          1358,
+          96,
+          96
+        ],
+        [
+          679,
+          1358,
+          96,
+          96
+        ],
+        [
+          776,
+          1358,
+          96,
+          96
+        ],
+        [
+          873,
+          1358,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.larva.eat": {
+      "frames": [
+        [
+          970,
+          1358,
+          96,
+          96
+        ],
+        [
+          1067,
+          1358,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.larva.sleep": {
+      "frames": [
+        [
+          1164,
+          1358,
+          96,
+          96
+        ],
+        [
+          1261,
+          1358,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.larva.sad": {
+      "frames": [
+        [
+          1358,
+          1358,
+          96,
+          96
+        ],
+        [
+          1455,
+          1358,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.larva.fear": {
+      "frames": [
+        [
+          1552,
+          1358,
+          96,
+          96
+        ],
+        [
+          1649,
+          1358,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.pupa.idle": {
+      "frames": [
+        [
+          1746,
+          1358,
+          96,
+          96
+        ],
+        [
+          1843,
+          1358,
+          96,
+          96
+        ],
+        [
+          1940,
+          1358,
+          96,
+          96
+        ],
+        [
+          2037,
+          1358,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.pupa.eat": {
+      "frames": [
+        [
+          2134,
+          1358,
+          96,
+          96
+        ],
+        [
+          2231,
+          1358,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.pupa.sleep": {
+      "frames": [
+        [
+          2328,
+          1358,
+          96,
+          96
+        ],
+        [
+          2425,
+          1358,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.pupa.sad": {
+      "frames": [
+        [
+          0,
+          1455,
+          96,
+          96
+        ],
+        [
+          97,
+          1455,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mosquito.pupa.fear": {
+      "frames": [
+        [
+          194,
+          1455,
+          96,
+          96
+        ],
+        [
+          291,
+          1455,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.pupa.idle": {
+      "frames": [
+        [
+          388,
+          1455,
+          96,
+          96
+        ],
+        [
+          485,
+          1455,
+          96,
+          96
+        ],
+        [
+          582,
+          1455,
+          96,
+          96
+        ],
+        [
+          679,
+          1455,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.pupa.eat": {
+      "frames": [
+        [
+          776,
+          1455,
+          96,
+          96
+        ],
+        [
+          873,
+          1455,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.pupa.sleep": {
+      "frames": [
+        [
+          970,
+          1455,
+          96,
+          96
+        ],
+        [
+          1067,
+          1455,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.pupa.sad": {
+      "frames": [
+        [
+          1164,
+          1455,
+          96,
+          96
+        ],
+        [
+          1261,
+          1455,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.pupa.fear": {
+      "frames": [
+        [
+          1358,
+          1455,
+          96,
+          96
+        ],
+        [
+          1455,
+          1455,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.pupa.idle": {
+      "frames": [
+        [
+          1552,
+          1455,
+          96,
+          96
+        ],
+        [
+          1649,
+          1455,
+          96,
+          96
+        ],
+        [
+          1746,
+          1455,
+          96,
+          96
+        ],
+        [
+          1843,
+          1455,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.pupa.eat": {
+      "frames": [
+        [
+          1940,
+          1455,
+          96,
+          96
+        ],
+        [
+          2037,
+          1455,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.pupa.sleep": {
+      "frames": [
+        [
+          2134,
+          1455,
+          96,
+          96
+        ],
+        [
+          2231,
+          1455,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.pupa.sad": {
+      "frames": [
+        [
+          2328,
+          1455,
+          96,
+          96
+        ],
+        [
+          2425,
+          1455,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.pupa.fear": {
+      "frames": [
+        [
+          0,
+          1552,
+          96,
+          96
+        ],
+        [
+          97,
+          1552,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.pupa.idle": {
+      "frames": [
+        [
+          194,
+          1552,
+          96,
+          96
+        ],
+        [
+          291,
+          1552,
+          96,
+          96
+        ],
+        [
+          388,
+          1552,
+          96,
+          96
+        ],
+        [
+          485,
+          1552,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.pupa.eat": {
+      "frames": [
+        [
+          582,
+          1552,
+          96,
+          96
+        ],
+        [
+          679,
+          1552,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.pupa.sleep": {
+      "frames": [
+        [
+          776,
+          1552,
+          96,
+          96
+        ],
+        [
+          873,
+          1552,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.pupa.sad": {
+      "frames": [
+        [
+          970,
+          1552,
+          96,
+          96
+        ],
+        [
+          1067,
+          1552,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.pupa.fear": {
+      "frames": [
+        [
+          1164,
+          1552,
+          96,
+          96
+        ],
+        [
+          1261,
+          1552,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.pupa.idle": {
+      "frames": [
+        [
+          1358,
+          1552,
+          96,
+          96
+        ],
+        [
+          1455,
+          1552,
+          96,
+          96
+        ],
+        [
+          1552,
+          1552,
+          96,
+          96
+        ],
+        [
+          1649,
+          1552,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.pupa.eat": {
+      "frames": [
+        [
+          1746,
+          1552,
+          96,
+          96
+        ],
+        [
+          1843,
+          1552,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.pupa.sleep": {
+      "frames": [
+        [
+          1940,
+          1552,
+          96,
+          96
+        ],
+        [
+          2037,
+          1552,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.pupa.sad": {
+      "frames": [
+        [
+          2134,
+          1552,
+          96,
+          96
+        ],
+        [
+          2231,
+          1552,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.pupa.fear": {
+      "frames": [
+        [
+          2328,
+          1552,
+          96,
+          96
+        ],
+        [
+          2425,
+          1552,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.egg.perch": {
+      "frames": [
+        [
+          0,
+          1649,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.egg.perch": {
+      "frames": [
+        [
+          97,
+          1649,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.egg.perch": {
+      "frames": [
+        [
+          194,
+          1649,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ladybug.pupa.perch": {
+      "frames": [
+        [
+          291,
+          1649,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.firefly.pupa.perch": {
+      "frames": [
+        [
+          388,
+          1649,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beetle.egg.perch": {
+      "frames": [
+        [
+          485,
+          1649,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.butterfly.pupa.perch": {
+      "frames": [
+        [
+          582,
+          1649,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.idle": {
+      "frames": [
+        [
+          679,
+          1649,
+          96,
+          96
+        ],
+        [
+          776,
+          1649,
+          96,
+          96
+        ],
+        [
+          873,
+          1649,
+          96,
+          96
+        ],
+        [
+          970,
+          1649,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.eat": {
+      "frames": [
+        [
+          1067,
+          1649,
+          96,
+          96
+        ],
+        [
+          1164,
+          1649,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.sleep": {
+      "frames": [
+        [
+          1261,
+          1649,
+          96,
+          96
+        ],
+        [
+          1358,
+          1649,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.sad": {
+      "frames": [
+        [
+          1455,
+          1649,
+          96,
+          96
+        ],
+        [
+          1552,
+          1649,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.fear": {
+      "frames": [
+        [
+          1649,
+          1649,
+          96,
+          96
+        ],
+        [
+          1746,
+          1649,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.work": {
+      "frames": [
+        [
+          1843,
+          1649,
+          96,
+          96
+        ],
+        [
+          1940,
+          1649,
+          96,
+          96
+        ]
+      ],
+      "fps": 3,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.carry": {
+      "frames": [
+        [
+          2037,
+          1649,
+          96,
+          96
+        ],
+        [
+          2134,
+          1649,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.idle.v1": {
+      "frames": [
+        [
+          2231,
+          1649,
+          96,
+          96
+        ],
+        [
+          2328,
+          1649,
+          96,
+          96
+        ],
+        [
+          2425,
+          1649,
+          96,
+          96
+        ],
+        [
+          0,
+          1746,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.eat.v1": {
+      "frames": [
+        [
+          97,
+          1746,
+          96,
+          96
+        ],
+        [
+          194,
+          1746,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.sleep.v1": {
+      "frames": [
+        [
+          291,
+          1746,
+          96,
+          96
+        ],
+        [
+          388,
+          1746,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.sad.v1": {
+      "frames": [
+        [
+          485,
+          1746,
+          96,
+          96
+        ],
+        [
+          582,
+          1746,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.fear.v1": {
+      "frames": [
+        [
+          679,
+          1746,
+          96,
+          96
+        ],
+        [
+          776,
+          1746,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.work.v1": {
+      "frames": [
+        [
+          873,
+          1746,
+          96,
+          96
+        ],
+        [
+          970,
+          1746,
+          96,
+          96
+        ]
+      ],
+      "fps": 3,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.carry.v1": {
+      "frames": [
+        [
+          1067,
+          1746,
+          96,
+          96
+        ],
+        [
+          1164,
+          1746,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.idle.v2": {
+      "frames": [
+        [
+          1261,
+          1746,
+          96,
+          96
+        ],
+        [
+          1358,
+          1746,
+          96,
+          96
+        ],
+        [
+          1455,
+          1746,
+          96,
+          96
+        ],
+        [
+          1552,
+          1746,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.eat.v2": {
+      "frames": [
+        [
+          1649,
+          1746,
+          96,
+          96
+        ],
+        [
+          1746,
+          1746,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.sleep.v2": {
+      "frames": [
+        [
+          1843,
+          1746,
+          96,
+          96
+        ],
+        [
+          1940,
+          1746,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.sad.v2": {
+      "frames": [
+        [
+          2037,
+          1746,
+          96,
+          96
+        ],
+        [
+          2134,
+          1746,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.fear.v2": {
+      "frames": [
+        [
+          2231,
+          1746,
+          96,
+          96
+        ],
+        [
+          2328,
+          1746,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.work.v2": {
+      "frames": [
+        [
+          2425,
+          1746,
+          96,
+          96
+        ],
+        [
+          0,
+          1843,
+          96,
+          96
+        ]
+      ],
+      "fps": 3,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.child.carry.v2": {
+      "frames": [
+        [
+          97,
+          1843,
+          96,
+          96
+        ],
+        [
+          194,
+          1843,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.idle": {
+      "frames": [
+        [
+          291,
+          1843,
+          96,
+          96
+        ],
+        [
+          388,
+          1843,
+          96,
+          96
+        ],
+        [
+          485,
+          1843,
+          96,
+          96
+        ],
+        [
+          582,
+          1843,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.eat": {
+      "frames": [
+        [
+          679,
+          1843,
+          96,
+          96
+        ],
+        [
+          776,
+          1843,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.sleep": {
+      "frames": [
+        [
+          873,
+          1843,
+          96,
+          96
+        ],
+        [
+          970,
+          1843,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.sad": {
+      "frames": [
+        [
+          1067,
+          1843,
+          96,
+          96
+        ],
+        [
+          1164,
+          1843,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.fear": {
+      "frames": [
+        [
+          1261,
+          1843,
+          96,
+          96
+        ],
+        [
+          1358,
+          1843,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.work": {
+      "frames": [
+        [
+          1455,
+          1843,
+          96,
+          96
+        ],
+        [
+          1552,
+          1843,
+          96,
+          96
+        ]
+      ],
+      "fps": 3,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.carry": {
+      "frames": [
+        [
+          1649,
+          1843,
+          96,
+          96
+        ],
+        [
+          1746,
+          1843,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.idle.v1": {
+      "frames": [
+        [
+          1843,
+          1843,
+          96,
+          96
+        ],
+        [
+          1940,
+          1843,
+          96,
+          96
+        ],
+        [
+          2037,
+          1843,
+          96,
+          96
+        ],
+        [
+          2134,
+          1843,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.eat.v1": {
+      "frames": [
+        [
+          2231,
+          1843,
+          96,
+          96
+        ],
+        [
+          2328,
+          1843,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.sleep.v1": {
+      "frames": [
+        [
+          2425,
+          1843,
+          96,
+          96
+        ],
+        [
+          0,
+          1940,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.sad.v1": {
+      "frames": [
+        [
+          97,
+          1940,
+          96,
+          96
+        ],
+        [
+          194,
+          1940,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.fear.v1": {
+      "frames": [
+        [
+          291,
+          1940,
+          96,
+          96
+        ],
+        [
+          388,
+          1940,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.work.v1": {
+      "frames": [
+        [
+          485,
+          1940,
+          96,
+          96
+        ],
+        [
+          582,
+          1940,
+          96,
+          96
+        ]
+      ],
+      "fps": 3,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.carry.v1": {
+      "frames": [
+        [
+          679,
+          1940,
+          96,
+          96
+        ],
+        [
+          776,
+          1940,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.idle.v2": {
+      "frames": [
+        [
+          873,
+          1940,
+          96,
+          96
+        ],
+        [
+          970,
+          1940,
+          96,
+          96
+        ],
+        [
+          1067,
+          1940,
+          96,
+          96
+        ],
+        [
+          1164,
+          1940,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.eat.v2": {
+      "frames": [
+        [
+          1261,
+          1940,
+          96,
+          96
+        ],
+        [
+          1358,
+          1940,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.sleep.v2": {
+      "frames": [
+        [
+          1455,
+          1940,
+          96,
+          96
+        ],
+        [
+          1552,
+          1940,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.sad.v2": {
+      "frames": [
+        [
+          1649,
+          1940,
+          96,
+          96
+        ],
+        [
+          1746,
+          1940,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.fear.v2": {
+      "frames": [
+        [
+          1843,
+          1940,
+          96,
+          96
+        ],
+        [
+          1940,
+          1940,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.work.v2": {
+      "frames": [
+        [
+          2037,
+          1940,
+          96,
+          96
+        ],
+        [
+          2134,
+          1940,
+          96,
+          96
+        ]
+      ],
+      "fps": 3,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.adult.carry.v2": {
+      "frames": [
+        [
+          2231,
+          1940,
+          96,
+          96
+        ],
+        [
+          2328,
+          1940,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.idle": {
+      "frames": [
+        [
+          2425,
+          1940,
+          96,
+          96
+        ],
+        [
+          0,
+          2037,
+          96,
+          96
+        ],
+        [
+          97,
+          2037,
+          96,
+          96
+        ],
+        [
+          194,
+          2037,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.eat": {
+      "frames": [
+        [
+          291,
+          2037,
+          96,
+          96
+        ],
+        [
+          388,
+          2037,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.sleep": {
+      "frames": [
+        [
+          485,
+          2037,
+          96,
+          96
+        ],
+        [
+          582,
+          2037,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.sad": {
+      "frames": [
+        [
+          679,
+          2037,
+          96,
+          96
+        ],
+        [
+          776,
+          2037,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.fear": {
+      "frames": [
+        [
+          873,
+          2037,
+          96,
+          96
+        ],
+        [
+          970,
+          2037,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.work": {
+      "frames": [
+        [
+          1067,
+          2037,
+          96,
+          96
+        ],
+        [
+          1164,
+          2037,
+          96,
+          96
+        ]
+      ],
+      "fps": 3,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.carry": {
+      "frames": [
+        [
+          1261,
+          2037,
+          96,
+          96
+        ],
+        [
+          1358,
+          2037,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.idle.v1": {
+      "frames": [
+        [
+          1455,
+          2037,
+          96,
+          96
+        ],
+        [
+          1552,
+          2037,
+          96,
+          96
+        ],
+        [
+          1649,
+          2037,
+          96,
+          96
+        ],
+        [
+          1746,
+          2037,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.eat.v1": {
+      "frames": [
+        [
+          1843,
+          2037,
+          96,
+          96
+        ],
+        [
+          1940,
+          2037,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.sleep.v1": {
+      "frames": [
+        [
+          2037,
+          2037,
+          96,
+          96
+        ],
+        [
+          2134,
+          2037,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.sad.v1": {
+      "frames": [
+        [
+          2231,
+          2037,
+          96,
+          96
+        ],
+        [
+          2328,
+          2037,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.fear.v1": {
+      "frames": [
+        [
+          2425,
+          2037,
+          96,
+          96
+        ],
+        [
+          0,
+          2134,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.work.v1": {
+      "frames": [
+        [
+          97,
+          2134,
+          96,
+          96
+        ],
+        [
+          194,
+          2134,
+          96,
+          96
+        ]
+      ],
+      "fps": 3,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.carry.v1": {
+      "frames": [
+        [
+          291,
+          2134,
+          96,
+          96
+        ],
+        [
+          388,
+          2134,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.idle.v2": {
+      "frames": [
+        [
+          485,
+          2134,
+          96,
+          96
+        ],
+        [
+          582,
+          2134,
+          96,
+          96
+        ],
+        [
+          679,
+          2134,
+          96,
+          96
+        ],
+        [
+          776,
+          2134,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.eat.v2": {
+      "frames": [
+        [
+          873,
+          2134,
+          96,
+          96
+        ],
+        [
+          970,
+          2134,
+          96,
+          96
+        ]
+      ],
+      "fps": 4,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.sleep.v2": {
+      "frames": [
+        [
+          1067,
+          2134,
+          96,
+          96
+        ],
+        [
+          1164,
+          2134,
+          96,
+          96
+        ]
+      ],
+      "fps": 1,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.sad.v2": {
+      "frames": [
+        [
+          1261,
+          2134,
+          96,
+          96
+        ],
+        [
+          1358,
+          2134,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.fear.v2": {
+      "frames": [
+        [
+          1455,
+          2134,
+          96,
+          96
+        ],
+        [
+          1552,
+          2134,
+          96,
+          96
+        ]
+      ],
+      "fps": 5,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.work.v2": {
+      "frames": [
+        [
+          1649,
+          2134,
+          96,
+          96
+        ],
+        [
+          1746,
+          2134,
+          96,
+          96
+        ]
+      ],
+      "fps": 3,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.human.elder.carry.v2": {
+      "frames": [
+        [
+          1843,
+          2134,
+          96,
+          96
+        ],
+        [
+          1940,
+          2134,
+          96,
+          96
+        ]
+      ],
+      "fps": 2,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.wildflower.seed.idle": {
+      "frames": [
+        [
+          2037,
+          2134,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.wildflower.seed.dry": {
+      "frames": [
+        [
+          2134,
+          2134,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.wildflower.sprout.idle": {
+      "frames": [
+        [
+          2231,
+          2134,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.wildflower.sprout.dry": {
+      "frames": [
+        [
+          2328,
+          2134,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.wildflower.young.idle": {
+      "frames": [
+        [
+          2425,
+          2134,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.wildflower.young.dry": {
+      "frames": [
+        [
+          0,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.wildflower.mature.idle": {
+      "frames": [
+        [
+          97,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.wildflower.mature.dry": {
+      "frames": [
+        [
+          194,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.wildflower.bud.idle": {
+      "frames": [
+        [
+          291,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.wildflower.bud.dry": {
+      "frames": [
+        [
+          388,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.wildflower.bloom.idle": {
+      "frames": [
+        [
+          485,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.wildflower.bloom.dry": {
+      "frames": [
+        [
+          582,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.wildflower.seeding.idle": {
+      "frames": [
+        [
+          679,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.wildflower.seeding.dry": {
+      "frames": [
+        [
+          776,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.wildflower.withered.idle": {
+      "frames": [
+        [
+          873,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.grass.seed.idle": {
+      "frames": [
+        [
+          970,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.grass.seed.dry": {
+      "frames": [
+        [
+          1067,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.grass.sprout.idle": {
+      "frames": [
+        [
+          1164,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.grass.sprout.dry": {
+      "frames": [
+        [
+          1261,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.grass.young.idle": {
+      "frames": [
+        [
+          1358,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.grass.young.dry": {
+      "frames": [
+        [
+          1455,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.grass.mature.idle": {
+      "frames": [
+        [
+          1552,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.grass.mature.dry": {
+      "frames": [
+        [
+          1649,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.grass.withered.idle": {
+      "frames": [
+        [
+          1746,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.tree.seed.idle": {
+      "frames": [
+        [
+          1843,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.tree.seed.dry": {
+      "frames": [
+        [
+          1940,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.tree.sprout.idle": {
+      "frames": [
+        [
+          2037,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.tree.sprout.dry": {
+      "frames": [
+        [
+          2134,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.tree.sapling.idle": {
+      "frames": [
+        [
+          2231,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.tree.sapling.dry": {
+      "frames": [
+        [
+          2328,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.tree.young.idle": {
+      "frames": [
+        [
+          2425,
+          2231,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.tree.young.dry": {
+      "frames": [
+        [
+          0,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.tree.mature.idle": {
+      "frames": [
+        [
+          97,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.tree.mature.dry": {
+      "frames": [
+        [
+          194,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.tree.withered.idle": {
+      "frames": [
+        [
+          291,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mushroom.pin.idle": {
+      "frames": [
+        [
+          388,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mushroom.pin.dry": {
+      "frames": [
+        [
+          485,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mushroom.cap.idle": {
+      "frames": [
+        [
+          582,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mushroom.cap.dry": {
+      "frames": [
+        [
+          679,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mushroom.spore.idle": {
+      "frames": [
+        [
+          776,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mushroom.spore.dry": {
+      "frames": [
+        [
+          873,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.mushroom.withered.idle": {
+      "frames": [
+        [
+          970,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.moss.patch.idle": {
+      "frames": [
+        [
+          1067,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.moss.patch.dry": {
+      "frames": [
+        [
+          1164,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.house.built.idle": {
+      "frames": [
+        [
+          1261,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.brick_house.built.idle": {
+      "frames": [
+        [
+          1358,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.apartment.built.idle": {
+      "frames": [
+        [
+          1455,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.hut.built.idle": {
+      "frames": [
+        [
+          1552,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.field.built.idle": {
+      "frames": [
+        [
+          1649,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.campfire.built.idle": {
+      "frames": [
+        [
+          1746,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.street_lamp.built.idle": {
+      "frames": [
+        [
+          1843,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.power_pole.built.idle": {
+      "frames": [
+        [
+          1940,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.ant_nest.nest.idle": {
+      "frames": [
+        [
+          2037,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.beehive.hive.idle": {
+      "frames": [
+        [
+          2134,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.puddle.pool.idle": {
+      "frames": [
+        [
+          2231,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.stone.rest.idle": {
+      "frames": [
+        [
+          2328,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    },
+    "closeup.leaf_litter.litter.idle": {
+      "frames": [
+        [
+          2425,
+          2328,
+          96,
+          96
+        ]
+      ],
+      "fps": 0,
+      "ax": 0,
+      "ay": 0
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "leaf_litter",
+  "name": "落葉",
+  "unit": "片",
+  "desc": "乾掉的葉子。潮濕時會慢慢分解成養分，有分解者幫忙會快很多。",
+  "kingdom": "material",
+  "tags": ["material"],
+  "archetype": "litter",
+  "biomass": 1.2,
+  "lifecycle": [
+    { "stage": "litter", "duration_h": 1000000 }
+  ],
+  "visual": { "ramp": ["#5a3424", "#8a4f2c", "#c07a3c", "#e3a75a", "#f3cd8a"] },
+  "codex": { "group": "素材", "hint": "" }
+}

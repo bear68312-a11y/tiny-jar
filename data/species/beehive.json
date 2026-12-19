@@ -1,0 +1,24 @@
+{
+  "id": "beehive",
+  "name": "蜂巢",
+  "unit": "個",
+  "desc": "掛在樹枝下的蜂巢，切開可以看到一格一格的六角形巢室，裡面裝著蜂蜜和幼蟲。",
+  "kingdom": "structure",
+  "tags": [
+    "structure",
+    "hive"
+  ],
+  "archetype": "hive",
+  "biomass": 0,
+  "lifecycle": [
+    {
+      "stage": "hive",
+      "label": "",
+      "duration_h": 1000000
+    }
+  ],
+  "codex": {
+    "group": "昆蟲",
+    "hint": "蜜蜂需要大樹，才能安家。"
+  }
+}

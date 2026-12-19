@@ -1,0 +1,48 @@
+{
+  "id": "pillbug",
+  "name": "鼠婦",
+  "unit": "隻",
+  "desc": "灰色的小小分解者，躲在落葉下吃腐爛的東西。一碰就捲成小球。",
+  "kingdom": "animal",
+  "tags": [
+    "animal",
+    "pillbug",
+    "small",
+    "decomposer_bug"
+  ],
+  "archetype": "crawler",
+  "biomass": 0.02,
+  "lifecycle": [
+    {
+      "stage": "adult",
+      "duration_h": 700,
+      "hunger_per_h": 0.5
+    }
+  ],
+  "behavior": {
+    "seek": [
+      "n_dead"
+    ],
+    "hungry_at": 30,
+    "wander": 0.25,
+    "speed": 1,
+    "night_rest": false,
+    "move_chance": 0.7
+  },
+  "capacity": {
+    "per_jar": 12
+  },
+  "visual": {
+    "sprite": "pillbug",
+    "body": [
+      "#3a3a44",
+      "#5e5e6a",
+      "#8a8a96",
+      "#b8b8c2"
+    ]
+  },
+  "codex": {
+    "group": "小動物",
+    "hint": "翻開落葉，下面會有誰？"
+  }
+}

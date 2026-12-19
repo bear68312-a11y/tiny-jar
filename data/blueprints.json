@@ -1,0 +1,61 @@
+{
+  "_note": "建築設計藍圖。玩家在商店買藍圖，交給瓶子裡的小小人照著蓋。w：佔幾欄；cost：材料（wood 木材、stone 石材、brick 磚、metal 金屬零件、glass 玻璃、cloth 布）；work：施工量（小小人工時）；price：藍圖售價；value：蓋好後的估價基本分；theme：風格標籤（同主題越多估價加成越高）；need：特殊條件（pool 旁邊要有水池、on_pool 要蓋在水池上、tree 旁邊要有大樹、soil 土至少幾層、pop 至少幾位小小人）；housing：可以住幾位；food_per_h：每小時產多少食物。",
+  "rarity": { "bee": 6, "frog": 9, "firefly": 14, "beetle": 18, "human": 12, "ladybug": 4, "butterfly": 4, "spider": 4 },
+  "shop": {
+    "植物": [
+      { "id":"sapling", "sp":"tree", "stage":"sapling", "name":"樹苗", "price":12, "desc":"種在兩層以上的濕土裡，讓它照到光。" },
+      { "id":"acorn", "sp":"tree", "stage":"seed", "name":"橡實", "price":4, "desc":"保持土壤濕潤，等橡實長出第一片葉。" },
+      { "id":"seed", "sp":"wildflower", "stage":"seed", "name":"花種", "price":3, "desc":"開花後能為蜜蜂和蝴蝶提供花蜜。" },
+      { "id":"moss", "sp":"moss", "name":"苔蘚", "price":6, "desc":"在陰濕處鋪出能留住水分的綠毯。" }
+    ],
+    "生物": [
+      { "id":"beetle_grub", "sp":"beetle", "stage":"larva", "name":"獨角仙幼蟲", "price":36, "desc":"放進深厚的腐葉土，等牠化蛹。" },
+      { "id":"firefly", "sp":"firefly", "stage":"adult", "name":"螢火蟲", "price":28, "desc":"入夜後會在瓶子裡亮起微光。" },
+      { "id":"tadpole", "sp":"frog", "stage":"tadpole", "name":"蝌蚪", "price":18, "desc":"養在水池裡，長大後會跳上岸。" },
+      { "id":"bee", "sp":"bee", "name":"蜜蜂", "price":12, "desc":"會為花授粉，還能在大樹上築巢。" }
+    ],
+    "瓶子": [
+      { "id":"small", "cols":8, "name":"小藥瓶", "price":45, "desc":"8 欄，適合單棟小屋和苔蘚庭園。" },
+      { "id":"medium", "cols":12, "name":"果醬罐", "price":90, "desc":"12 欄，能容納一座小村落。" },
+      { "id":"large", "cols":16, "name":"大魚缸", "price":160, "desc":"16 欄，適合造船、蓋月台和城堡。" }
+    ],
+    "工具": [
+      { "id":"invite", "name":"邀請信", "price":10, "desc":"永久解鎖，白天到野外邀請小小人，每人每天一次。" },
+      { "id":"netUpgrade", "name":"精織捕蟲網", "price":55, "desc":"永久提升捕蟲網成功率 15 個百分點。" }
+    ]
+  },
+  "materials": {
+    "wood":  { "name": "木材", "icon": "wood",  "price": 4,  "desc": "小小人也能砍成熟的樹取得木材，樹會變虛弱。" },
+    "stone": { "name": "石材", "icon": "stone", "price": 5,  "desc": "小小人可以把瓶子裡的小石頭敲成石材。" },
+    "brick": { "name": "磚",   "icon": "brick", "price": 6,  "desc": "小小人也能挖土燒磚，每塊磚會消耗四分之一層土。" },
+    "metal": { "name": "金屬零件", "icon": "metal", "price": 14, "desc": "精密齒輪和車軸只能向商店購買。" },
+    "glass": { "name": "玻璃", "icon": "glass", "price": 12, "desc": "供窗戶和望遠鏡使用，只在商店販售。" },
+    "cloth": { "name": "布",   "icon": "cloth", "price": 8, "desc": "縫帳篷和船帆的布料，無法自行採集。" }
+  },
+  "list": [
+    { "id": "bp_tent",        "name": "露營帳篷",   "w": 1, "cost": { "cloth": 2, "wood": 1 },                 "work": 4,  "price": 0,   "value": 15,  "housing": 2, "theme": ["camp"],             "desc": "第一位小小人入住時，會送你藍圖和 2 塊布。" },
+    { "id": "bp_cabin",       "name": "小木屋",     "w": 1, "cost": { "wood": 8 },                             "work": 14, "price": 30,  "value": 40,  "housing": 2, "theme": ["forest", "village"], "desc": "斜屋頂、煙囪和一扇小圓窗的木屋。" },
+    { "id": "bp_garden_farm", "name": "小菜園",     "w": 1, "cost": { "wood": 3 },                             "work": 8,  "price": 25,  "value": 25,  "food_per_h": 0.4, "theme": ["village", "farm"], "desc": "一畦一畦的蔬菜，小小人靠它吃飯。" },
+    { "id": "bp_stone_cottage","name": "石砌小屋",  "w": 1, "cost": { "stone": 10, "wood": 3 },                "work": 20, "price": 45,  "value": 60,  "housing": 3, "theme": ["village", "fairytale"], "desc": "石牆、木門、爬滿藤蔓的童話小屋。" },
+    { "id": "bp_gazebo",      "name": "花園涼亭",   "w": 1, "cost": { "wood": 6, "cloth": 1 },                 "work": 10, "price": 40,  "value": 55,  "theme": ["garden", "fairytale"], "desc": "白色欄杆和圓頂，旁邊有花更好看。", "need": { "flowers_near": 2 } },
+    { "id": "bp_bridge",      "name": "小木橋",     "w": 2, "cost": { "wood": 10 },                            "work": 14, "price": 50,  "value": 70,  "theme": ["forest", "water"], "desc": "跨過水池的拱橋。", "need": { "on_pool": true } },
+    { "id": "bp_treehouse",   "name": "樹屋",       "w": 1, "cost": { "wood": 12, "cloth": 1 },                "work": 22, "price": 70,  "value": 95,  "housing": 2, "theme": ["forest"],           "desc": "蓋在大樹上的小屋，掛著繩梯。", "need": { "tree": "mature" } },
+    { "id": "bp_windmill",    "name": "風車",       "w": 1, "cost": { "wood": 14, "stone": 6, "cloth": 2 },    "work": 30, "price": 90,  "value": 120, "food_per_h": 0.5, "theme": ["farm", "village"], "desc": "會轉的四片風車葉，磨麵粉用。" },
+    { "id": "bp_watermill",   "name": "水車小屋",   "w": 1, "cost": { "wood": 16, "stone": 4 },                "work": 30, "price": 100, "value": 130, "food_per_h": 0.3, "theme": ["water", "village"], "desc": "水池旁邊慢慢轉的水車。", "need": { "pool": true } },
+    { "id": "bp_bakery",      "name": "麵包店",     "w": 2, "cost": { "brick": 14, "wood": 6, "glass": 1 },    "work": 34, "price": 110, "value": 140, "food_per_h": 0.6, "theme": ["town"], "desc": "紅磚烤爐和香味，櫥窗裡有麵包。", "need": { "pop": 3 } },
+    { "id": "bp_shrine",      "name": "小神社",     "w": 1, "cost": { "wood": 12, "stone": 6 },                "work": 28, "price": 120, "value": 150, "theme": ["japan", "forest"],  "desc": "朱紅鳥居和石燈籠，藏在樹下。" },
+    { "id": "bp_post_office", "name": "郵局",       "w": 2, "cost": { "brick": 16, "wood": 4, "glass": 2 },    "work": 36, "price": 130, "value": 160, "theme": ["town"],             "desc": "紅色郵筒和時鐘招牌。", "need": { "pop": 3 } },
+    { "id": "bp_chapel",      "name": "小教堂",     "w": 1, "cost": { "stone": 18, "glass": 3, "metal": 1 },   "work": 44, "price": 160, "value": 200, "theme": ["fairytale", "town"], "desc": "尖塔和彩色玻璃窗，晚上會透光。" },
+    { "id": "bp_lighthouse",  "name": "燈塔",       "w": 1, "cost": { "stone": 16, "glass": 3, "metal": 2 },   "work": 46, "price": 180, "value": 230, "theme": ["sea", "water"],     "desc": "紅白條紋的燈塔，晚上燈會繞圈照。", "need": { "pool": true } },
+    { "id": "bp_clock_tower", "name": "鐘塔",       "w": 1, "cost": { "brick": 20, "metal": 3, "glass": 1 },   "work": 50, "price": 200, "value": 250, "theme": ["town"],             "desc": "鐘面會照遊戲時間走。", "need": { "pop": 4 } },
+    { "id": "bp_ship",        "name": "瓶中帆船",   "w": 2, "cost": { "wood": 20, "cloth": 4, "metal": 1 },    "work": 50, "price": 220, "value": 300, "theme": ["sea", "water", "classic"], "desc": "經典的瓶中船！三根桅杆的帆船，浮在水池上會微微搖晃。", "need": { "on_pool": true } },
+    { "id": "bp_car",         "name": "瓶中老爺車", "w": 2, "cost": { "metal": 8, "glass": 2, "cloth": 1 },    "work": 44, "price": 240, "value": 310, "theme": ["town", "classic"],  "desc": "圓圓車燈的復古小汽車，停在路邊。" },
+    { "id": "bp_train",       "name": "小火車月台", "w": 3, "cost": { "metal": 10, "wood": 8, "brick": 6 },    "work": 60, "price": 300, "value": 400, "theme": ["town", "classic"],  "desc": "一節車廂的小火車停在月台旁，會冒煙。", "need": { "pop": 4 } },
+    { "id": "bp_castle",      "name": "城堡塔樓",   "w": 2, "cost": { "stone": 30, "metal": 2, "cloth": 2 },   "work": 70, "price": 350, "value": 460, "theme": ["fairytale"],        "desc": "圓塔、城垛和旗子，童話瓶的主角。", "need": { "pop": 5 } },
+    { "id": "bp_observatory", "name": "天文台",     "w": 2, "cost": { "brick": 18, "metal": 6, "glass": 4 },   "work": 80, "price": 420, "value": 520, "theme": ["town", "night"],    "desc": "圓頂會打開，晚上望遠鏡對著星星。", "need": { "pop": 5 } }
+  ],
+  "themes": {
+    "camp": "露營", "forest": "森林小屋", "village": "田園村莊", "farm": "農場", "garden": "花園",
+    "fairytale": "童話", "water": "水邊", "sea": "海港", "town": "小鎮", "japan": "和風", "classic": "經典瓶中模型", "night": "星空夜景"
+  }
+}

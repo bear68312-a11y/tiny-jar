@@ -1,0 +1,85 @@
+{
+  "_note": "昆蟲的覓食、授粉、產卵、成長。移動由 src/sim/behaviors.js 的原型狀態機決定，這裡只寫結果。",
+  "rules": [
+    {
+      "id": "nectar_feed", "desc": "7 採蜜：在花旁邊覓食的昆蟲喝花蜜",
+      "scope": "pair", "match": { "tags_all": ["nectar_feeder"], "state": "feeding" },
+      "target": { "tags_all": ["nectar"] }, "when": ["target.stock > 0.15"],
+      "effects": [
+        { "op": "hunger", "per_h": -30 },
+        { "op": "stock", "who": "target", "per_h": -0.25 },
+        { "op": "emit", "event": "nectar", "first_only": true }
+      ]
+    },
+    {
+      "id": "pollinate", "desc": "8 授粉：授粉者採蜜時幫花傳粉",
+      "scope": "pair", "match": { "tags_all": ["pollinator"], "state": "feeding" },
+      "target": { "tags_all": ["nectar"], "flag_not": "pollinated" },
+      "chance_per_h": 0.5,
+      "effects": [{ "op": "flag", "who": "target", "flag": "pollinated" }, { "op": "emit", "event": "pollinated", "first_only": true }]
+    },
+    {
+      "id": "lay_on_leaf", "desc": "11 吃飽的蝴蝶在植物上產卵",
+      "match": { "tags_all": ["leaf_layer"] },
+      "when": ["self.hunger < 40", "env.n_food_leaf > 0", "env.light > 10"],
+      "chance_per_h": 0.035,
+      "effects": [{ "op": "spawn", "species": "self", "stage": 0, "at_tag": "food_leaf" }, { "op": "emit", "event": "egg_laid", "first_only": true }]
+    },
+    {
+      "id": "caterpillar_eats", "desc": "12 毛毛蟲啃葉子",
+      "scope": "pair", "match": { "tags_all": ["larva", "herbivore"] },
+      "target": { "tags_all": ["food_leaf"] },
+      "effects": [
+        { "op": "hunger", "per_h": -25 },
+        { "op": "hp", "who": "target", "per_h": -0.012 },
+        { "op": "emit", "event": "munch", "first_only": true }
+      ]
+    },
+    {
+      "id": "caterpillar_hatch", "desc": "毛毛蟲孵化",
+      "trigger": "stage_enter", "match": { "tags_all": ["larva", "herbivore"] },
+      "effects": [{ "op": "emit", "event": "caterpillar" }]
+    },
+    {
+      "id": "pupate", "desc": "13 化蛹",
+      "trigger": "stage_enter", "match": { "tags_all": ["pupa"] },
+      "effects": [{ "op": "emit", "event": "pupa" }]
+    },
+    {
+      "id": "eclose", "desc": "13 羽化",
+      "trigger": "stage_enter", "match": { "tags_all": ["flying_insect"], "origin": "nature" },
+      "effects": [{ "op": "emit", "event": "eclosion" }]
+    },
+    {
+      "id": "ant_scavenge", "desc": "19 螞蟻清理遺體",
+      "scope": "pair", "match": { "tags_all": ["scavenger"], "state": "foraging" },
+      "target": { "dead": true, "tags_none": ["material"] },
+      "effects": [
+        { "op": "hunger", "per_h": -30 },
+        { "op": "mass", "who": "target", "per_h": -0.08 },
+        { "op": "emit", "event": "ant_scavenge", "first_only": true }
+      ]
+    },
+    {
+      "id": "ant_carries_seed", "desc": "20 螞蟻把種子搬到別處",
+      "scope": "pair", "match": { "tags_all": ["scavenger"], "state": "foraging" },
+      "target": { "tags_all": ["seed"] },
+      "chance_per_h": 0.12,
+      "effects": [
+        { "op": "move", "who": "target", "near": 3 },
+        { "op": "hunger", "add": -8 },
+        { "op": "emit", "event": "ant_carry", "first_only": true }
+      ]
+    },
+    {
+      "id": "ant_steals_nectar", "desc": "21 螞蟻偷喝花蜜（不會授粉）",
+      "scope": "pair", "match": { "tags_all": ["scavenger"], "state": "foraging" },
+      "target": { "tags_all": ["nectar"] }, "when": ["target.stock > 0.15"],
+      "effects": [
+        { "op": "hunger", "per_h": -20 },
+        { "op": "stock", "who": "target", "per_h": -0.2 },
+        { "op": "emit", "event": "ant_nectar", "first_only": true }
+      ]
+    }
+  ]
+}

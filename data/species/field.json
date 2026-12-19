@@ -1,0 +1,24 @@
+{
+  "id": "field",
+  "name": "田地",
+  "unit": "塊",
+  "desc": "開墾出來的小田。需要養分和水，收成可以養活更多人。",
+  "kingdom": "structure",
+  "tags": [
+    "structure",
+    "building"
+  ],
+  "archetype": "building",
+  "biomass": 0,
+  "lifecycle": [
+    {
+      "stage": "built",
+      "label": "",
+      "duration_h": 1000000
+    }
+  ],
+  "codex": {
+    "group": "文明",
+    "hint": "農耕時代開始以後……"
+  }
+}

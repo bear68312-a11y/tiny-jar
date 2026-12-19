@@ -1,0 +1,25 @@
+{
+  "id": "mushroom",
+  "name": "小蘑菇",
+  "unit": "朵",
+  "desc": "分解者。把落葉和遺體分解成養分，成熟時會噴出孢子。",
+  "kingdom": "fungus",
+  "tags": ["fungus", "decomposer", "surface", "small"],
+  "archetype": "fungus",
+  "biomass": 0.25,
+  "lifecycle": [
+    { "stage": "pin",      "duration_h": 10, "biomass": 0.05 },
+    { "stage": "cap",      "duration_h": 44 },
+    { "stage": "spore",    "duration_h": 10 },
+    { "stage": "withered", "duration_h": 16 }
+  ],
+  "capacity": { "per_jar": 8, "per_col": 2 },
+  "visual": {
+    "cap_variants": [
+      { "weight": 5, "ramp": ["#7a3b2e", "#b85a3e", "#e08a62", "#f6c7a2"], "dots": true },
+      { "weight": 4, "ramp": ["#7c6450", "#a88a6e", "#d1b694", "#f0e0c4"], "dots": false }
+    ],
+    "stem": ["#b8a894", "#e2d6c4", "#fbf4ea"]
+  },
+  "codex": { "group": "真菌", "hint": "潮濕、陰暗、還有些腐爛的東西。" }
+}

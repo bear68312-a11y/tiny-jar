@@ -1,0 +1,22 @@
+{
+  "_note": "資訊卡用的中文名稱。物種的 lifecycle 可以用 label 覆蓋（例如蚊子的 larva 叫孑孓）。",
+  "stages": {
+    "seed": "種子", "sprout": "新芽", "young": "幼苗", "mature": "成株", "bud": "花苞", "bloom": "盛開",
+    "seeding": "結籽", "withered": "枯萎", "egg": "卵", "larva": "幼蟲", "pupa": "蛹", "adult": "成蟲",
+    "patch": "一叢", "pin": "菇蕾", "cap": "成熟", "spore": "噴孢子", "rest": "", "litter": "", "pool": "", "nest": "", "sapling": "樹苗", "nymph": "若蟲", "tadpole": "蝌蚪", "hive": "", "built": "", "child": "小孩", "elder": "長者"
+  },
+  "states": {
+    "idle": "安靜", "growing": "生長中", "dormant": "休眠中（等待濕潤的土）", "wilting": "缺水，有點垂頭",
+    "rotting": "泡在水裡，根快爛了", "withering": "慢慢凋謝", "drying": "太乾了",
+    "feeding": "正在吃東西", "resting": "休息中", "wandering": "四處閒逛", "seeking": "在找食物",
+    "foraging": "正在覓食", "building": "正在結網", "waiting": "守著網", "eating": "正在進食",
+    "remains": "遺體",
+    "returning": "把食物搬回巢", "in_nest": "在巢裡忙", "digging": "正在挖巢", "queen": "蟻后，住在巢裡產卵", "seeking_home": "在找能築巢的土",
+    "tunneling": "在土裡鑽來鑽去", "curled": "土太乾，縮成一團", "exposed": "沒有土，很不舒服", "surfacing": "爬到地面透氣",
+    "blocked": "挖到底了，需要更厚的土", "complete": "完工",
+    "pupating": "在土裡化蛹", "hunting": "盯著飛過的小蟲", "seeking_water": "往水邊跳", "sealed": "太乾了，躲進殼裡",
+    "gather": "在採集食物", "chop": "在砍柴", "farm": "在田裡工作", "build": "在蓋房子", "brick": "在挖土燒磚", "sleep": "在家睡覺", "play": "在玩耍", "starving": "肚子好餓",
+    "carry": "搬運建材", "mining": "敲石頭", "unhappy": "心情低落，暫停工作", "traveler": "剛抵達的旅人", "shy": "害羞地跑回家", "construct": "施工中", "walk_home": "在回家的路上", "in_hive": "在蜂巢裡", "hive": "", "wander": "四處走走", "done": "", "ruin": "遺跡"
+  },
+  "groups": ["植物", "真菌", "昆蟲", "蛛形", "小動物", "地底", "文明", "素材"]
+}

@@ -1,0 +1,114 @@
+{
+  "_note": "植物相關規則。規則依檔案順序評估；同一步驟內後面的規則可以覆蓋前面設定的 state。",
+  "rules": [
+    {
+      "id": "seed_wake", "desc": "1 種子在濕潤的土上甦醒",
+      "match": { "tags_all": ["seed"] },
+      "when": ["col.soil > 0", "col.humidity >= 35"],
+      "effects": [{ "op": "set_state", "state": "growing" }]
+    },
+    {
+      "id": "seed_no_soil", "desc": "2 沒有土：休眠",
+      "match": { "tags_all": ["seed"] },
+      "when": ["col.soil <= 0"],
+      "effects": [{ "op": "growth_mul", "value": 0 }, { "op": "set_state", "state": "dormant" }]
+    },
+    {
+      "id": "seed_too_dry", "desc": "2 太乾：休眠",
+      "match": { "tags_all": ["seed"] },
+      "when": ["col.humidity < 35"],
+      "effects": [{ "op": "growth_mul", "value": 0 }, { "op": "set_state", "state": "dormant" }]
+    },
+    {
+      "id": "seed_viability", "desc": "2 休眠太久會慢慢失去活力（約 21 天）",
+      "match": { "tags_all": ["seed"], "state": "dormant" },
+      "effects": [{ "op": "hp", "per_h": -0.002 }]
+    },
+    {
+      "id": "growth_nutrients", "desc": "3 養分影響生長速度",
+      "match": { "tags_all": ["plant"], "tags_none": ["seed"], "stage_not": ["withered"] },
+      "effects": [{ "op": "growth_mul", "by": "col.nutrients", "range": [0, 60], "out": [0.4, 1.3] }]
+    },
+    {
+      "id": "growth_pollution", "desc": "都市的空氣污染讓植物長得慢",
+      "match": { "tags_all": ["plant"], "tags_none": ["seed"], "stage_not": ["withered"] },
+      "when": ["env.pollution > 0.2"],
+      "effects": [{ "op": "growth_mul", "by": "env.pollution", "range": [0.2, 1], "out": [1, 0.55] }]
+    },
+    {
+      "id": "growth_loose_soil", "desc": "蚯蚓鬆過的土，根比較好長",
+      "match": { "tags_all": ["plant"], "tags_none": ["seed"], "stage_not": ["withered"] },
+      "when": ["col.n_worm > 0"],
+      "effects": [{ "op": "growth_mul", "value": 1.2 }, { "op": "emit", "event": "worm_soil", "first_only": true }]
+    },
+    {
+      "id": "growth_light", "desc": "3 一天的平均光照影響生長速度",
+      "match": { "tags_all": ["plant"], "tags_none": ["seed"], "stage_not": ["withered"] },
+      "effects": [{ "op": "growth_mul", "by": "col.light_day", "range": [0, 60], "out": [0.3, 1.3] }]
+    },
+    {
+      "id": "growth_thirsty", "desc": "3 太乾時生長變慢",
+      "match": { "tags_all": ["plant"], "tags_none": ["seed"], "stage_not": ["withered"] },
+      "when": ["col.humidity < 25"],
+      "effects": [{ "op": "growth_mul", "value": 0.3 }, { "op": "set_state", "state": "wilting" }]
+    },
+    {
+      "id": "plant_uptake", "desc": "3 生長中的植物吸收養分與水",
+      "match": { "tags_all": ["plant"], "stage_in": ["sprout", "young", "mature", "bud", "bloom"] },
+      "effects": [
+        { "op": "col", "stat": "nutrients", "per_h": -0.25, "scale": "growth" },
+        { "op": "col", "stat": "water", "per_h": -0.15 },
+        { "op": "env", "stat": "vapor", "per_h": 0.15 }
+      ]
+    },
+    {
+      "id": "root_rot", "desc": "4 長時間泡水會爛根",
+      "match": { "tags_all": ["plant"], "tags_none": ["seed", "water_tolerant"] },
+      "when": ["col.soaked > 0"],
+      "effects": [{ "op": "hp", "per_h": -0.06 }, { "op": "set_state", "state": "rotting" }]
+    },
+    {
+      "id": "drought", "desc": "5 太乾會枯",
+      "match": { "tags_all": ["plant"], "tags_none": ["seed", "drought_tolerant"] },
+      "when": ["col.humidity < 15"],
+      "effects": [{ "op": "hp", "per_h": -0.03 }, { "op": "set_state", "state": "wilting" }]
+    },
+    {
+      "id": "plant_recover", "desc": "5 條件改善後慢慢恢復",
+      "match": { "tags_all": ["plant"], "tags_none": ["seed"], "stage_not": ["withered"] },
+      "when": ["col.humidity >= 25", "col.water <= 55"],
+      "effects": [{ "op": "hp", "per_h": 0.02 }]
+    },
+    {
+      "id": "sprout_appears", "desc": "1 發芽",
+      "trigger": "stage_enter", "match": { "tags_all": ["plant"], "stage_in": ["sprout"] },
+      "effects": [{ "op": "emit", "event": "sprout" }]
+    },
+    {
+      "id": "seedling_appears", "desc": "1 自然掉落的種子發芽",
+      "trigger": "stage_enter", "match": { "tags_all": ["plant"], "stage_in": ["sprout"], "origin": "nature" },
+      "effects": [{ "op": "emit", "event": "seedling", "first_only": true }]
+    },
+    {
+      "id": "bloom_opens", "desc": "6 開花",
+      "trigger": "stage_enter", "match": { "tags_all": ["plant"], "stage_in": ["bloom"] },
+      "effects": [{ "op": "emit", "event": "bloom" }]
+    },
+    {
+      "id": "seed_pollinated", "desc": "8 授粉過的花結出較多種子",
+      "trigger": "stage_enter", "match": { "tags_all": ["plant"], "stage_in": ["seeding"], "flag": "pollinated" },
+      "effects": [{ "op": "spawn", "species": "self", "stage": "seed", "count": [1, 3], "near": 2 }, { "op": "emit", "event": "seed_drop" }]
+    },
+    {
+      "id": "seed_self", "desc": "9 沒有授粉時偶爾自花結籽",
+      "trigger": "stage_enter", "match": { "tags_all": ["plant"], "stage_in": ["seeding"], "flag_not": "pollinated" },
+      "chance": 0.8,
+      "effects": [{ "op": "spawn", "species": "self", "stage": "seed", "count": [1, 2], "near": 2 }, { "op": "emit", "event": "seed_drop" }]
+    },
+    {
+      "id": "plant_withers", "desc": "生命週期結束開始枯萎",
+      "trigger": "stage_enter", "match": { "tags_all": ["plant"], "stage_in": ["withered"] },
+      "effects": [{ "op": "emit", "event": "wither" }, { "op": "set_state", "state": "withering" }]
+    }
+  ]
+}

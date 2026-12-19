@@ -1,0 +1,24 @@
+{
+  "id": "brick_house",
+  "name": "磚房",
+  "unit": "棟",
+  "desc": "兩層樓的磚造房子，樓上睡覺、樓下吃飯。磚是挖土燒成的。",
+  "kingdom": "structure",
+  "tags": [
+    "structure",
+    "building"
+  ],
+  "archetype": "building",
+  "biomass": 0,
+  "lifecycle": [
+    {
+      "stage": "built",
+      "label": "",
+      "duration_h": 1000000
+    }
+  ],
+  "codex": {
+    "group": "文明",
+    "hint": "城鎮時代的房子。"
+  }
+}

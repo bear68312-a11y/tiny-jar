@@ -1,0 +1,14 @@
+{
+  "id": "ant_nest",
+  "name": "蟻巢",
+  "unit": "座",
+  "desc": "螞蟻在土裡挖出的家：蟻后室、育幼室、儲糧室，用細細的通道連在一起。土越厚，巢能挖得越深。",
+  "kingdom": "structure",
+  "tags": ["structure", "nest"],
+  "archetype": "nest",
+  "biomass": 0,
+  "lifecycle": [
+    { "stage": "nest", "label": "", "duration_h": 1000000 }
+  ],
+  "codex": { "group": "地底", "hint": "螞蟻需要夠厚的土，才能安家。" }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "butterfly",
+  "name": "小粉蝶",
+  "unit": "隻",
+  "desc": "喜歡在晴朗的白天拜訪花朵，順便幫花傳遞花粉。毛毛蟲時期會啃葉子。",
+  "kingdom": "animal",
+  "tags": ["animal", "small"],
+  "archetype": "flyer",
+  "biomass": 0.08,
+  "lifecycle": [
+    { "stage": "egg",   "duration_h": 30,  "tags_add": ["egg", "tiny"], "biomass": 0.01 },
+    { "stage": "larva", "duration_h": 60,  "tags_add": ["larva", "herbivore", "tiny"], "label": "毛毛蟲", "hunger_per_h": 1.5, "biomass": 0.04 },
+    { "stage": "pupa",  "duration_h": 40,  "tags_add": ["pupa", "tiny"], "label": "蛹", "biomass": 0.04 },
+    { "stage": "adult", "duration_h": 200, "tags_add": ["flying_insect", "pollinator", "nectar_feeder", "air", "leaf_layer"], "hunger_per_h": 1.6 }
+  ],
+  "behavior": { "hungry_at": 35, "wander": 0.45, "speed": 1 },
+  "capacity": { "per_jar": 8 },
+  "visual": {
+    "wing_variants": [
+      { "weight": 5, "ramp": ["#8a5a6e", "#e8a6bf", "#fbd7e4", "#fff6f8"] },
+      { "weight": 3, "ramp": ["#5c6a9e", "#9fb3e6", "#d3defa", "#f6f9ff"] },
+      { "weight": 2, "ramp": ["#a2742c", "#f0c060", "#fbe6a6", "#fffaea"] }
+    ],
+    "body": ["#3b3346", "#6a5f74"],
+    "larva": ["#3f6a3e", "#7fb06a", "#c4e39a"],
+    "pupa": ["#5b6b3e", "#97a868", "#cfd9a0"]
+  },
+  "codex": { "group": "昆蟲", "hint": "花開的時候，會有誰來拜訪？" }
+}

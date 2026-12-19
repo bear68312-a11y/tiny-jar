@@ -1,0 +1,24 @@
+{
+  "id": "house",
+  "name": "木屋",
+  "unit": "間",
+  "desc": "有門、有窗、有床的木頭房子。夜裡窗戶會亮起燈。",
+  "kingdom": "structure",
+  "tags": [
+    "structure",
+    "building"
+  ],
+  "archetype": "building",
+  "biomass": 0,
+  "lifecycle": [
+    {
+      "stage": "built",
+      "label": "",
+      "duration_h": 1000000
+    }
+  ],
+  "codex": {
+    "group": "文明",
+    "hint": "村莊時代的房子。"
+  }
+}

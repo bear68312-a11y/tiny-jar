@@ -1,0 +1,54 @@
+{
+  "_note": "捕食。spider_capture 事件會讓畫面播放捕捉演出。",
+  "rules": [
+    {
+      "id": "web_capture", "desc": "17 網捕：飛過蛛網的小蟲被抓住",
+      "scope": "pair", "range": 1,
+      "match": { "tags_all": ["arachnid", "predator"], "state": "waiting" },
+      "target": { "tags_all": ["flying_insect"], "tags_any": ["tiny", "small"] },
+      "when": ["self.hunger > 15"],
+      "chance_per_h": 0.12,
+      "effects": [
+        { "op": "flag", "who": "target", "flag": "captured" },
+        { "op": "kill", "who": "target", "cause": "被蜘蛛捕食" },
+        { "op": "hunger", "add": -60 },
+        { "op": "set_state", "state": "eating" },
+        { "op": "emit", "event": "spider_capture" }
+      ]
+    },
+    {
+      "id": "drop_capture", "desc": "17 蜘蛛偶爾從網上垂下來，抓走從網下爬過的小蟲",
+      "scope": "pair", "range": 0,
+      "match": { "tags_all": ["arachnid", "predator"], "state": "waiting" },
+      "target": { "tags_all": ["crawling_insect"], "tags_any": ["tiny", "small"], "flag_not": "underground" },
+      "when": ["self.hunger > 30"],
+      "chance_per_h": 0.03,
+      "effects": [
+        { "op": "flag", "who": "target", "flag": "captured" },
+        { "op": "kill", "who": "target", "cause": "被蜘蛛捕食" },
+        { "op": "hunger", "add": -40 },
+        { "op": "set_state", "state": "eating" },
+        { "op": "emit", "event": "spider_capture" }
+      ]
+    },
+    {
+      "id": "spider_relocates", "desc": "18 太久沒抓到東西，拆網換地方",
+      "match": { "tags_all": ["arachnid"], "state": "waiting" },
+      "when": ["self.hunger > 65"],
+      "chance_per_h": 0.06,
+      "effects": [
+        { "op": "set_state", "state": "wandering" },
+        { "op": "flag", "flag": "web", "value": false },
+        { "op": "move", "near": 4 },
+        { "op": "emit", "event": "spider_move", "first_only": true }
+      ]
+    },
+    {
+      "id": "spider_breeds", "desc": "吃得很飽的蜘蛛偶爾會有小蜘蛛",
+      "match": { "tags_all": ["arachnid", "predator"] },
+      "when": ["self.hunger < 20"],
+      "chance_per_h": 0.004,
+      "effects": [{ "op": "spawn", "species": "self", "near": 2 }, { "op": "emit", "event": "spider_born", "first_only": true }]
+    }
+  ]
+}

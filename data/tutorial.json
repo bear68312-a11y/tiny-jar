@@ -1,0 +1,23 @@
+{
+  "capture": {
+    "boost": 1, "decay_min": 1,
+    "steps": [
+      { "id": "catch", "text": "選小鏟子點花草，或用捕蟲網點飛蟲。左右拖曳找找看！" },
+      { "id": "release", "text": "打開採集盒，點選一個收藏，再點瓶內想放的位置。" },
+      { "id": "lamp", "text": "打開檯燈，讓植物有光製造氧氣。別忘了澆水！" }
+    ]
+  },
+  "_note": "新手甜蜜期。boost：教學期間的時間加速倍率（× 基礎 24 倍；步驟的 boost 可以寫 true 或自己的倍率）；教學結束後在 decay_min 分鐘內以指數曲線降回 1。until：placed=放入某元素、event=某個發現事件第一次發生。require_soil / near：放的位置不對時給提示、不扣次數。",
+  "boost": 80,
+  "decay_min": 30,
+  "steps": [
+    { "id": "soil", "text": "這是你的玻璃瓶。\n先把「泥土」拖進瓶子裡吧。", "highlight": "soil", "until": { "placed": "soil" } },
+    { "id": "seed", "text": "在泥土上放一顆「種子」。", "highlight": "seed", "until": { "placed": "seed" }, "require_soil": true },
+    { "id": "water", "text": "在種子旁邊倒一點「積水」，叫醒它。", "highlight": "water", "until": { "placed": "water" }, "near": "wildflower" },
+    { "id": "sprout", "text": "仔細看……\n（教學期間，瓶子裡的時間會走得特別快）", "until": { "event": "sprout" }, "boost": true },
+    { "id": "bloom", "text": "發芽了！它會自己慢慢長大。\n想讓它長快一點，可以給它一點「陽光」。", "highlight": "sun", "until": { "event": "bloom" }, "boost": 150 },
+    { "id": "butterfly", "text": "花開了！\n放一隻「蝴蝶」進來，看看會發生什麼。", "highlight": "butterfly", "until": { "placed": "butterfly" }, "boost": true },
+    { "id": "nectar", "text": "蝴蝶會自己去找花……", "until": { "event": "nectar" }, "boost": true },
+    { "id": "done", "text": "這就是瓶中小生態：\n你放進去的每樣東西，都會和其他生命產生連結。\n\n接下來時間會慢慢恢復正常（現實 1 小時 = 瓶中 1 天）。點生物可以看牠在做什麼，📖 圖鑑會記下你的每個發現。\n\n想放什麼都可以——看看會發生什麼吧！", "button": "開始我的瓶子", "final": true, "boost": true }
+  ]
+}

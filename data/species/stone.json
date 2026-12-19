@@ -1,0 +1,16 @@
+{
+  "id": "stone",
+  "name": "小石頭",
+  "unit": "顆",
+  "desc": "不會動，也不會長大。但可以讓蜘蛛掛網、讓苔蘚依靠。",
+  "kingdom": "mineral",
+  "tags": ["mineral", "web_anchor", "shelter"],
+  "archetype": "stone",
+  "biomass": 0,
+  "lifecycle": [
+    { "stage": "rest", "duration_h": 1000000 }
+  ],
+  "capacity": { "per_jar": 10, "per_col": 2 },
+  "visual": { "ramp": ["#3d3a3f", "#58545b", "#726d74", "#8f8a90", "#aca7ab", "#c9c4c6", "#e4e0de"] },
+  "codex": { "group": "素材", "hint": "" }
+}

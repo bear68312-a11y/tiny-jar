@@ -1,0 +1,24 @@
+{
+  "_note": "分解與養分循環。dead=true 的規則只套用在遺體上。",
+  "rules": [
+    {
+      "id": "decay_moist", "desc": "22 潮濕時遺體分解，回到土壤養分",
+      "match": { "dead": true },
+      "when": ["col.humidity >= 40"],
+      "effects": [
+        { "op": "mass", "per_h": -0.025 },
+        { "op": "col", "stat": "nutrients", "per_h": 1.0 },
+        { "op": "col", "stat": "humus", "per_h": 0.004 }
+      ]
+    },
+    {
+      "id": "decay_dry", "desc": "22 乾燥時分解很慢",
+      "match": { "dead": true },
+      "when": ["col.humidity < 40"],
+      "effects": [
+        { "op": "mass", "per_h": -0.008 },
+        { "op": "col", "stat": "nutrients", "per_h": 0.3 }
+      ]
+    }
+  ]
+}

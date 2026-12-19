@@ -1,0 +1,17 @@
+{
+  "id": "ant",
+  "name": "小螞蟻",
+  "unit": "隻",
+  "desc": "勤勞的清道夫，會搬運種子、清理遺體。土夠厚時會挖出地底的巢，蟻后住在最安全的房間。",
+  "kingdom": "animal",
+  "tags": ["animal", "crawling_insect", "scavenger", "surface", "tiny"],
+  "archetype": "crawler",
+  "biomass": 0.02,
+  "lifecycle": [
+    { "stage": "adult", "duration_h": 420, "hunger_per_h": 0.8 }
+  ],
+  "behavior": { "hungry_at": 25, "wander": 0.4, "speed": 1, "burrow": "ant_nest", "nest_min_soil": 2, "dig_per_h": 0.3, "dig_share": 0.5, "switch_per_h": 0.6, "carry": 0.6, "store_max": 12, "lay_per_h": 0.18, "queen_age_rate": 0.25 },
+  "capacity": { "per_jar": 24 },
+  "visual": { "body": ["#1f1a22", "#3e3340", "#6e5d6a"] },
+  "codex": { "group": "昆蟲", "hint": "小小的身體，力氣卻很大。" }
+}

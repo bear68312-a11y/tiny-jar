@@ -1,0 +1,24 @@
+{
+  "id": "street_lamp",
+  "name": "路燈",
+  "unit": "盞",
+  "desc": "晚上照亮小路的燈。",
+  "kingdom": "structure",
+  "tags": [
+    "structure",
+    "building"
+  ],
+  "archetype": "building",
+  "biomass": 0,
+  "lifecycle": [
+    {
+      "stage": "built",
+      "label": "",
+      "duration_h": 1000000
+    }
+  ],
+  "codex": {
+    "group": "文明",
+    "hint": "城鎮的夜晚。"
+  }
+}

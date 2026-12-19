@@ -1,0 +1,75 @@
+{
+  "id": "grass",
+  "name": "小草",
+  "unit": "叢",
+  "desc": "矮矮的一叢草，長得快也蔓延得快。蝸牛很愛啃。",
+  "kingdom": "plant",
+  "tags": [
+    "plant",
+    "producer",
+    "surface",
+    "grass",
+    "small"
+  ],
+  "archetype": "grass",
+  "biomass": 0.4,
+  "lifecycle": [
+    {
+      "stage": "seed",
+      "duration_h": 6,
+      "tags_add": [
+        "seed",
+        "tiny"
+      ],
+      "biomass": 0.02
+    },
+    {
+      "stage": "sprout",
+      "duration_h": 8,
+      "tags_add": [
+        "sprout"
+      ],
+      "biomass": 0.1
+    },
+    {
+      "stage": "young",
+      "duration_h": 18,
+      "tags_add": [
+        "food_leaf"
+      ],
+      "biomass": 0.25
+    },
+    {
+      "stage": "mature",
+      "duration_h": 220,
+      "tags_add": [
+        "food_leaf"
+      ]
+    },
+    {
+      "stage": "withered",
+      "duration_h": 24,
+      "tags_add": []
+    }
+  ],
+  "capacity": {
+    "per_jar": 20,
+    "per_col": 3
+  },
+  "visual": {
+    "height": [
+      6,
+      11
+    ],
+    "leaf": [
+      "#2f4a3c",
+      "#4f7a55",
+      "#7fae6a",
+      "#b9d98c"
+    ]
+  },
+  "codex": {
+    "group": "植物",
+    "hint": "地上綠綠的一片，是從哪裡來的？"
+  }
+}

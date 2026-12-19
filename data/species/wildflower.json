@@ -1,0 +1,36 @@
+{
+  "id": "wildflower",
+  "name": "小野花",
+  "unit": "株",
+  "desc": "隨處可見的小花。土壤濕潤就會發芽，開花後等待訪客幫它傳粉。",
+  "kingdom": "plant",
+  "tags": ["plant", "producer", "surface", "small"],
+  "archetype": "plant",
+  "biomass": 1.0,
+  "lifecycle": [
+    { "stage": "seed",     "duration_h": 6,  "tags_add": ["seed", "tiny"], "biomass": 0.05 },
+    { "stage": "sprout",   "duration_h": 10, "tags_add": ["sprout"], "biomass": 0.15 },
+    { "stage": "young",    "duration_h": 14, "tags_add": ["food_leaf"], "biomass": 0.5 },
+    { "stage": "mature",   "duration_h": 12, "tags_add": ["food_leaf", "shade", "web_anchor"] },
+    { "stage": "bud",      "duration_h": 6,  "tags_add": ["food_leaf", "shade", "web_anchor"] },
+    { "stage": "bloom",    "duration_h": 36, "tags_add": ["flower", "nectar", "food_leaf", "shade", "web_anchor"], "stock_max": 1, "stock_regen_per_h": 0.12 },
+    { "stage": "seeding",  "duration_h": 12, "tags_add": ["shade", "web_anchor"] },
+    { "stage": "withered", "duration_h": 24, "tags_add": [] }
+  ],
+  "capacity": { "per_jar": 14, "per_col": 3 },
+  "visual": {
+    "height": [30, 46],
+    "petals": [5, 6],
+    "leaf": ["#2f4a3c", "#4f7a55", "#7fae6a", "#b9d98c"],
+    "stem": ["#3f6448", "#6a9a5e"],
+    "heart": ["#c98a2e", "#f2c14e", "#fff1a8"],
+    "seedhead": ["#5b4230", "#8a6544", "#b8916a"],
+    "petal_variants": [
+      { "weight": 6, "ramp": ["#b0607e", "#e48fae", "#f7c4d6", "#fff0f4"] },
+      { "weight": 3, "ramp": ["#6f63a8", "#9c8fd0", "#c9c0ec", "#f1edff"] },
+      { "weight": 2, "ramp": ["#b8862e", "#e8c25a", "#f8e39a", "#fffbe3"] },
+      { "weight": 1, "ramp": ["#8f8a86", "#d8d2cc", "#f4f0ea", "#ffffff"] }
+    ]
+  },
+  "codex": { "group": "植物", "hint": "一顆小小的種子，需要什麼才會醒來？" }
+}

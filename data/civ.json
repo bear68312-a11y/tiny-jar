@@ -1,0 +1,180 @@
+{
+ "_note": "文明線的參數：誕生條件、時代、建築、工作產量。數值可以調整來平衡節奏。小人與建築都是個體（物種檔在 species/），這裡只放規則。",
+ "emerge": {
+  "ready_h": 72,
+  "min_plants": 6,
+  "min_animal_species": 4,
+  "need_mature_tree": true,
+  "min_avg_water": 20,
+  "start_pop": 2,
+  "start_food": 8,
+  "cooldown_h": 96
+ },
+ "eras": [
+  {
+   "name": "部落",
+   "icon": "🏕"
+  },
+  {
+   "name": "農耕",
+   "icon": "🌾",
+   "need": {
+    "pop": 4,
+    "food": 12,
+    "built": {
+     "hut": 2
+    },
+    "hours": 36
+   }
+  },
+  {
+   "name": "村莊",
+   "icon": "🏡",
+   "need": {
+    "pop": 6,
+    "built": {
+     "field": 2
+    },
+    "wood": 12,
+    "hours": 48
+   }
+  },
+  {
+   "name": "城鎮",
+   "icon": "🏘",
+   "need": {
+    "pop": 7,
+    "built": {
+     "house": 2
+    },
+    "eco": 5,
+    "hours": 72
+   }
+  },
+  {
+   "name": "現代都市",
+   "icon": "🏙",
+   "need": {
+    "pop": 10,
+    "built": {
+     "brick_house": 2,
+     "street_lamp": 1
+    },
+    "hours": 96
+   }
+  }
+ ],
+ "decline": {
+  "pop_ratio": 0.5,
+  "hours": 48,
+  "min_plants": 3,
+  "barren_hours": 72
+ },
+ "buildings": {
+  "campfire": {
+   "era": 0,
+   "w": 1,
+   "cost": {
+    "wood": 2
+   },
+   "work": 4,
+   "housing": 2,
+   "max": 1
+  },
+  "hut": {
+   "era": 0,
+   "w": 1,
+   "cost": {
+    "wood": 6
+   },
+   "work": 14,
+   "housing": 2,
+   "max": 4
+  },
+  "field": {
+   "era": 1,
+   "w": 1,
+   "cost": {
+    "wood": 2
+   },
+   "work": 10,
+   "food_per_h": 0.35,
+   "max": 3
+  },
+  "house": {
+   "era": 2,
+   "w": 2,
+   "cost": {
+    "wood": 14
+   },
+   "work": 26,
+   "housing": 4,
+   "replaces": "hut",
+   "max": 4
+  },
+  "brick_house": {
+   "era": 3,
+   "w": 2,
+   "cost": {
+    "brick": 18
+   },
+   "work": 36,
+   "housing": 6,
+   "replaces": "house",
+   "max": 4
+  },
+  "street_lamp": {
+   "era": 3,
+   "w": 1,
+   "cost": {
+    "brick": 3
+   },
+   "work": 5,
+   "max": 2
+  },
+  "apartment": {
+   "era": 4,
+   "w": 2,
+   "cost": {
+    "brick": 45
+   },
+   "work": 60,
+   "housing": 14,
+   "replaces": "brick_house",
+   "max": 2
+  },
+  "power_pole": {
+   "era": 4,
+   "w": 1,
+   "cost": {
+    "brick": 4
+   },
+   "work": 6,
+   "max": 2
+  }
+ },
+ "work": {
+  "gather_per_h": 0.6,
+  "eat_per_h": 0.06,
+  "child_eat_per_h": 0.03,
+  "chop_per_h": 0.3,
+  "chop_tree_hp_per_h": 0.006,
+  "scrap_wood_per_h": 0.08,
+  "brick_per_h": 0.35,
+  "brick_soil_per_h": 0.006,
+  "birth_per_h": 0.025,
+  "starve_hp_per_h": 0.012,
+  "job_h": 3
+ },
+ "pollution": {
+  "apartment_per_h": 0.006,
+  "pole_per_h": 0.002,
+  "tree_clean_per_h": 0.0025,
+  "plant_clean_per_h": 0.0002
+ },
+ "storage": {
+  "food_per_pop": 25,
+  "wood": 60,
+  "brick": 120
+ }
+}

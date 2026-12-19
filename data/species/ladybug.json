@@ -1,0 +1,87 @@
+{
+  "id": "ladybug",
+  "name": "瓢蟲",
+  "unit": "隻",
+  "desc": "紅色小圓背。成蟲和幼蟲都吃蚜蟲，是植物的好朋友。",
+  "kingdom": "animal",
+  "tags": [
+    "animal",
+    "small",
+    "ladybug",
+    "predator"
+  ],
+  "archetype": "flyer",
+  "biomass": 0.03,
+  "lifecycle": [
+    {
+      "stage": "egg",
+      "duration_h": 24,
+      "tags_add": [
+        "egg",
+        "tiny"
+      ]
+    },
+    {
+      "stage": "larva",
+      "duration_h": 60,
+      "tags_add": [
+        "larva",
+        "tiny"
+      ],
+      "hunger_per_h": 1.0
+    },
+    {
+      "stage": "pupa",
+      "duration_h": 36,
+      "tags_add": [
+        "pupa",
+        "tiny"
+      ]
+    },
+    {
+      "stage": "adult",
+      "duration_h": 320,
+      "tags_add": [
+        "flying_insect",
+        "air"
+      ],
+      "hunger_per_h": 1.0
+    }
+  ],
+  "behavior": {
+    "seek": "n_aphid",
+    "hungry_at": 30,
+    "wander": 0.4,
+    "speed": 1,
+    "perch": "leaves"
+  },
+  "capacity": {
+    "per_jar": 8
+  },
+  "visual": {
+    "sprite": "ladybug",
+    "body": [
+      "#1c1820",
+      "#3a3440"
+    ],
+    "shell": [
+      "#8e1f22",
+      "#d23a3a",
+      "#f27a6a"
+    ],
+    "larva": [
+      "#2b2a35",
+      "#4a4558",
+      "#e08a3a"
+    ],
+    "pupa": [
+      "#a8552e",
+      "#e08a4a",
+      "#f3c08a"
+    ]
+  },
+  "codex": {
+    "group": "昆蟲",
+    "hint": "蚜蟲變多的時候，誰會來幫忙？"
+  }
+}

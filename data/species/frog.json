@@ -1,0 +1,71 @@
+{
+  "id": "frog",
+  "name": "小青蛙",
+  "unit": "隻",
+  "desc": "在水窪裡從卵長成蝌蚪，再長出腳跳上岸。會用舌頭捕捉飛過的小蟲。",
+  "kingdom": "animal",
+  "tags": [
+    "animal",
+    "frog",
+    "small"
+  ],
+  "archetype": "hopper",
+  "biomass": 0.25,
+  "lifecycle": [
+    {
+      "stage": "egg",
+      "duration_h": 40,
+      "tags_add": [
+        "egg",
+        "aquatic"
+      ],
+      "archetype": "flyer",
+      "label": "卵"
+    },
+    {
+      "stage": "tadpole",
+      "duration_h": 110,
+      "tags_add": [
+        "larva",
+        "aquatic"
+      ],
+      "archetype": "flyer",
+      "label": "蝌蚪"
+    },
+    {
+      "stage": "adult",
+      "duration_h": 700,
+      "tags_add": [
+        "predator",
+        "surface"
+      ],
+      "hunger_per_h": 0.4
+    }
+  ],
+  "behavior": {
+    "hungry_at": 25,
+    "wander": 0.3,
+    "speed": 1,
+    "dry_at": 40
+  },
+  "capacity": {
+    "per_jar": 5
+  },
+  "visual": {
+    "sprite": "frog",
+    "body": [
+      "#2b4a2c",
+      "#4f8a46",
+      "#86c06a",
+      "#d6efb0"
+    ],
+    "egg": [
+      "#1e2a24",
+      "#dfe9e0"
+    ]
+  },
+  "codex": {
+    "group": "小動物",
+    "hint": "水窪裡圓圓的、有尾巴的小東西，會變成什麼？"
+  }
+}

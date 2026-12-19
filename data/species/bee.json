@@ -1,0 +1,51 @@
+{
+  "id": "bee",
+  "name": "蜜蜂",
+  "unit": "隻",
+  "desc": "勤勞的採蜜高手，會幫花授粉。有大樹時會在樹枝下築蜂巢，把花蜜釀成蜂蜜，蜂蜜夠多蜂群就會變大。",
+  "kingdom": "animal",
+  "tags": [
+    "animal",
+    "small",
+    "bee",
+    "pollinator",
+    "nectar_feeder"
+  ],
+  "archetype": "flyer",
+  "biomass": 0.02,
+  "lifecycle": [
+    {
+      "stage": "adult",
+      "duration_h": 320,
+      "tags_add": [
+        "flying_insect",
+        "air"
+      ],
+      "hunger_per_h": 1.1
+    }
+  ],
+  "behavior": {
+    "hungry_at": 30,
+    "wander": 0.5,
+    "speed": 1,
+    "hive": "beehive",
+    "carry": 0.35,
+    "honey_max": 6
+  },
+  "capacity": {
+    "per_jar": 12
+  },
+  "visual": {
+    "sprite": "bee",
+    "body": [
+      "#2a2224",
+      "#e8b030",
+      "#f6d870"
+    ],
+    "wing": "#f4f8ff"
+  },
+  "codex": {
+    "group": "昆蟲",
+    "hint": "花很多、又有大樹的瓶子，會有誰來築巢？"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "snail",
+  "name": "蝸牛",
+  "unit": "隻",
+  "desc": "背著殼慢慢爬，啃葉子和苔蘚。太乾的時候會躲進殼裡封起來。",
+  "kingdom": "animal",
+  "tags": [
+    "animal",
+    "snail",
+    "small",
+    "herbivore"
+  ],
+  "archetype": "crawler",
+  "biomass": 0.1,
+  "lifecycle": [
+    {
+      "stage": "adult",
+      "duration_h": 800,
+      "hunger_per_h": 0.5
+    }
+  ],
+  "behavior": {
+    "seek": [
+      "n_food_leaf",
+      "n_moss"
+    ],
+    "hungry_at": 30,
+    "wander": 0.2,
+    "speed": 1,
+    "move_chance": 0.3,
+    "night_rest": false
+  },
+  "capacity": {
+    "per_jar": 8
+  },
+  "visual": {
+    "sprite": "snail",
+    "body": [
+      "#7a6a58",
+      "#b8a68a",
+      "#e3d6bc"
+    ],
+    "shell": [
+      "#5a3a26",
+      "#8a5a36",
+      "#c08850",
+      "#ecc890"
+    ]
+  },
+  "codex": {
+    "group": "小動物",
+    "hint": "潮濕的夜晚，葉子上留下亮亮的痕跡……"
+  }
+}

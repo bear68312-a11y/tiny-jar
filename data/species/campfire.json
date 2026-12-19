@@ -1,0 +1,24 @@
+{
+  "id": "campfire",
+  "name": "營火",
+  "unit": "堆",
+  "desc": "小小人的第一個家：晚上大家圍著火堆取暖。",
+  "kingdom": "structure",
+  "tags": [
+    "structure",
+    "building"
+  ],
+  "archetype": "building",
+  "biomass": 0,
+  "lifecycle": [
+    {
+      "stage": "built",
+      "label": "",
+      "duration_h": 1000000
+    }
+  ],
+  "codex": {
+    "group": "文明",
+    "hint": "人們出現後的第一件事。"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "power_pole",
+  "name": "電線桿",
+  "unit": "根",
+  "desc": "把電送到每一戶。",
+  "kingdom": "structure",
+  "tags": [
+    "structure",
+    "building"
+  ],
+  "archetype": "building",
+  "biomass": 0,
+  "lifecycle": [
+    {
+      "stage": "built",
+      "label": "",
+      "duration_h": 1000000
+    }
+  ],
+  "codex": {
+    "group": "文明",
+    "hint": "現代都市的電。"
+  }
+}

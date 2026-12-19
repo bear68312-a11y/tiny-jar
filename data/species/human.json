@@ -1,0 +1,54 @@
+{
+  "id": "human",
+  "name": "小小人",
+  "unit": "位",
+  "desc": "白天在村莊用邀請信邀請居民。搬進瓶子後，需要食物和住所，心情好才會照藍圖施工。",
+  "kingdom": "human",
+  "tags": [
+    "human"
+  ],
+  "archetype": "human",
+  "biomass": 0.2,
+  "lifecycle": [
+    {
+      "stage": "child",
+      "label": "小孩",
+      "duration_h": 96
+    },
+    {
+      "stage": "adult",
+      "label": "大人",
+      "duration_h": 1400
+    },
+    {
+      "stage": "elder",
+      "label": "長者",
+      "duration_h": 300
+    }
+  ],
+  "behavior": {
+    "speed": 1,
+    "wander": 0.3
+  },
+  "capacity": {
+    "per_jar": 40
+  },
+  "visual": {
+    "skin": [
+      "#c98e6a",
+      "#e8b48e",
+      "#f6d2b2"
+    ],
+    "hair": [
+      "#2e2420",
+      "#5a3a26",
+      "#8a5a36",
+      "#d8b070",
+      "#3a3a48"
+    ]
+  },
+  "codex": {
+    "group": "文明",
+    "hint": "到商店買邀請信，再去野外村莊找居民。"
+  }
+}

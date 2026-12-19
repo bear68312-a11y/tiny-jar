@@ -1,0 +1,92 @@
+{
+  "id": "firefly",
+  "name": "螢火蟲",
+  "unit": "隻",
+  "desc": "夜晚會發光的甲蟲。幼蟲住在潮濕的地面，以蝸牛為食；成蟲只活短短幾天。",
+  "kingdom": "animal",
+  "tags": [
+    "animal",
+    "small",
+    "firefly"
+  ],
+  "archetype": "flyer",
+  "biomass": 0.02,
+  "lifecycle": [
+    {
+      "stage": "egg",
+      "duration_h": 36,
+      "tags_add": [
+        "egg",
+        "tiny"
+      ],
+      "archetype": "crawler",
+      "behavior": {
+        "still": true
+      }
+    },
+    {
+      "stage": "larva",
+      "duration_h": 180,
+      "tags_add": [
+        "larva",
+        "predator",
+        "crawling_insect"
+      ],
+      "archetype": "crawler",
+      "label": "幼蟲",
+      "hunger_per_h": 0.5,
+      "behavior": {
+        "seek": [
+          "n_snail"
+        ],
+        "hungry_at": 30,
+        "night_rest": false,
+        "wander": 0.3,
+        "move_chance": 0.6
+      }
+    },
+    {
+      "stage": "pupa",
+      "duration_h": 40,
+      "tags_add": [
+        "pupa"
+      ],
+      "archetype": "crawler",
+      "behavior": {
+        "still": true
+      }
+    },
+    {
+      "stage": "adult",
+      "duration_h": 130,
+      "tags_add": [
+        "flying_insect",
+        "air"
+      ]
+    }
+  ],
+  "behavior": {
+    "hungry_at": 999,
+    "wander": 0.5,
+    "speed": 1,
+    "nocturnal": true,
+    "seek": "n_moss",
+    "perch": "plants"
+  },
+  "capacity": {
+    "per_jar": 10
+  },
+  "visual": {
+    "sprite": "firefly",
+    "body": [
+      "#22202a",
+      "#4a4352",
+      "#c25a3a"
+    ],
+    "glow": "#e6f58a"
+  },
+  "codex": {
+    "group": "昆蟲",
+    "hint": "很濕、有蝸牛、還有苔蘚的瓶子，夜裡會發生什麼？"
+  }
+}
