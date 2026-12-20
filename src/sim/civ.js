@@ -366,6 +366,8 @@ export function humanAct(world, db, ent, b, dtH) {
       const site = buildingsOf(world, db).find((x) => x.state === "construct");
       if (!site) { ent.mem.jobT = 0; break; }
       const kind = site.mem.upgrade ?? site.sp;
+      // 舊規則的村莊只會蓋時代建築；遇到不認得的工地（例如藍圖建築）就不要動它，免得整個模擬出錯
+      if (!C.buildings[kind]) { ent.mem.jobT = 0; break; }
       site.stock += dtH / C.buildings[kind].work;
       if (site.stock >= 1) finishBuilding(world, db, site);
       break;

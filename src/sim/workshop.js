@@ -70,7 +70,7 @@ export function missing(world, db, site) {
     if (b.state !== "construct" || !planOf(db,b.sp) || !isAlive(b)) continue;
     const shortage = {};
     for (const [id,n] of Object.entries(planOf(db,b.sp).cost)) {
-      const left = (stock[id] ?? 0) + (b.mem.delivered[id] ?? 0) - n;
+      const left = (stock[id] ?? 0) + (b.mem.delivered?.[id] ?? 0) - n;
       if (left < 0) shortage[id] = -left;
       stock[id] = Math.max(0,left);
     }
@@ -112,6 +112,8 @@ function gather(w, db, h, shortage, dt) {
 
 function work(w, db, h, site, dt) {
   const b = planOf(db,site.sp), m = site.mem, store = w.civ.store;
+  // 舊規則時期留下的工地沒有這些欄位（v0.7 誤轉回來的瓶子），補上再繼續蓋
+  m.delivered ??= {}; m.work ??= 0; m.w ??= b.w;
   const spot=workSpot(w,h,site.col,b.w);
   const todo = Object.keys(b.cost).filter(k => (m.delivered[k] ?? 0) < b.cost[k]);
   if (todo.length) {

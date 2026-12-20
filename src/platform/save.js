@@ -20,7 +20,11 @@ export function migrate(save,db) {
     if (!jar.kind || old && jar.kind === "classic" && !jar.civ) {
       jar.kind = jar.civ || jar.entities.some(e=>!e.dead && ["animal","human"].includes(db.species[e.sp]?.kingdom)) ? "classic" : "jar";
     }
-    if (jar.kind === "jar" && jar.civ?.era !== undefined) jar.kind = "classic";
+    // 最早期的舊瓶子有文明時代（civ.era）、沒有材料庫存（civ.store）：照舊規則。
+    // 新式瓶子（有 civ.store）就算因為「小小人自己蓋」記了時代，也還是新式瓶子。
+    if (jar.kind === "jar" && jar.civ?.era !== undefined && !jar.civ.store) jar.kind = "classic";
+    // 修復：v0.7 的錯誤曾把「有時代的新式瓶子」誤轉成舊規則，造成外面全黑、藍圖頁空白。有 civ.store 的就轉回新式瓶子
+    if (jar.kind === "classic" && jar.civ?.store) jar.kind = "jar";
     if (jar.kind === "jar") {
       jar.lamp ??= true;
       jar.civ ??= {food:0,store:{}};
