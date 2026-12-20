@@ -3,7 +3,7 @@
   "cols": 48,
   "canopy_max": 8,
   "rain_pools": [1, 4, 8, 11, 14, 18, 21, 24, 28, 31, 34, 38, 41, 44, 47],
-  "caps": { "_note": "野外個別物種的數量上限（沒寫的用瓶子容量 × 野外寬度倍數）", "aphid": 18, "mosquito": 5, "spider": 5, "ant": 30, "grass": 45, "tree": 24 },
+  "caps": { "_note": "野外個別物種的數量上限（沒寫的用瓶子容量 × 野外寬度倍數）", "aphid": 18, "mosquito": 5, "spider": 5, "ant": 30, "grass": 45, "tree": 24, "bird": 6, "snail": 8, "beetle": 6, "pillbug": 8, "butterfly": 12, "ladybug": 8 },
   "ground": { "soil": [5, 7], "humus": 1.2, "water": 30, "nutrients": 45 },
   "place": [
     { "sp": "tree", "stage": "mature", "cols": [6, 30, 41] },
@@ -28,7 +28,8 @@
     { "sp": "firefly", "n": 4 },
     { "sp": "spider", "n": 2 },
     { "sp": "frog", "n": 2, "cols": [23, 24] },
-    { "sp": "mosquito", "n": 3 }
+    { "sp": "mosquito", "n": 3 },
+    { "sp": "bird", "stage": "adult", "n": 3, "cols": [6, 30, 41] }
   ],
   "village": {
     "_note": "野外的小小人村莊：一開始就蓋好，他們照常生活，但野外不會自己擴建或發展時代。",
@@ -73,7 +74,8 @@
       { "sp": "frog", "target": 2, "per_h": 0.03, "when": "after_rain", "cols": [20, 27] },
       { "sp": "wildflower", "target": 10, "per_h": 0.05, "stage": 0 },
       { "sp": "grass", "target": 22, "per_h": 0.08, "stage": 0 },
-      { "sp": "mushroom", "target": 3, "per_h": 0.05, "when": "after_rain", "stage": 0 }
+      { "sp": "mushroom", "target": 3, "per_h": 0.05, "when": "after_rain", "stage": 0 },
+      { "sp": "bird", "target": 3, "per_h": 0.04, "when": "day", "cols": [6, 41], "stage": "adult" }
     ]
   },
   "capture": {
@@ -83,7 +85,7 @@
     "hp_fail_bonus": 0.15,
     "tools": {
       "invite": { "name": "邀請信", "icon": "invite", "desc": "邀請醒著、在戶外的小小人，每人每天一次。", "chance": { "adult": 0.6, "child": 0.3, "elder": 0.4 } },
-      "net":    { "desc": "撈飛蟲和跳躍中的青蛙，休息時更好抓。", "name": "捕蟲網", "icon": "net",   "chance": { "flyer": 0.65, "hopper": 0.35, "default": 0 } },
+      "net":    { "desc": "撈飛蟲、跳躍中的青蛙和停在低處的小鳥，休息時更好抓。", "name": "捕蟲網", "icon": "net",   "chance": { "flyer": 0.65, "hopper": 0.35, "bird": 0.3, "default": 0 } },
       "jar":    { "desc": "罩住地表的小蟲、蜘蛛或蝸牛。", "name": "玻璃罐", "icon": "jar",   "chance": { "crawler": 0.8, "burrower": 0.85, "hopper": 0.45, "weaver": 0.6, "flyer": 0.15, "default": 0 } },
       "trowel": { "desc": "挖花草、苔蘚、橡實、新芽與樹苗，也能撿石頭。", "name": "小鏟子", "icon": "trowel", "chance": { "plant": 1, "grass": 1, "moss": 1, "fungus": 1, "stone": 1, "litter": 1, "tree": 0.9, "default": 0 } }
     },

@@ -7,7 +7,7 @@ const EFFECT_OPS = new Set(["growth_mul", "set_state", "hp", "col", "env", "mass
 const COL_STATS = new Set(["soil", "nutrients", "water", "humus"]);
 const ENV_STATS = new Set(["vapor"]);
 const MATCH_KEYS = new Set(["tags_all", "tags_any", "tags_none", "stage_in", "stage_not", "dead", "state", "state_not", "flag", "flag_not", "origin"]);
-const ARCHETYPES = new Set(["plant", "flyer", "crawler", "weaver", "moss", "fungus", "stone", "litter", "puddle", "nest", "burrower", "hopper", "grass", "tree", "human", "building", "hive"]);
+const ARCHETYPES = new Set(["plant", "flyer", "crawler", "weaver", "moss", "fungus", "stone", "litter", "puddle", "nest", "burrower", "hopper", "grass", "tree", "human", "building", "hive", "bird"]);
 
 /**
  * @param raw { world, tags, elements, events, species: [], rules: [{rules: []}] }
@@ -157,6 +157,8 @@ export function buildDb(raw) {
         sel: compileSelector(r.match || {}, where),
         tsel: scope === "pair" ? compileSelector(r.target || {}, `${where} target`) : null,
         range: r.range ?? 0,
+        // 越擠越難生：crowd = { tag, half }，同類數量到 half（依瓶子寬度放大）時機率剩一半
+        crowd: r.crowd ?? null,
       };
       if (rule.trigger === "tick") tickRules.push(rule);
       else if (rule.trigger === "stage_enter") enterRules.push(rule);

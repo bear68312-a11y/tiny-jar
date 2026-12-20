@@ -1,54 +1,284 @@
 {
-  "_note": "捕食。spider_capture 事件會讓畫面播放捕捉演出。",
-  "rules": [
+ "_note": "捕食。spider_capture 事件會讓畫面播放捕捉演出。",
+ "rules": [
+  {
+   "id": "web_capture",
+   "desc": "17 網捕：飛過蛛網的小蟲被抓住",
+   "scope": "pair",
+   "range": 1,
+   "match": {
+    "tags_all": [
+     "arachnid",
+     "predator"
+    ],
+    "state": "waiting"
+   },
+   "target": {
+    "tags_all": [
+     "flying_insect"
+    ],
+    "tags_any": [
+     "tiny",
+     "small"
+    ]
+   },
+   "when": [
+    "self.hunger > 15"
+   ],
+   "chance_per_h": 0.12,
+   "effects": [
     {
-      "id": "web_capture", "desc": "17 網捕：飛過蛛網的小蟲被抓住",
-      "scope": "pair", "range": 1,
-      "match": { "tags_all": ["arachnid", "predator"], "state": "waiting" },
-      "target": { "tags_all": ["flying_insect"], "tags_any": ["tiny", "small"] },
-      "when": ["self.hunger > 15"],
-      "chance_per_h": 0.12,
-      "effects": [
-        { "op": "flag", "who": "target", "flag": "captured" },
-        { "op": "kill", "who": "target", "cause": "被蜘蛛捕食" },
-        { "op": "hunger", "add": -60 },
-        { "op": "set_state", "state": "eating" },
-        { "op": "emit", "event": "spider_capture" }
-      ]
+     "op": "flag",
+     "who": "target",
+     "flag": "captured"
     },
     {
-      "id": "drop_capture", "desc": "17 蜘蛛偶爾從網上垂下來，抓走從網下爬過的小蟲",
-      "scope": "pair", "range": 0,
-      "match": { "tags_all": ["arachnid", "predator"], "state": "waiting" },
-      "target": { "tags_all": ["crawling_insect"], "tags_any": ["tiny", "small"], "flag_not": "underground" },
-      "when": ["self.hunger > 30"],
-      "chance_per_h": 0.03,
-      "effects": [
-        { "op": "flag", "who": "target", "flag": "captured" },
-        { "op": "kill", "who": "target", "cause": "被蜘蛛捕食" },
-        { "op": "hunger", "add": -40 },
-        { "op": "set_state", "state": "eating" },
-        { "op": "emit", "event": "spider_capture" }
-      ]
+     "op": "kill",
+     "who": "target",
+     "cause": "被蜘蛛捕食"
     },
     {
-      "id": "spider_relocates", "desc": "18 太久沒抓到東西，拆網換地方",
-      "match": { "tags_all": ["arachnid"], "state": "waiting" },
-      "when": ["self.hunger > 65"],
-      "chance_per_h": 0.06,
-      "effects": [
-        { "op": "set_state", "state": "wandering" },
-        { "op": "flag", "flag": "web", "value": false },
-        { "op": "move", "near": 4 },
-        { "op": "emit", "event": "spider_move", "first_only": true }
-      ]
+     "op": "hunger",
+     "add": -60
     },
     {
-      "id": "spider_breeds", "desc": "吃得很飽的蜘蛛偶爾會有小蜘蛛",
-      "match": { "tags_all": ["arachnid", "predator"] },
-      "when": ["self.hunger < 20"],
-      "chance_per_h": 0.004,
-      "effects": [{ "op": "spawn", "species": "self", "near": 2 }, { "op": "emit", "event": "spider_born", "first_only": true }]
+     "op": "set_state",
+     "state": "eating"
+    },
+    {
+     "op": "emit",
+     "event": "spider_capture"
     }
-  ]
+   ]
+  },
+  {
+   "id": "drop_capture",
+   "desc": "17 蜘蛛偶爾從網上垂下來，抓走從網下爬過的小蟲",
+   "scope": "pair",
+   "range": 0,
+   "match": {
+    "tags_all": [
+     "arachnid",
+     "predator"
+    ],
+    "state": "waiting"
+   },
+   "target": {
+    "tags_all": [
+     "crawling_insect"
+    ],
+    "tags_any": [
+     "tiny",
+     "small"
+    ],
+    "flag_not": "underground"
+   },
+   "when": [
+    "self.hunger > 30"
+   ],
+   "chance_per_h": 0.03,
+   "effects": [
+    {
+     "op": "flag",
+     "who": "target",
+     "flag": "captured"
+    },
+    {
+     "op": "kill",
+     "who": "target",
+     "cause": "被蜘蛛捕食"
+    },
+    {
+     "op": "hunger",
+     "add": -40
+    },
+    {
+     "op": "set_state",
+     "state": "eating"
+    },
+    {
+     "op": "emit",
+     "event": "spider_capture"
+    }
+   ]
+  },
+  {
+   "id": "spider_relocates",
+   "desc": "18 太久沒抓到東西，拆網換地方",
+   "match": {
+    "tags_all": [
+     "arachnid"
+    ],
+    "state": "waiting"
+   },
+   "when": [
+    "self.hunger > 65"
+   ],
+   "chance_per_h": 0.06,
+   "effects": [
+    {
+     "op": "set_state",
+     "state": "wandering"
+    },
+    {
+     "op": "flag",
+     "flag": "web",
+     "value": false
+    },
+    {
+     "op": "move",
+     "near": 4
+    },
+    {
+     "op": "emit",
+     "event": "spider_move",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "spider_breeds",
+   "desc": "吃得很飽、有伴的蜘蛛偶爾會有小蜘蛛；越擠越難生",
+   "match": {
+    "tags_all": [
+     "arachnid",
+     "predator"
+    ]
+   },
+   "when": [
+    "self.hunger < 20",
+    "env.n_arachnid >= 2"
+   ],
+   "chance_per_h": 0.004,
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "self",
+     "near": 2
+    },
+    {
+     "op": "emit",
+     "event": "spider_born",
+     "first_only": true
+    }
+   ],
+   "crowd": {
+    "tag": "arachnid",
+    "half": 2
+   }
+  },
+  {
+   "id": "bird_eats",
+   "desc": "綠繡眼啄食蚜蟲、蚊子和毛毛蟲",
+   "scope": "pair",
+   "range": 0,
+   "match": {
+    "tags_all": [
+     "bird",
+     "predator"
+    ],
+    "state": "hunting"
+   },
+   "target": {
+    "tags_any": [
+     "aphid",
+     "mosquito",
+     "larva"
+    ],
+    "flag_not": "underground",
+    "tags_none": [
+     "aquatic",
+     "burrower",
+     "grub"
+    ]
+   },
+   "when": [
+    "self.hunger > 10"
+   ],
+   "chance_per_h": 0.4,
+   "effects": [
+    {
+     "op": "kill",
+     "who": "target",
+     "cause": "被綠繡眼吃掉"
+    },
+    {
+     "op": "hunger",
+     "add": -10
+    },
+    {
+     "op": "emit",
+     "event": "bird_catch",
+     "first_only": true
+    }
+   ]
+  },
+  {
+   "id": "bird_eats_snail",
+   "desc": "很餓的綠繡眼才會去啄小蝸牛（蝸牛多的時候比較常遇到）",
+   "scope": "pair",
+   "range": 0,
+   "match": {
+    "tags_all": [
+     "bird",
+     "predator"
+    ],
+    "state": "hunting"
+   },
+   "target": {
+    "tags_all": [
+     "snail"
+    ]
+   },
+   "when": [
+    "self.hunger > 45",
+    "env.n_snail >= 3"
+   ],
+   "chance_per_h": 0.08,
+   "effects": [
+    {
+     "op": "kill",
+     "who": "target",
+     "cause": "被綠繡眼吃掉"
+    },
+    {
+     "op": "hunger",
+     "add": -50
+    }
+   ]
+  },
+  {
+   "id": "bird_nests",
+   "desc": "有伴、有大樹、吃得飽的綠繡眼在樹上築巢下蛋；越擠越難生",
+   "match": {
+    "tags_all": [
+     "bird",
+     "air"
+    ]
+   },
+   "when": [
+    "self.hunger < 30",
+    "env.n_bird >= 2",
+    "env.n_tree > 0"
+   ],
+   "chance_per_h": 0.004,
+   "crowd": {
+    "tag": "bird",
+    "half": 2
+   },
+   "effects": [
+    {
+     "op": "spawn",
+     "species": "self",
+     "stage": "egg",
+     "at_tag": "tree"
+    },
+    {
+     "op": "emit",
+     "event": "bird_egg",
+     "first_only": true
+    }
+   ]
+  }
+ ]
 }

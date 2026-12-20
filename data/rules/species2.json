@@ -194,7 +194,7 @@
   },
   {
    "id": "aphid_arrives",
-   "desc": "植物長得茂盛時，葉子上出現蚜蟲（假設是從瓶口縫隙飛進來的）",
+   "desc": "植物長得茂盛時，偶爾有蚜蟲從瓶口縫隙飛進來（瓶子裡已經有蚜蟲就不會再飛進來）",
    "match": {
     "tags_all": [
      "plant",
@@ -253,7 +253,7 @@
   },
   {
    "id": "aphid_multiplies",
-   "desc": "吃飽的蚜蟲很快就變多",
+   "desc": "吃飽的蚜蟲會變多，但越擠越難生（同類 6 隻時機率剩一半）",
    "match": {
     "tags_all": [
      "aphid"
@@ -263,7 +263,7 @@
     "self.hunger < 30",
     "col.n_food_leaf > 0"
    ],
-   "chance_per_h": 0.025,
+   "chance_per_h": 0.02,
    "effects": [
     {
      "op": "spawn",
@@ -275,7 +275,11 @@
      "event": "aphid_boom",
      "first_only": true
     }
-   ]
+   ],
+   "crowd": {
+    "tag": "aphid",
+    "half": 4
+   }
   },
   {
    "id": "ant_milks_aphid",
@@ -376,7 +380,7 @@
   },
   {
    "id": "ladybug_lays",
-   "desc": "吃飽的瓢蟲在蚜蟲附近產卵",
+   "desc": "有伴、吃飽的瓢蟲在蚜蟲附近產卵；越擠越難生",
    "match": {
     "tags_all": [
      "ladybug",
@@ -385,7 +389,8 @@
    },
    "when": [
     "self.hunger < 40",
-    "env.n_aphid >= 2"
+    "env.n_aphid >= 2",
+    "env.n_ladybug >= 2"
    ],
    "chance_per_h": 0.05,
    "effects": [
@@ -400,7 +405,11 @@
      "event": "ladybug_egg",
      "first_only": true
     }
-   ]
+   ],
+   "crowd": {
+    "tag": "ladybug",
+    "half": 3
+   }
   },
   {
    "id": "grub_eats_humus",
@@ -531,7 +540,7 @@
   },
   {
    "id": "beetle_lays",
-   "desc": "獨角仙在腐葉土裡產卵",
+   "desc": "有伴的獨角仙在腐葉土裡產卵；越擠越難生（只放一隻不會生）",
    "match": {
     "tags_all": [
      "beetle",
@@ -541,9 +550,10 @@
    "when": [
     "self.hunger < 50",
     "col.humus > 0.3",
-    "col.soil >= 1.5"
+    "col.soil >= 1.5",
+    "env.n_beetle >= 2"
    ],
-   "chance_per_h": 0.02,
+   "chance_per_h": 0.012,
    "effects": [
     {
      "op": "spawn",
@@ -555,7 +565,11 @@
      "event": "beetle_egg",
      "first_only": true
     }
-   ]
+   ],
+   "crowd": {
+    "tag": "beetle",
+    "half": 2
+   }
   },
   {
    "id": "frog_catches",
@@ -654,7 +668,7 @@
   },
   {
    "id": "frog_lays",
-   "desc": "吃飽的青蛙在水窪產卵",
+   "desc": "有伴、吃飽的青蛙在水窪產卵；越擠越難生",
    "match": {
     "tags_all": [
      "frog",
@@ -664,7 +678,8 @@
    "when": [
     "self.hunger < 35",
     "env.n_puddle > 0",
-    "env.n_frog < 4"
+    "env.n_frog < 4",
+    "env.n_frog >= 2"
    ],
    "chance_per_h": 0.006,
    "effects": [
@@ -678,6 +693,40 @@
      "op": "emit",
      "event": "frog_egg",
      "first_only": true
+    }
+   ],
+   "crowd": {
+    "tag": "frog",
+    "half": 2
+   }
+  },
+  {
+   "id": "snail_eats_rot",
+   "desc": "蝸牛也吃腐爛的落葉和遺體（比鼠婦快一點），吃完回到土壤養分",
+   "scope": "pair",
+   "match": {
+    "tags_all": [
+     "snail"
+    ],
+    "state": "foraging"
+   },
+   "target": {
+    "dead": true
+   },
+   "effects": [
+    {
+     "op": "hunger",
+     "per_h": -20
+    },
+    {
+     "op": "mass",
+     "who": "target",
+     "per_h": -0.045
+    },
+    {
+     "op": "col",
+     "stat": "nutrients",
+     "per_h": 0.8
     }
    ]
   },
@@ -747,7 +796,7 @@
   },
   {
    "id": "snail_breeds",
-   "desc": "潮濕又吃飽，蝸牛會變多",
+   "desc": "潮濕又吃飽、有伴的蝸牛會變多；越擠越難生",
    "match": {
     "tags_all": [
      "snail"
@@ -755,9 +804,10 @@
    },
    "when": [
     "self.hunger < 30",
-    "col.humidity > 55"
+    "col.humidity > 55",
+    "env.n_snail >= 2"
    ],
-   "chance_per_h": 0.008,
+   "chance_per_h": 0.007,
    "effects": [
     {
      "op": "spawn",
@@ -769,7 +819,11 @@
      "event": "snail_born",
      "first_only": true
     }
-   ]
+   ],
+   "crowd": {
+    "tag": "snail",
+    "half": 2.5
+   }
   },
   {
    "id": "firefly_larva_hunts",
@@ -810,7 +864,7 @@
   },
   {
    "id": "firefly_lays",
-   "desc": "螢火蟲在潮濕的苔蘚邊產卵",
+   "desc": "有伴的螢火蟲在潮濕的苔蘚邊產卵；越擠越難生",
    "match": {
     "tags_all": [
      "firefly",
@@ -820,7 +874,8 @@
    "when": [
     "env.humidity > 50",
     "env.n_moss > 0",
-    "env.n_snail > 0"
+    "env.n_snail > 0",
+    "env.n_firefly >= 2"
    ],
    "chance_per_h": 0.02,
    "effects": [
@@ -835,7 +890,11 @@
      "event": "firefly_egg",
      "first_only": true
     }
-   ]
+   ],
+   "crowd": {
+    "tag": "firefly",
+    "half": 3
+   }
   },
   {
    "id": "firefly_glow",
@@ -938,7 +997,7 @@
   },
   {
    "id": "pillbug_breeds",
-   "desc": "潮濕的地方鼠婦會變多",
+   "desc": "潮濕的地方、有伴的鼠婦會變多；越擠越難生",
    "match": {
     "tags_all": [
      "pillbug"
@@ -946,9 +1005,10 @@
    },
    "when": [
     "self.hunger < 30",
-    "col.humidity > 50"
+    "col.humidity > 50",
+    "env.n_pillbug >= 2"
    ],
-   "chance_per_h": 0.006,
+   "chance_per_h": 0.005,
    "effects": [
     {
      "op": "spawn",
@@ -960,7 +1020,11 @@
      "event": "pillbug_born",
      "first_only": true
     }
-   ]
+   ],
+   "crowd": {
+    "tag": "pillbug",
+    "half": 2.5
+   }
   },
   {
    "id": "hive_new_bee",

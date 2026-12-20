@@ -2,6 +2,7 @@
 import { clamp, hex, mix } from "../../vendor/pixelfx/src/core/index.js";
 import { W, CX, FLOOR_Y, innerHalf, INNER_LEFT, INNER_RIGHT } from "./layout.js";
 import { PAL } from "./palette.js";
+import { blit, spriteRect } from "./sprites.js";
 
 export const SOIL_PX_PER_UNIT = 24;
 const SOIL_MAX_PX = 220;
@@ -87,7 +88,39 @@ for (let x=INNER_LEFT;x<INNER_RIGHT;x++) {
 // 長短不同的沉積帶沿著坡度起伏。深色腐葉土、較濕的土與玻璃接縫各自著色。
 const turf = ["#dce879","#abd35e","#76af55","#4e8a52","#35674b"].map(hex);
 const rootWidths = {tree:29,grass:17,moss:15,wildflower:13};
-export function drawSoil(p,T,entities=[],cols) {
+// 每條垂直切片都從同一個地面座標取樣，換欄或跨越坡頂時不重置接縫和標線。
+const PATHS = ["dirt","dirt","gravel","stone","asphalt"];
+const wornGrass = ["#c3ba60","#91944c","#9e7165"].map(hex);
+function drawPaths(p,T,world,cols) {
+  if (!world?.cols?.some(c=>c.path>0)) return;
+  const era = world.civ?.era ?? 0;
+  const tile = spriteRect("path."+PATHS[Math.min(4,era)]);
+  if (!tile) return;
+  const tracks = world.cols.map(c=>c.path ?? 0);
+  for (let x=cols.left;x<cols.right;x++) {
+    if (!T.hasSoil[x]) continue;
+    const v=sample(cols,tracks,x);
+    if (v<=0) continue;
+    const top=Math.round(T.surf[x]), col=tile.sx+(x-cols.left)%tile.w;
+    // 稀疏的足跡先壓黃草尖，踩實後才逐漸露出完整的路基。
+    const wear=clamp(v*3), paved=clamp((v-.15)/.7);
+    for (let d=0;d<tile.h && top+d<=floor[x];d++) {
+      const c=tile.pixels[(tile.sy+d)*tile.stride+col];
+      if (!c) continue;
+      const edge=((x*13+d*7)%17)/17;
+      if (d<3) p.blendPx(x,top+d,wornGrass[d],wear*(1-paved)*(.8-.17*d-.25*edge));
+      p.blendPx(x,top+d,c,paved*clamp(1.55+v-d*.24-edge*(1-paved)));
+    }
+  }
+  // 只在踩實、未淹水的路段放置裝飾，不占用建築欄位。
+  if (era>=3) for (let i=1;i<cols.n;i+=3) {
+    const x=Math.round(cols.center(i));
+    if (tracks[i]>=.55 && T.hasSoil[x] && T.pud[x]<1 && T.surf[x]<=floor[x])
+      blit(p,"prop.path_lamp",x,T.surf[x]+1);
+  }
+}
+
+export function drawSoil(p,T,entities=[],cols,world=null) {
   // 只有活植物附近的土表有草甸層，根系隨同植株移動。
   const cover = T.cover ??= new Uint8Array(W);
   cover.fill(0);
@@ -145,6 +178,7 @@ export function drawSoil(p,T,entities=[],cols) {
     p.ellipse(x-1,y-1,3,1.5,gravel);
     p.put(x-2,y-2,clay[6]); p.rect(x+5,y+1,3,1,gravel);
   }
+  drawPaths(p,T,world,cols);
 }
 
 const stones=[[80,.43],[95,.21],[106,.73],[115,.43],[130,.88],[153,.69],[179,.27],[187,.81],[205,.46],[240,.75],[256,.29],[271,.54],[288,.84],[311,.43],[321,.19],[338,.68],[349,.32]];

@@ -50,6 +50,10 @@ export function behave(world, db, ent, sp, stage, dtH) {
     case "hopper":
       hopper(world, ent, b);
       break;
+    case "bird":
+      if (stage.stage === "adult") bird(world, db, ent, b, dtH);
+      else ent.state = "nesting"; // 蛋和雛鳥待在樹上的巢裡
+      break;
     case "human":
       if (world.kind !== "jar") humanAct(world, db, ent, b, dtH);
       break;
@@ -80,6 +84,36 @@ function flyer(world, ent, b) {
   }
   wander(world, ent, b);
   ent.state = "wandering";
+}
+
+// 綠繡眼：需要成熟的樹才會留下（沒有樹一段時間就飛走）；晚上停在樹上睡；餓了飛去有小蟲的地方啄食
+function bird(world, db, ent, b, dtH) {
+  const trees = world.entities.filter((e) => e.sp === "tree" && !e.dead && !e.removed && e.stage >= (db.species.tree.stageIndex.young ?? 2));
+  if (!trees.length) {
+    ent.mem.noTreeH = (ent.mem.noTreeH ?? 0) + dtH;
+    if (ent.mem.noTreeH >= (b.leave_after_h ?? 12)) { ent.removed = true; emit(world, db, "bird_left", ent); world.toasts?.push({ text: db.events.bird_left.text }); return; }
+  } else ent.mem.noTreeH = 0;
+  // 瓶子裡找不到東西吃、餓太久：飛出瓶口去別的地方找（不會餓死在瓶子裡）
+  if (ent.hunger > 85 && world.kind !== "wild") { ent.removed = true; emit(world, db, "bird_left", ent); world.toasts?.push({ text: "綠繡眼在瓶子裡找不到小蟲吃，飛走了。" }); return; }
+  const home = trees.reduce((best, t) => (!best || Math.abs(t.col - ent.col) < Math.abs(best.col - ent.col) ? t : best), null);
+  if (isNight(world)) {
+    if (home && home.col !== ent.col) stepToward(ent, home.col, b.speed);
+    ent.state = "resting";
+    return;
+  }
+  if (ent.hunger > b.hungry_at || ent.state === "hunting" && ent.hunger > 10) {
+    const t = nearestCol(world, ent.col, (c) => (c.n_aphid || 0) + (c.n_mosquito || 0) + (c.n_snail || 0) + (c.n_larva || 0) > 0);
+    if (t === ent.col) { ent.state = "hunting"; return; }
+    if (t >= 0) { stepToward(ent, t, b.speed); ent.state = "flying"; return; }
+  }
+  // 吃飽了：多半停在樹上，偶爾飛一圈
+  if (home && rngNext(world) < 0.7) {
+    if (home.col !== ent.col) stepToward(ent, home.col, b.speed);
+    ent.state = "perched";
+    return;
+  }
+  wander(world, ent, b);
+  ent.state = "flying";
 }
 
 // 青蛙：餓了跳到有飛蟲的地方等著；太乾就回水邊；晚上休息

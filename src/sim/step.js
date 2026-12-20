@@ -300,7 +300,12 @@ function runRules(world, db, rules, ent, dtH, scratch, spawns, perStepChance, by
     const stage = sp.stages[ent.stage];
     if (!selectorMatches(rule.sel, ent, stage)) continue;
     const ctx = makeCtx(world, ent, world.cols[ent.col]);
-    const p = perStepChance && rule.chance < 1 ? 1 - Math.pow(1 - rule.chance, dtH) : rule.chance;
+    let chance = rule.chance;
+    if (rule.crowd) {
+      const n = world.env["n_" + rule.crowd.tag] ?? 0, half = rule.crowd.half * (world.capMul ?? 1);
+      chance *= 1 / (1 + (n / half) ** 2);
+    }
+    const p = perStepChance && chance < 1 ? 1 - Math.pow(1 - chance, dtH) : chance;
     let target = null;
     if (rule.scope === "pair") {
       if (!rngChance(world, p)) continue;

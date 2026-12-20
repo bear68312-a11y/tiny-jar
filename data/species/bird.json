@@ -1,0 +1,63 @@
+{
+  "id": "bird",
+  "name": "綠繡眼",
+  "unit": "隻",
+  "desc": "眼睛有一圈白邊的小綠鳥。吃蚜蟲、蚊子、毛毛蟲和小蝸牛，需要大樹停留和築巢。",
+  "kingdom": "animal",
+  "tags": [
+    "animal",
+    "bird",
+    "small",
+    "predator"
+  ],
+  "archetype": "bird",
+  "biomass": 0.4,
+  "lifecycle": [
+    {
+      "stage": "egg",
+      "duration_h": 60,
+      "tags_add": [
+        "egg"
+      ],
+      "label": "蛋"
+    },
+    {
+      "stage": "chick",
+      "duration_h": 120,
+      "tags_add": [],
+      "label": "雛鳥",
+      "hunger_per_h": 0.5
+    },
+    {
+      "stage": "adult",
+      "duration_h": 1100,
+      "tags_add": [
+        "air"
+      ],
+      "label": "成鳥",
+      "hunger_per_h": 0.7
+    }
+  ],
+  "behavior": {
+    "hungry_at": 15,
+    "speed": 2,
+    "wander": 0.5,
+    "leave_after_h": 12
+  },
+  "capacity": {
+    "per_jar": 3
+  },
+  "visual": {
+    "sprite": "bird",
+    "body": [
+      "#2f4a2a",
+      "#6aa246",
+      "#b8dc6a",
+      "#ffffff"
+    ]
+  },
+  "codex": {
+    "group": "小動物",
+    "hint": "大樹上傳來清脆的叫聲，牠喜歡吃小蟲。"
+  }
+}

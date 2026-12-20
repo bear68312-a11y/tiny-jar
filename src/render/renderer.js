@@ -173,9 +173,10 @@ export class Renderer {
     // 土層與蟻道共用快取。土量、房間進度或糧食改變才重建路徑。
     if (changed || this.soilTime !== world.time || this.soilCount !== world.entities.length) {
       this.terrain = buildTerrain(this.cols,this.dispSoil,this.dispWater,this.dispHumus,this.terrain,world.kind === "jar" ? this.dispPool : null);
-      this.soil ??= createFrame(W, H-400, 0, 400);
+      // 最高的土坡上方仍需留出路燈的高度。
+      this.soil ??= createFrame(W, H-380, 0, 380);
       const soil = painterFor(clearFrame(this.soil));
-      drawSoil(soil, this.terrain, world.entities, this.cols);
+      drawSoil(soil, this.terrain, world.entities, this.cols, world);
       this.nests.clear();
       this.nestHits.length = 0;
       for (const ent of world.entities) {
@@ -342,7 +343,11 @@ export class Renderer {
       if (tags.has("seed")) geo.food.push({ col: ent.col, x });
       if (tags.has("nectar")) { geo.flowers.push({ col: ent.col, top: out.top }); geo.food.push({ col: ent.col, x }); }
       if (sp.archetype === "plant" && out.height > 16) geo.perches.push({ col: ent.col, top: out.leaves[out.leaves.length - 1] ?? out.top });
-      if (out.perches) for (const pt of out.perches.slice(0, 6)) geo.perches.push({ col: ent.col, top: pt });
+      if (out.perches) for (const pt of out.perches.slice(0, 6)) {
+        // 昆蟲落在葉片中央，鳥足與巢底則對齊葉簇上緣。
+        const branch = sp.archetype==="tree" ? [pt[0],pt[1]-Math.round(out.height*.05)] : null;
+        geo.perches.push({col:ent.col,top:pt,branch});
+      }
       if (tags.has("sap") && out.sap) geo.sap.push({ col: ent.col, top: out.sap });
       if (out.hang && stage.stage === "mature") geo.hangs.push({ col: ent.col, top: out.hang });
       if (tags.has("food_leaf")) for (const pt of out.leaves) geo.leafSpots.push({ col: ent.col, pt });

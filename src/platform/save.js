@@ -51,6 +51,14 @@ export function migrate(save,db) {
   wild.pendingMin = first.pendingMin;
   const meta = old ? {...save.meta,scene:"jar",tutorial:null} : save.meta ?? {};
   const game = { wild, jars, box, meta, player:{...newPlayer(!save.player),...save.player} };
+  // v0.8：商店的「模型」分頁拿掉了（有藍圖就能做精緻大型版），買過模型藍圖的人原價退回金幣
+  const kits = game.player.modelPlans ?? [];
+  if (kits.length && !game.player.modelRefunded) {
+    const back = kits.reduce((sum, id) => sum + (db.kits?.[id]?.price ?? 0), 0);
+    game.player.coins += back;
+    game.player.modelRefunded = back;
+    (meta.notices ??= []).push("商店的「模型」分頁已經拿掉：有小木屋、老爺車、帆船的藍圖就能做精緻大型版。之前買的模型藍圖退回 " + back + " 金幣。");
+  }
   for (const w of jars) if (w.kind==="model") migrateModel(game,db,w);
   switchJar(game,save.active) || switchJar(game,0);
   return game;

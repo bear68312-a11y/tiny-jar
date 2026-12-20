@@ -28,7 +28,6 @@ export function catalog(db) {
     材料:Object.entries(db.blueprints.materials).map(([key,m]) => ({
       ...m, id:"mat_"+key, key,
     })),
-    模型:db.models.list,
     ...db.blueprints.shop,
     瓶子:[...db.blueprints.shop.瓶子,db.models.bottle],
   };
@@ -121,7 +120,7 @@ export function placeFromBox(game, db, ent, col, x, dry=false) {
   const i = box.indexOf(ent);
   if (jar.kind==="model") return placeInModel(game,db,ent,col,x,dry);
   if (i < 0 || (ent.sp === "human" && jar.kind === "classic")) return null;
-  if (ent.sp === "tree" && jar.entities.some(e => isAlive(e) && db.plans[e.sp] && e.col <= col && col < e.col + e.mem.w)) return null;
+  // v0.8：樹可以種在建築後面（同一欄），樹冠從屋頂後面露出來
   if (!releaseInto(jar,db,ent,col)) return null;
   box.splice(i,1);
   if (ent.sp === "tree" && !ent.dead) p.planted = true;

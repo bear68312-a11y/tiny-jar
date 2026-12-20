@@ -44,7 +44,7 @@ export function siteProblem(world, db, id, col) {
   if (living.some(e => db.species[e.sp].archetype === "building" &&
       e.col < end && e.col + (e.mem.w || 1) > col)) return "這裡已有建築或工地。";
   const tree = e => e.sp === "tree" && e.stage === db.species.tree.stageIndex.mature;
-  if (near.some(e => e.col >= col && e.col < end && e.sp === "tree" && !(need.tree && tree(e)))) return "這裡有樹，請另選空地。";
+  // v0.8：建築可以蓋在樹前面（樹畫在房子後面），不用先挪樹
   if (need.on_pool && !hasPool(cells[0])) return "請點在水池上，水深要超過 8。";
   if (need.pool && ![world.cols[col-1],world.cols[end]].some(c => c && hasPool(c))) return "旁邊需要水池。";
   if (need.soil && cells.some(c => c.soil < need.soil)) return "每欄至少要有 " + need.soil + " 層土。";
@@ -155,6 +155,9 @@ export function updateWorkshop(w, db, dt) {
     for (let i=0; i<b.housing; i++) homes.push(e);
   }
   site ??= autoSite;
+  // 道路：小小人常走、常站的地方，草地慢慢被踩成小路；很久沒人走會長回草
+  for (const k of w.cols) if (k.path) k.path = Math.max(0, k.path - dt * 0.004);
+  for (const h of people) if (h.state !== "in_home") { const k = w.cols[h.col]; if (k) k.path = Math.min(1, (k.path ?? 0) + dt * 0.03); }
   if (!site && people.length) site = autoBuild(w, db, people.length, homes.length, dt);
   c.food = Math.min(120,c.food + production * dt);
   for (const [i,h] of people.entries()) {

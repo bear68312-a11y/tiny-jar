@@ -78,7 +78,7 @@
   },
   {
    "id": "mosquito_arrives",
-   "desc": "14 潮濕的瓶中，水窪偶爾會出現蚊子卵（假設是從瓶口縫隙飛進來的）",
+   "desc": "14 潮濕的瓶中，水窪偶爾會出現蚊子卵（從瓶口縫隙飛進來；瓶子裡已經有蚊子就不會再飛進來）",
    "match": {
     "tags_all": [
      "puddle"
@@ -87,7 +87,8 @@
    "when": [
     "env.humidity > 45",
     "col.n_aquatic < 1",
-    "self.stock > 0.4"
+    "self.stock > 0.4",
+    "env.n_mosquito < 1"
    ],
    "chance_per_h": 0.012,
    "effects": [
@@ -105,7 +106,7 @@
   },
   {
    "id": "mosquito_lays",
-   "desc": "14 蚊子在水窪產卵",
+   "desc": "14 蚊子在水窪產卵；越擠越難生",
    "match": {
     "tags_all": [
      "water_layer"
@@ -115,7 +116,7 @@
     "self.hunger < 60",
     "env.n_puddle > 0"
    ],
-   "chance_per_h": 0.04,
+   "chance_per_h": 0.025,
    "effects": [
     {
      "op": "spawn",
@@ -123,7 +124,11 @@
      "stage": "egg",
      "at_tag": "puddle"
     }
-   ]
+   ],
+   "crowd": {
+    "tag": "mosquito",
+    "half": 3
+   }
   },
   {
    "id": "wriggler_appears",

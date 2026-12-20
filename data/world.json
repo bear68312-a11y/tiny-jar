@@ -42,23 +42,101 @@
     "col_mix_env": 0.5,
     "col_mix_water": 0.8
   },
-  "shade": { "per_entity": 0.12, "max": 0.6 },
-  "count_tags": ["plant", "flower", "nectar", "seed", "food_leaf", "web_anchor", "puddle", "decomposer", "moss", "fungus", "mineral", "flying_insect", "crawling_insect", "arachnid", "aquatic", "burrower", "tree", "sap", "aphid", "snail", "frog", "grass", "worm", "human", "building", "bee", "hive"],
+  "shade": {
+    "per_entity": 0.12,
+    "max": 0.6
+  },
+  "count_tags": [
+    "plant",
+    "flower",
+    "nectar",
+    "seed",
+    "food_leaf",
+    "web_anchor",
+    "puddle",
+    "decomposer",
+    "moss",
+    "fungus",
+    "mineral",
+    "flying_insect",
+    "crawling_insect",
+    "arachnid",
+    "aquatic",
+    "burrower",
+    "tree",
+    "sap",
+    "aphid",
+    "snail",
+    "frog",
+    "grass",
+    "worm",
+    "human",
+    "building",
+    "bee",
+    "hive",
+    "beetle",
+    "pillbug",
+    "ladybug",
+    "firefly",
+    "mosquito",
+    "bird",
+    "leaf_layer"
+  ],
   "puddle_species": "puddle",
-  "puddle": { "on_soil": 70, "on_glass": 30 },
-  "animals": { "starve_at": 100, "starve_hp_per_h": 0.06 },
+  "puddle": {
+    "on_soil": 70,
+    "on_glass": 30
+  },
+  "animals": {
+    "starve_at": 100,
+    "starve_hp_per_h": 0.06
+  },
   "offline": {
     "_note": "離線進度：離開 full_h 小時內全速；到 until_h 小時之間以 half_rate 計算；超過就不再計算。離線時生命值損失 × damage_mul，並保住玩家放入物種的最後一隻。",
-    "full_h": 8, "until_h": 24, "half_rate": 0.5, "damage_mul": 0.5, "min_summary_min": 60
+    "full_h": 8,
+    "until_h": 24,
+    "half_rate": 0.5,
+    "damage_mul": 0.5,
+    "min_summary_min": 60
   },
-  "nutrients": { "max": 100 },
+  "nutrients": {
+    "max": 100
+  },
   "jar": {
     "_note": "玩家自己照顧的瓶子（kind: jar）。光＝窗邊微光＋檯燈＋陽光；氧氣由植物在有光時產生、動物消耗。",
     "room_light": 10,
     "lamp_light": 36,
-    "sun": { "_note": "窗邊日照：跟外面的天氣連動。白天依太陽高度、乘上天氣係數 weather；蒸發最多 evap_mul 倍、水氣散出最多 leak_mul 倍（照日照強度內插）", "light": 40, "weather": { "clear": 1, "cloudy": 0.35, "rain": 0.08 }, "evap_mul": 2.5, "leak_mul": 2 },
-    "oxygen": { "start": 80, "make_k": 1.5, "use_k": 0.4, "plant_min": 0.1, "plant_max": 4, "animal_base": 0.12, "animal_mass": 1.2, "fungus": 0.05, "leak_to": 55, "leak_per_h": 0.02, "bad_at": 30, "hp_per_h": 0.05 },
-    "dark": { "light_day_below": 14, "sick_after_h": 36, "recover_mul": 2, "hp_per_h": 0.012 }
+    "sun": {
+      "_note": "窗邊日照：跟外面的天氣連動。白天依太陽高度、乘上天氣係數 weather；蒸發最多 evap_mul 倍、水氣散出最多 leak_mul 倍（照日照強度內插）",
+      "light": 40,
+      "weather": {
+        "clear": 1,
+        "cloudy": 0.35,
+        "rain": 0.08
+      },
+      "evap_mul": 2.5,
+      "leak_mul": 2
+    },
+    "oxygen": {
+      "start": 80,
+      "make_k": 1.5,
+      "use_k": 0.4,
+      "plant_min": 0.1,
+      "plant_max": 4,
+      "animal_base": 0.12,
+      "animal_mass": 1.2,
+      "fungus": 0.05,
+      "leak_to": 55,
+      "leak_per_h": 0.02,
+      "bad_at": 30,
+      "hp_per_h": 0.05
+    },
+    "dark": {
+      "light_day_below": 14,
+      "sick_after_h": 36,
+      "recover_mul": 2,
+      "hp_per_h": 0.012
+    }
   },
   "log_max": 500
 }

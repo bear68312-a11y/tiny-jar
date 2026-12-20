@@ -49,7 +49,7 @@ function sprite(p,ent,stage,a,t,action,x=a.x,y=a.y) {
   if (action !== "dead" && !ent.dead) {
     if (state === "returning" && ent.sp === "ant") action="carry";
     else if (state === "curled" && ent.sp !== "pillbug") action="sleep";
-    else if (poses[state] && !(action==="fly" && state==="feeding")) action=poses[state];
+    else if (ent.sp!=="bird" && poses[state] && !(action==="fly" && state==="feeding")) action=poses[state];
   }
   if (ent.sp==="human" && drawPerson(p,ent,action,x,y,t,a.dir<0)) {
     a.name="human."+stage+".v"+ent.seed%6+"."+action;
@@ -76,6 +76,12 @@ function sprite(p,ent,stage,a,t,action,x=a.x,y=a.y) {
   if (!info) return false;
   const opts = a.options ??= {};
   opts.t=t+ent.seed%103*.071;
+  // 短促眨眼，回頭停半秒，其餘時間輕擺尾羽。
+  if (ent.sp==="bird") {
+    const phase=opts.t%5;
+    opts.frame=action==="idle" && stage==="adult" ?
+      (phase<.12 ? 3 : phase>3 && phase<3.5 ? 2 : Math.floor(phase*2)%2) : undefined;
+  }
   opts.flip=a.dir<0;
   opts.tint=a.under ? (ent.flags.queen ? queenTint : tunnelTint) : undefined;
   a.hitY = a.y-y + info.ay - info.h/2;
@@ -195,7 +201,7 @@ export class Actors {
       const sp = db.species[ent.sp];
       const st = sp.stages[ent.stage];
       const arch = st.archetype ?? sp.archetype;
-      if (arch !== "flyer" && arch !== "crawler" && arch !== "weaver" && arch !== "burrower" && arch !== "hopper" && arch !== "human") continue;
+      if (arch !== "flyer" && arch !== "crawler" && arch !== "weaver" && arch !== "burrower" && arch !== "hopper" && arch !== "human" && arch !== "bird") continue;
       alive.add(ent.uid);
       let a = this.a.get(ent.uid);
       if (!a) {
@@ -218,6 +224,7 @@ export class Actors {
       else if (arch === "crawler") this.crawler(p, ent, a, L, dt, t, geo, world);
       else if (arch === "burrower") this.worm(p, ent, a, L, dt, t, world, st);
       else if (arch === "hopper") this.frog(p, ent, a, L, dt, t, world);
+      else if (arch === "bird") this.bird(p, ent, st, a, dt, t, geo);
       else if (arch === "human") {
         // 在屋裡睡覺的人看不到（房子的窗戶會亮著）
         if (ent.state === "in_home") continue;
@@ -510,6 +517,39 @@ export class Actors {
     }
     if (sprite(p,ent,a.stage,a,t,tg && t-tg.t0<.35 ? "eat" : hop ? "walk" : "idle")) return;
     drawFrog(p, L, Math.round(a.x), Math.round(a.y), hop, a.dir);
+  }
+
+  // 綠繡眼只停在樹冠；花梗上的停棲點留給昆蟲。
+  bird(p, ent, st, a, dt, t, geo) {
+    const cols = this.r.cols, groundAt = this.r.groundAt;
+    const cx = cols.center(ent.col), young = st.stage !== "adult";
+    const perches = geo.perches.filter(s => s.branch && (young || Math.abs(s.col - ent.col) <= 1))
+      .sort((u,v) => Math.abs(u.col-ent.col) - Math.abs(v.col-ent.col) || u.top[1]-v.top[1]);
+    const perch = perches[ent.seed % Math.min(3, perches.length || 1)]?.branch;
+    // 蛋和雛鳥固定在巢心。無樹時讓巢落在地表，避免在空中漂移。
+    if (young) {
+      a.x = perch ? perch[0]+2 : cx;
+      a.y = perch ? perch[1]+1 : groundAt(cx);
+      blit(p,"prop.nest",a.x,a.y);
+      sprite(p,ent,st.stage,a,t,"idle",a.x,a.y-4);
+      return;
+    }
+    const still = perch && (ent.state === "perched" || ent.state === "resting");
+    let tx, ty;
+    if (still) { tx = perch[0]; ty = perch[1]+1; }
+    else if (ent.state === "hunting") {
+      tx = cx + Math.sin(t*.7+ent.uid)*cols.w*.25;
+      ty = groundAt(Math.round(tx));
+    } else {
+      tx = cx + Math.sin(t*.9+ent.uid)*cols.w*.6;
+      ty = groundAt(Math.round(cx))-70 + Math.sin(t*1.7+ent.uid)*10;
+    }
+    const k = Math.min(1, dt * (still ? 4 : 2.2)), ox = a.x;
+    a.x += (tx-a.x)*k; a.y += (ty-a.y)*k;
+    if (Math.abs(a.x-ox) > .05) a.dir = a.x > ox ? 1 : -1;
+    const moving = Math.hypot(tx-a.x,ty-a.y) > 3;
+    const action = moving || ent.state === "flying" ? "fly" : ent.state === "hunting" ? "eat" : ent.state === "resting" ? "sleep" : "idle";
+    sprite(p,ent,st.stage,a,t,action);
   }
 
   // ---------- 小小人 ----------

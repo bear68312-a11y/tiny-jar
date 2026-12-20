@@ -7486,6 +7486,19 @@
       "ax": 11,
       "ay": 19
     },
+    "prop.path_lamp": {
+      "frames": [
+        [
+          1014,
+          1909,
+          7,
+          19
+        ]
+      ],
+      "fps": 0,
+      "ax": 3,
+      "ay": 19
+    },
     "bp_bridge.done.compact": {
       "frames": [
         [
@@ -8665,19 +8678,6 @@
       "frames": [
         [
           1014,
-          1909,
-          10,
-          12
-        ]
-      ],
-      "fps": 0,
-      "ax": 5,
-      "ay": 12
-    },
-    "mushroom.cap.dry": {
-      "frames": [
-        [
-          1014,
           2426,
           10,
           12
@@ -8687,7 +8687,7 @@
       "ax": 5,
       "ay": 12
     },
-    "mushroom.spore": {
+    "mushroom.cap.dry": {
       "frames": [
         [
           1010,
@@ -8700,7 +8700,7 @@
       "ax": 5,
       "ay": 12
     },
-    "mushroom.spore.dry": {
+    "mushroom.spore": {
       "frames": [
         [
           1014,
@@ -8713,20 +8713,20 @@
       "ax": 5,
       "ay": 12
     },
-    "grass.sprout.dried": {
+    "mushroom.spore.dry": {
       "frames": [
         [
           1011,
           3565,
-          11,
-          10
+          10,
+          12
         ]
       ],
       "fps": 0,
       "ax": 5,
-      "ay": 10
+      "ay": 12
     },
-    "wildflower.sprout.dried": {
+    "grass.sprout.dried": {
       "frames": [
         [
           1009,
@@ -8739,7 +8739,7 @@
       "ax": 5,
       "ay": 10
     },
-    "tree.sprout.dried": {
+    "wildflower.sprout.dried": {
       "frames": [
         [
           932,
@@ -8752,10 +8752,23 @@
       "ax": 5,
       "ay": 10
     },
-    "grass.young.dried": {
+    "tree.sprout.dried": {
       "frames": [
         [
           944,
+          3803,
+          11,
+          10
+        ]
+      ],
+      "fps": 0,
+      "ax": 5,
+      "ay": 10
+    },
+    "grass.young.dried": {
+      "frames": [
+        [
+          956,
           3803,
           13,
           10
@@ -8768,7 +8781,7 @@
     "mushroom.withered.dried": {
       "frames": [
         [
-          958,
+          970,
           3803,
           15,
           10
@@ -8781,7 +8794,7 @@
     "moss.patch.dried": {
       "frames": [
         [
-          974,
+          986,
           3803,
           23,
           9
@@ -8794,8 +8807,8 @@
     "leaf_litter.litter.dried": {
       "frames": [
         [
-          998,
-          3803,
+          534,
+          3819,
           21,
           9
         ]
@@ -8820,8 +8833,8 @@
     "grass.young": {
       "frames": [
         [
-          534,
-          3819,
+          1010,
+          3803,
           13,
           9
         ]
@@ -8833,7 +8846,7 @@
     "grass.young.dry": {
       "frames": [
         [
-          548,
+          556,
           3819,
           13,
           9
@@ -8846,7 +8859,7 @@
     "grass.withered": {
       "frames": [
         [
-          562,
+          570,
           3819,
           18,
           9
@@ -8859,7 +8872,7 @@
     "grass.withered.dry": {
       "frames": [
         [
-          581,
+          589,
           3819,
           18,
           9
@@ -8872,7 +8885,7 @@
     "tree.sprout": {
       "frames": [
         [
-          600,
+          608,
           3819,
           10,
           8
@@ -8885,7 +8898,7 @@
     "tree.sprout.dry": {
       "frames": [
         [
-          611,
+          619,
           3819,
           10,
           8
@@ -8898,7 +8911,7 @@
     "grass.sprout": {
       "frames": [
         [
-          622,
+          630,
           3819,
           10,
           8
@@ -8911,7 +8924,7 @@
     "grass.sprout.dry": {
       "frames": [
         [
-          633,
+          641,
           3819,
           10,
           8
@@ -8924,7 +8937,7 @@
     "wildflower.sprout": {
       "frames": [
         [
-          644,
+          652,
           3819,
           10,
           8
@@ -8937,7 +8950,7 @@
     "wildflower.sprout.dry": {
       "frames": [
         [
-          655,
+          663,
           3819,
           10,
           8
@@ -8950,7 +8963,7 @@
     "moss.patch": {
       "frames": [
         [
-          666,
+          674,
           3819,
           22,
           8
@@ -8963,7 +8976,7 @@
     "moss.patch.dry": {
       "frames": [
         [
-          689,
+          697,
           3819,
           22,
           8
@@ -8976,7 +8989,7 @@
     "prop.car": {
       "frames": [
         [
-          712,
+          720,
           3819,
           15,
           8
@@ -8989,7 +9002,7 @@
     "mushroom.pin.dried": {
       "frames": [
         [
-          728,
+          736,
           3819,
           15,
           7
@@ -9028,7 +9041,7 @@
     "prop.stone": {
       "frames": [
         [
-          744,
+          752,
           3819,
           13,
           7
@@ -9041,7 +9054,7 @@
     "prop.leaf_litter": {
       "frames": [
         [
-          758,
+          766,
           3819,
           16,
           7
@@ -9054,7 +9067,7 @@
     "prop.puddle": {
       "frames": [
         [
-          775,
+          783,
           3819,
           25,
           7
@@ -9067,7 +9080,7 @@
     "prop.ant_nest": {
       "frames": [
         [
-          801,
+          809,
           3819,
           17,
           7
@@ -9155,6 +9168,58 @@
       "ax": 2,
       "ay": 5
     },
+    "path.dirt": {
+      "frames": [
+        [
+          827,
+          3819,
+          16,
+          5
+        ]
+      ],
+      "fps": 0,
+      "ax": 8,
+      "ay": 5
+    },
+    "path.gravel": {
+      "frames": [
+        [
+          844,
+          3819,
+          16,
+          5
+        ]
+      ],
+      "fps": 0,
+      "ax": 8,
+      "ay": 5
+    },
+    "path.stone": {
+      "frames": [
+        [
+          861,
+          3819,
+          16,
+          5
+        ]
+      ],
+      "fps": 0,
+      "ax": 8,
+      "ay": 5
+    },
+    "path.asphalt": {
+      "frames": [
+        [
+          878,
+          3819,
+          16,
+          5
+        ]
+      ],
+      "fps": 0,
+      "ax": 8,
+      "ay": 5
+    },
     "tree.seed": {
       "frames": [
         [
@@ -9197,7 +9262,7 @@
     "grass.seed.dry": {
       "frames": [
         [
-          819,
+          895,
           3819,
           5,
           4
@@ -9210,7 +9275,7 @@
     "wildflower.seed": {
       "frames": [
         [
-          825,
+          901,
           3819,
           5,
           4
@@ -9223,7 +9288,7 @@
     "wildflower.seed.dry": {
       "frames": [
         [
-          831,
+          907,
           3819,
           5,
           4

@@ -303,7 +303,8 @@ async function boot() {
       if (r.maxFloors>1) { btn("樓－",()=>s.floors=Math.max(1,(s.floors??1)-1),(s.floors??1)>1); btn("樓＋",()=>s.floors=Math.min(r.maxFloors,(s.floors??1)+1),(s.floors??1)<r.maxFloors); }
       if (r.scales.length>1) btn(s.scale===2?"小一點":"放大 2 倍",()=>s.scale=s.scale===2?1:2);
     }
-    if (r.kit) btn(spec.deluxe?"一般版":"精緻大型版",()=>s.deluxe=!s.deluxe, spec.deluxe || player.modelPlans?.includes(r.kit));
+    // 有這張藍圖就能選精緻大型版（不用另外買模型藍圖；大型版要多一些材料和工時）
+    if (r.kit) btn(spec.deluxe?"一般版":"精緻大型版",()=>s.deluxe=!s.deluxe);
     const ok=document.createElement("button"); ok.className="chip primary"; ok.textContent="蓋在這裡"; ok.disabled=!!err;
     ok.onclick=()=>{ const res=placeSite(game,db,id,col,s); if(res.error) return toast(res.error); toast(b.name+"已排入施工，小小人白天會從瓶內庫存搬材料。"); cancelPlacement(); updateHud(); save(); };
     const no=document.createElement("button"); no.className="chip"; no.textContent="✕"; no.onclick=cancelPlacement;
@@ -877,6 +878,9 @@ async function boot() {
   requestAnimationFrame(frame);
   // 重新打開遊戲：補算上次存檔之後的時間
   if (saved?.meta?.savedAt) runOffline(Date.now() - saved.meta.savedAt);
+  // 改版通知（例如退回金幣），顯示一次
+  for (const text of meta.notices ?? []) setTimeout(() => toast(text), 2500);
+  delete meta.notices;
 }
 
 // 離線快取：正式網址（或網址加上 ?sw=1）才啟用；開發時不啟用，免得改了檔案卻看到舊版

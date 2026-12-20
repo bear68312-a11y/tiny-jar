@@ -4,17 +4,69 @@
   "unit": "隻",
   "desc": "在積水裡長大：卵 → 孑孓 → 蛹 → 成蟲。這裡的蚊子只喝花蜜。",
   "kingdom": "animal",
-  "tags": ["animal", "tiny"],
+  "tags": [
+    "animal",
+    "tiny",
+    "mosquito"
+  ],
   "archetype": "flyer",
   "biomass": 0.01,
   "lifecycle": [
-    { "stage": "egg",   "duration_h": 14,  "tags_add": ["egg", "aquatic"] },
-    { "stage": "larva", "duration_h": 44,  "tags_add": ["larva", "aquatic"], "label": "孑孓" },
-    { "stage": "pupa",  "duration_h": 20,  "tags_add": ["pupa", "aquatic"] },
-    { "stage": "adult", "duration_h": 110, "tags_add": ["flying_insect", "nectar_feeder", "air", "water_layer"], "hunger_per_h": 1.6 }
+    {
+      "stage": "egg",
+      "duration_h": 14,
+      "tags_add": [
+        "egg",
+        "aquatic"
+      ]
+    },
+    {
+      "stage": "larva",
+      "duration_h": 44,
+      "tags_add": [
+        "larva",
+        "aquatic"
+      ],
+      "label": "孑孓"
+    },
+    {
+      "stage": "pupa",
+      "duration_h": 20,
+      "tags_add": [
+        "pupa",
+        "aquatic"
+      ]
+    },
+    {
+      "stage": "adult",
+      "duration_h": 110,
+      "tags_add": [
+        "flying_insect",
+        "nectar_feeder",
+        "air",
+        "water_layer"
+      ],
+      "hunger_per_h": 1.6
+    }
   ],
-  "behavior": { "hungry_at": 40, "wander": 0.6, "speed": 2 },
-  "capacity": { "per_jar": 12 },
-  "visual": { "body": ["#2a2630", "#4e4757", "#8f8597"], "wing": "#dfe8ee" },
-  "codex": { "group": "昆蟲", "hint": "水放久了，好像有什麼在動……" }
+  "behavior": {
+    "hungry_at": 40,
+    "wander": 0.6,
+    "speed": 2
+  },
+  "capacity": {
+    "per_jar": 12
+  },
+  "visual": {
+    "body": [
+      "#2a2630",
+      "#4e4757",
+      "#8f8597"
+    ],
+    "wing": "#dfe8ee"
+  },
+  "codex": {
+    "group": "昆蟲",
+    "hint": "水放久了，好像有什麼在動……"
+  }
 }

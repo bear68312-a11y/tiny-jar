@@ -1,113 +1,681 @@
 {
-  "_note": "事件文字。text：第一次發生時的提示（discover=true 會記入圖鑑）；log：事件紀錄；summary：離線回來時的摘要句（{n} 是次數），icon、order 決定摘要的圖示與排序；hint：「觀察筆記」給的線索。{name} 是主角、{target} 是對象。",
-  "events": {
-    "sprout":        { "text": "瓶中出現了新芽！",           "log": "{name}發芽了",              "discover": true, "summary": "{n} 顆種子發芽", "icon": "🌱", "order": 10, "hint": "種子需要土，也需要水。" },
-    "seedling":      { "text": "瓶中出現了新的植物幼苗。",     "log": "自然掉落的{name}種子發芽了",   "discover": true, "hint": "花謝了以後，土裡好像會多出什麼……" },
-    "bloom":         { "text": "第一朵花盛開了！",           "log": "{name}開花了",              "discover": true, "summary": "開了 {n} 朵花", "icon": "🌸", "order": 11, "hint": "給新芽一點時間，還有光。" },
-    "seed_drop":     { "text": "花結出了種子，落進土裡。",     "log": "{name}結出了種子",           "discover": true, "summary": "{n} 朵花結出種子", "icon": "🌰", "order": 12, "hint": "花開到最後，會留下下一代。" },
-    "wither":        { "text": "花謝了，回歸大地。",          "log": "{name}開始枯萎",            "discover": true, "summary": "{n} 株花謝了", "icon": "🍂", "order": 13, "hint": "每朵花都有自己的壽命。" },
-    "birth":         { "text": null,                       "log": "出現了新的{name}",           "discover": false },
-    "death":         { "text": null,                       "log": "{name}死亡（{cause}）",       "discover": false },
-    "decayed":       { "text": "落下的東西化成了養分。",       "log": "{name}分解完畢",             "discover": true, "summary": "{n} 份遺體或落葉化成養分", "icon": "🟤", "order": 40, "hint": "落下的東西不會永遠留著。" },
-    "placed":        { "text": null,                       "log": "放入了{name}",              "discover": false },
-
-    "nectar":        { "text": "蝴蝶開始採蜜。",             "log": "{name}在喝{target}的花蜜",    "discover": true, "hint": "會飛的小傢伙，喜歡甜甜的東西。" },
-    "pollinated":    { "text": "花朵被授粉了，會結出更多種子。", "log": "{name}幫{target}授粉",       "discover": true, "hint": "有訪客的花，會結出比較多種子。" },
-    "egg_laid":      { "text": "葉子上出現了小小的卵。",       "log": "{name}產下了卵",             "discover": true, "hint": "吃飽的蝴蝶，會在葉子上留下什麼？" },
-    "caterpillar":   { "text": "卵孵化了，是一隻毛毛蟲！",      "log": "{name}的卵孵化成幼蟲",        "discover": true, "summary": "{n} 隻毛毛蟲孵化", "icon": "🐛", "order": 20, "hint": "葉子上的小點點，過幾天會動起來。" },
-    "munch":         { "text": "毛毛蟲正在啃葉子。",          "log": "{name}啃食{target}的葉子",    "discover": true, "hint": "毛毛蟲肚子餓了，最近的食物就在腳下。" },
-    "pupa":          { "text": "幼蟲化成了蛹。",             "log": "{name}化蛹了",              "discover": true, "summary": "{n} 隻幼蟲化蛹", "icon": "🫘", "order": 21, "hint": "吃飽的毛毛蟲會安靜下來。" },
-    "eclosion":      { "text": "羽化了！新的生命飛了起來。",     "log": "{name}羽化了",              "discover": true, "summary": "{n} 隻昆蟲羽化", "icon": "🦋", "order": 22, "hint": "安靜的蛹裡，正在準備一雙翅膀。" },
-
-    "ant_scavenge":  { "text": "螞蟻正在清理遺體。",          "log": "{name}搬走了{target}的遺體",   "discover": true, "hint": "螞蟻對倒下的東西很有興趣。" },
-    "ant_carry":     { "text": "螞蟻把種子搬到了別的地方。",     "log": "{name}搬動了{target}",       "discover": true, "hint": "螞蟻會把小小的、圓圓的東西搬走。" },
-    "ant_nectar":    { "text": "螞蟻爬上花朵偷喝花蜜。",       "log": "{name}偷喝{target}的花蜜",    "discover": true, "hint": "螞蟻也愛甜，花朵上的蜜可能被偷喝。" },
-    "ant_born":      { "text": "蟻群裡多了一隻新的工蟻。",      "log": "多了一隻{name}",             "discover": true, "hint": "吃得飽飽的蟻群，會慢慢變熱鬧。" },
-
-    "nest_founded":  { "text": "螞蟻找到夠厚的土，開始挖巢了！",   "log": "{name}開始在土裡挖巢",        "discover": true, "summary": "螞蟻蓋了 {n} 座新巢", "icon": "🐜", "order": 25, "hint": "螞蟻需要夠厚的土，才能安家。" },
-    "ant_queen":     { "text": "一隻螞蟻成了蟻后，住進巢裡。",     "log": "{name}成為蟻后",             "discover": true, "hint": "蟻巢裡，總有一隻特別的螞蟻。" },
-    "nest_room":     { "text": "蟻巢裡挖出了第一個房間。",        "log": "蟻巢多了一個房間",            "discover": true, "hint": "挖巢的螞蟻，一點一點把土搬出來。" },
-    "nest_queen_room":{ "text": "蟻后室挖好了，蟻后搬了進去。",    "log": "蟻后室挖好了",               "discover": true, "hint": "巢裡最重要的房間，是給誰住的？" },
-    "nest_needs_soil":{ "text": "巢挖到瓶底了，土再厚一點才能往下挖。", "log": "蟻巢挖到底了，需要更厚的土",  "discover": true, "hint": "巢想往下長，就要有更深的土。" },
-    "jar_dark_sick": { "text": "瓶子太暗了，動物開始生病。開檯燈或曬曬太陽吧。", "log": "{name}因為太暗生病了", "discover": true, "hint": "瓶子裡一直沒有光，會怎麼樣？" },
-    "jar_air_bad":   { "text": "瓶子裡的空氣變差了！植物太少，動物喘不過氣。", "log": "瓶子裡的空氣變差了", "discover": true, "hint": "誰在瓶子裡製造新鮮空氣？" },
-    "nest_complete": { "text": "蟻巢完工了！整座地下城都看得見。",  "log": "蟻巢完工了",                 "discover": true, "hint": "很厚的土、很勤勞的螞蟻，和一點耐心。" },
-    "ant_store":     { "text": "螞蟻把食物搬回巢裡的儲糧室。",     "log": "{name}把食物搬回巢裡",        "discover": true, "hint": "吃飽的螞蟻，不會忘記家裡的同伴。" },
-    "ant_homeless":  { "text": "土太薄了，螞蟻找不到地方築巢。",    "log": "{name}找不到夠厚的土",        "discover": true, "hint": "只有薄薄一層土的瓶子，螞蟻會怎麼樣？" },
-    "worm_tunnel":   { "text": "蚯蚓在土裡鑽出一條條小通道。",     "log": "{name}在土裡鑽來鑽去",        "discover": true, "hint": "鬆鬆的、濕濕的土裡，住著誰？" },
-    "worm_eat":      { "text": "蚯蚓把落葉拖進土裡吃掉了。",       "log": "{name}吃掉了一些{target}",    "discover": true, "hint": "落葉蓋在土上，下面的小傢伙會怎麼做？" },
-    "worm_soil":     { "text": "蚯蚓鬆過的土，讓植物長得更快。",     "log": "{name}在鬆軟的土裡長得更快",   "discover": true, "hint": "植物的根，也喜歡鬆鬆的土。" },
-    "worm_surface":  { "text": "土裡積太多水，蚯蚓爬到地面透氣。",   "log": "{name}爬到地面透氣",          "discover": true, "hint": "大水淹過的土裡，誰會跑出來？" },
-    "worm_no_soil":  { "text": "沒有土可以鑽，蚯蚓很不舒服。",      "log": "{name}找不到土",             "discover": true, "hint": "不是每種生物都能待在玻璃上。" },
-    "worm_born":     { "text": "土裡多了一條小蚯蚓。",            "log": "多了一條{name}",             "discover": true, "hint": "吃得飽、土又夠厚，蚯蚓會慢慢變多。" },
-
-    "grass_spread": {"text": "小草悄悄蔓延開來。", "log": "{name}蔓延了", "discover": true, "hint": "小草長滿了以後，會往旁邊跑。"},
-    "tree_sapling": {"text": "瓶中長出了一棵樹苗！", "log": "{name}長成樹苗", "discover": true, "hint": "一顆很大的種子，需要很深的土。"},
-    "tree_mature": {"text": "樹長大了！樹蔭遮住了一片地。", "log": "{name}長成了大樹", "discover": true, "hint": "樹苗要好幾天才會長大。"},
-    "tree_shallow": {"text": "土太淺，樹根伸不下去。請堆到至少兩層。", "log": "{name}的根扎不下去", "discover": true, "hint": "樹的根很長，需要很深的土。"},
-    "leaf_fall": {"text": "大樹落下了葉子。", "log": "{name}落下葉子", "discover": true, "hint": "大樹也會換葉子。"},
-    "tree_seed": {"text": "大樹結出了種子。", "log": "{name}掉下一顆種子", "discover": true, "hint": "大樹長得夠久，就會有下一代。"},
-    "aphid_arrive": {"text": "葉子上出現了小小的綠色蚜蟲。", "log": "{name}出現了蚜蟲", "discover": true, "hint": "植物長得很茂盛的時候，葉子上會出現小綠點……"},
-    "aphid_boom": {"text": "蚜蟲一下子變多了！", "log": "{name}變多了", "discover": true, "hint": "放著不管的蚜蟲會怎麼樣？"},
-    "ant_aphid": {"text": "螞蟻在照顧蚜蟲，喝牠們分泌的蜜露。", "log": "{name}喝了{target}的蜜露", "discover": true, "hint": "螞蟻和蚜蟲，好像是朋友？"},
-    "ladybug_eat": {"text": "瓢蟲吃掉了一隻蚜蟲。", "log": "{name}吃掉了{target}", "discover": true, "hint": "蚜蟲變多的時候，誰會來幫忙？"},
-    "ladybug_larva": {"text": "瓢蟲的幼蟲也在吃蚜蟲。", "log": "{name}的幼蟲吃掉了{target}", "discover": true, "hint": "長得不像瓢蟲的瓢蟲寶寶。"},
-    "ladybug_egg": {"text": "瓢蟲在蚜蟲旁邊產下了卵。", "log": "{name}產卵了", "discover": true, "hint": "吃飽的瓢蟲，會把孩子放在食物旁邊。"},
-    "grub_eat": {"text": "獨角仙幼蟲在腐葉土裡大口吃著。", "log": "{name}在吃腐葉土", "discover": true, "hint": "厚厚的腐葉土裡，藏著一隻胖胖的幼蟲……"},
-    "beetle_pupa": {"text": "獨角仙幼蟲在土裡做了蛹室。", "log": "{name}化蛹了", "discover": true, "hint": "吃得胖胖的幼蟲，最後會安靜下來。"},
-    "beetle_adult": {"text": "獨角仙羽化了！頭上有一支大角。", "log": "{name}羽化爬出地面", "discover": true, "hint": "土裡的蛹，會變成什麼？"},
-    "beetle_sap": {"text": "獨角仙在樹上吸樹液。", "log": "{name}在吸{target}的樹液", "discover": true, "hint": "大樹的樹幹上，晚上會有訪客。"},
-    "beetle_egg": {"text": "獨角仙在腐葉土裡產卵。", "log": "{name}把卵產在腐葉土裡", "discover": true, "hint": "成蟲會把孩子放在哪裡？"},
-    "tadpole": {"text": "卵孵化成了蝌蚪！", "log": "{name}的卵孵出蝌蚪", "discover": true, "hint": "水窪裡的果凍狀小點點……"},
-    "frog_land": {"text": "蝌蚪長出了腳，跳上岸了！", "log": "{name}長大上岸", "discover": true, "hint": "水窪裡圓圓的、有尾巴的小東西，會變成什麼？"},
-    "frog_catch": {"text": "青蛙伸出舌頭，抓到一隻小蟲！", "log": "{name}吃掉了{target}", "discover": true, "hint": "有水、有飛蟲的地方，會有獵人。"},
-    "frog_egg": {"text": "青蛙在水窪產卵。", "log": "{name}在水窪產卵", "discover": true, "hint": "吃飽的青蛙，會回到水邊。"},
-    "snail_eat": {"text": "蝸牛慢慢啃著葉子。", "log": "{name}在啃{target}", "discover": true, "hint": "潮濕的夜晚，葉子上留下亮亮的痕跡……"},
-    "snail_seal": {"text": "太乾了，蝸牛躲進殼裡封起來。", "log": "{name}躲進殼裡", "discover": true, "hint": "蝸牛不喜歡乾燥。"},
-    "snail_born": {"text": "瓶中多了一隻小蝸牛。", "log": "多了一隻{name}", "discover": true, "hint": "潮濕又有食物，蝸牛會變多。"},
-    "firefly_light": {"text": "夜裡，螢火蟲亮起了光。", "log": "{name}在夜裡發光", "discover": true, "hint": "晚上關燈以後，瓶子裡會亮嗎？"},
-    "firefly_egg": {"text": "螢火蟲在苔蘚邊產卵。", "log": "{name}產卵了", "discover": true, "hint": "很濕、有蝸牛、還有苔蘚的瓶子。"},
-    "firefly_larva_eat": {"text": "螢火蟲幼蟲捕捉了一隻蝸牛。", "log": "{name}的幼蟲吃掉了{target}", "discover": true, "hint": "發光的小傢伙，小時候吃什麼？"},
-    "firefly_adult": {"text": "新的螢火蟲羽化了。", "log": "{name}羽化了", "discover": true, "hint": "螢火蟲的幼蟲長大以後……"},
-    "pillbug_eat": {"text": "鼠婦在吃落葉，把它變成腐葉土。", "log": "{name}在吃{target}", "discover": true, "hint": "翻開落葉，下面會有誰？"},
-    "pillbug_born": {"text": "鼠婦變多了。", "log": "多了一隻{name}", "discover": true, "hint": "潮濕的落葉堆是鼠婦的家。"},
-
-    "civ_ready": {"text": "瓶子裡的生態越來越穩定了……好像有什麼要發生。", "log": "civ_ready", "discover": true, "hint": "瓶子夠熱鬧、夠穩定的話……"},
-    "humans_appear": {"text": "一個清晨，兩個小小人在樹下醒來了！", "log": "小小人出現了", "discover": true, "hint": "有大樹、有水、有很多生物，而且穩定好幾天。"},
-    "campfire_lit": {"text": "小小人生起了第一堆營火。", "log": "小小人生起了營火", "discover": true, "hint": "人們出現後的第一件事。"},
-    "resident_left": {"log": "小小人長期不開心，已回到野外。", "discover": false, "summary": "有 {n} 位小小人回到野外", "icon": "👣", "order": 5},
-    "building_done": {"text": null, "log": "{name}蓋好了", "discover": false, "summary": "蓋好了 {n} 棟建築", "icon": "🏠", "order": 6},
-    "hut_built": {"text": "第一間草屋蓋好了。", "log": "蓋好了一間草屋", "discover": true, "hint": "有了木頭，就能遮風避雨。"},
-    "human_born": {"text": "瓶中誕生了一個新的小小人。", "log": "誕生了一個小小人", "discover": true, "hint": "吃得飽、有地方住，人就會變多。", "summary": "誕生了 {n} 個小小人", "icon": "👶", "order": 5},
-    "era_1": {"text": "進入農耕時代！小小人開始種田。", "log": "進入農耕時代", "discover": true, "hint": "人變多、存糧夠，就會想要種田。", "summary": "進入農耕時代！小小人開始種田。", "icon": "🏛", "order": 1},
-    "era_2": {"text": "進入村莊時代！草屋換成了木屋。", "log": "進入村莊時代", "discover": true, "hint": "有田、有木頭，村莊就會長出來。", "summary": "進入村莊時代！草屋換成了木屋。", "icon": "🏛", "order": 1},
-    "era_3": {"text": "進入城鎮時代！磚房和路燈出現了。", "log": "進入城鎮時代", "discover": true, "hint": "村莊夠大、生態夠豐富，就會變成城鎮。", "summary": "進入城鎮時代！磚房和路燈出現了。", "icon": "🏛", "order": 1},
-    "era_4": {"text": "進入現代都市！瓶子裡蓋起了公寓。", "log": "進入現代都市", "discover": true, "hint": "城鎮有磚房和路燈以後……", "summary": "進入現代都市！瓶子裡蓋起了公寓。", "icon": "🏛", "order": 1},
-    "tree_cut": {"text": "小小人砍倒了一棵樹。", "log": "{name}被砍倒了", "discover": true, "hint": "人需要木頭，樹會怎麼樣？", "summary": "{n} 棵樹被砍倒", "icon": "🪓", "order": 7},
-    "land_cleared": {"text": "小小人開墾土地，清掉了一些植物。", "log": "為了蓋房子清掉了{name}", "discover": true, "hint": "蓋房子需要空地。"},
-    "brick_dig": {"text": "小小人挖土燒磚，土變薄了。", "log": "挖土燒磚", "discover": true, "hint": "磚是從哪裡來的？"},
-    "smog": {"text": "都市的空氣變得有點混濁，植物長得慢了。", "log": "空氣變混濁了", "discover": true, "hint": "多種樹可以讓空氣變乾淨。"},
-    "civ_starving": {"text": "存糧不夠了，小小人在挨餓。", "log": "小小人在挨餓", "discover": true, "hint": "生態變少，食物也會變少。"},
-    "civ_decline": {"text": "文明倒退了……生態撐不住這麼多人。", "log": "文明倒退了", "discover": true, "hint": "人和生態要互相照顧。"},
-    "civ_lost": {"text": "小小人都不見了，只剩下房子的遺跡。", "log": "文明消失了", "discover": true, "hint": "沒有食物，也沒有樹……"},
-
-    "hive_built": {"text": "蜜蜂在大樹的樹枝下築了蜂巢！", "log": "{name}在樹上築巢", "discover": true, "hint": "蜜蜂需要大樹，才能安家。"},
-    "bee_honey": {"text": "蜜蜂把花蜜帶回蜂巢，釀成了蜂蜜。", "log": "{name}把花蜜帶回蜂巢", "discover": true, "hint": "採完蜜的蜜蜂會飛去哪裡？"},
-    "bee_born": {"text": "蜂巢裡飛出了一隻新的蜜蜂。", "log": "蜂巢多了一隻蜜蜂", "discover": true, "hint": "蜂蜜存夠了，蜂群就會變大。"},
-    "bee_homeless": {"text": "沒有大樹，蜜蜂找不到地方築巢。", "log": "{name}找不到築巢的地方", "discover": true, "hint": "蜜蜂的家要掛在哪裡？"},
-    "hive_fell": {"text": "樹倒了，蜂巢也掉了下來……", "log": "蜂巢掉下來了", "discover": true, "hint": "蜂巢靠什麼撐著？"},
-    "web_built":     { "text": "蜘蛛結好了一張網。",          "log": "{name}結了一張網",           "discover": true, "summary": "蜘蛛結了 {n} 張網", "icon": "🕸", "order": 30, "hint": "蜘蛛需要可以掛絲的地方：高高的植物、石頭，或瓶壁。" },
-    "spider_capture":{ "text": "蜘蛛捕捉到一隻昆蟲。",         "log": "{name}捕捉到了{target}",      "discover": true, "summary": "蜘蛛捕到 {n} 隻獵物", "icon": "🕷", "order": 31, "hint": "網結好了，就等有東西飛過來。" },
-    "spider_move":   { "text": "蜘蛛等不到獵物，換了個地方。",   "log": "{name}拆網離開",             "discover": true, "hint": "等太久都沒有收穫，蜘蛛會怎麼做？" },
-    "spider_born":   { "text": "瓶中出現了一隻小蜘蛛。",       "log": "出現了一隻小{name}",          "discover": true, "hint": "非常飽的蜘蛛，偶爾會有好消息。" },
-
-    "puddle":        { "text": "水積成了一小攤水窪。",         "log": "形成了{name}",              "discover": true, "hint": "同一個地方倒很多水，或倒在沒有土的玻璃上。" },
-    "puddle_dried":  { "text": "水窪慢慢乾掉了。",            "log": "{name}乾掉了",              "discover": true, "summary": "{n} 攤水窪乾掉了", "icon": "💧", "order": 35, "hint": "水窪不會永遠都在。" },
-    "mosquito_egg":  { "text": "水面上浮著一些小小的卵……",     "log": "水窪裡出現了蚊子的卵",       "discover": true, "hint": "潮濕的瓶子裡，水窪放久了……" },
-    "wriggler":      { "text": "積水中出現了蚊子幼蟲。",       "log": "{name}的孑孓在水裡扭動",       "discover": true, "summary": "水裡孵出 {n} 隻孑孓", "icon": "〰", "order": 36, "hint": "水面上的卵，會在水裡孵化。" },
-
-    "mushroom_up":   { "text": "潮濕的角落冒出了一朵小蘑菇。",   "log": "腐爛的{name}旁冒出了小蘑菇",              "discover": true, "hint": "潮濕、陰暗，又有東西在腐爛的角落。" },
-    "spore":         { "text": "蘑菇噴出了孢子。",            "log": "{name}噴出孢子",             "discover": true, "summary": "蘑菇噴了 {n} 次孢子", "icon": "🍄", "order": 37, "hint": "成熟的蘑菇會把下一代送出去。" },
-    "moss_spread":   { "text": "苔蘚悄悄擴散開來。",          "log": "{name}擴散了",              "discover": true, "hint": "苔蘚喜歡濕氣，也喜歡躲在陰影裡，或靠著石頭。" }
+ "_note": "事件文字。text：第一次發生時的提示（discover=true 會記入圖鑑）；log：事件紀錄；summary：離線回來時的摘要句（{n} 是次數），icon、order 決定摘要的圖示與排序；hint：「觀察筆記」給的線索。{name} 是主角、{target} 是對象。",
+ "events": {
+  "sprout": {
+   "text": "瓶中出現了新芽！",
+   "log": "{name}發芽了",
+   "discover": true,
+   "summary": "{n} 顆種子發芽",
+   "icon": "🌱",
+   "order": 10,
+   "hint": "種子需要土，也需要水。"
+  },
+  "seedling": {
+   "text": "瓶中出現了新的植物幼苗。",
+   "log": "自然掉落的{name}種子發芽了",
+   "discover": true,
+   "hint": "花謝了以後，土裡好像會多出什麼……"
+  },
+  "bloom": {
+   "text": "第一朵花盛開了！",
+   "log": "{name}開花了",
+   "discover": true,
+   "summary": "開了 {n} 朵花",
+   "icon": "🌸",
+   "order": 11,
+   "hint": "給新芽一點時間，還有光。"
+  },
+  "seed_drop": {
+   "text": "花結出了種子，落進土裡。",
+   "log": "{name}結出了種子",
+   "discover": true,
+   "summary": "{n} 朵花結出種子",
+   "icon": "🌰",
+   "order": 12,
+   "hint": "花開到最後，會留下下一代。"
+  },
+  "wither": {
+   "text": "花謝了，回歸大地。",
+   "log": "{name}開始枯萎",
+   "discover": true,
+   "summary": "{n} 株花謝了",
+   "icon": "🍂",
+   "order": 13,
+   "hint": "每朵花都有自己的壽命。"
+  },
+  "birth": {
+   "text": null,
+   "log": "出現了新的{name}",
+   "discover": false
+  },
+  "death": {
+   "text": null,
+   "log": "{name}死亡（{cause}）",
+   "discover": false
+  },
+  "decayed": {
+   "text": "落下的東西化成了養分。",
+   "log": "{name}分解完畢",
+   "discover": true,
+   "summary": "{n} 份遺體或落葉化成養分",
+   "icon": "🟤",
+   "order": 40,
+   "hint": "落下的東西不會永遠留著。"
+  },
+  "placed": {
+   "text": null,
+   "log": "放入了{name}",
+   "discover": false
+  },
+  "nectar": {
+   "text": "蝴蝶開始採蜜。",
+   "log": "{name}在喝{target}的花蜜",
+   "discover": true,
+   "hint": "會飛的小傢伙，喜歡甜甜的東西。"
+  },
+  "pollinated": {
+   "text": "花朵被授粉了，會結出更多種子。",
+   "log": "{name}幫{target}授粉",
+   "discover": true,
+   "hint": "有訪客的花，會結出比較多種子。"
+  },
+  "egg_laid": {
+   "text": "葉子上出現了小小的卵。",
+   "log": "{name}產下了卵",
+   "discover": true,
+   "hint": "吃飽的蝴蝶，會在葉子上留下什麼？"
+  },
+  "caterpillar": {
+   "text": "卵孵化了，是一隻毛毛蟲！",
+   "log": "{name}的卵孵化成幼蟲",
+   "discover": true,
+   "summary": "{n} 隻毛毛蟲孵化",
+   "icon": "🐛",
+   "order": 20,
+   "hint": "葉子上的小點點，過幾天會動起來。"
+  },
+  "munch": {
+   "text": "毛毛蟲正在啃葉子。",
+   "log": "{name}啃食{target}的葉子",
+   "discover": true,
+   "hint": "毛毛蟲肚子餓了，最近的食物就在腳下。"
+  },
+  "pupa": {
+   "text": "幼蟲化成了蛹。",
+   "log": "{name}化蛹了",
+   "discover": true,
+   "summary": "{n} 隻幼蟲化蛹",
+   "icon": "🫘",
+   "order": 21,
+   "hint": "吃飽的毛毛蟲會安靜下來。"
+  },
+  "eclosion": {
+   "text": "羽化了！新的生命飛了起來。",
+   "log": "{name}羽化了",
+   "discover": true,
+   "summary": "{n} 隻昆蟲羽化",
+   "icon": "🦋",
+   "order": 22,
+   "hint": "安靜的蛹裡，正在準備一雙翅膀。"
+  },
+  "ant_scavenge": {
+   "text": "螞蟻正在清理遺體。",
+   "log": "{name}搬走了{target}的遺體",
+   "discover": true,
+   "hint": "螞蟻對倒下的東西很有興趣。"
+  },
+  "ant_carry": {
+   "text": "螞蟻把種子搬到了別的地方。",
+   "log": "{name}搬動了{target}",
+   "discover": true,
+   "hint": "螞蟻會把小小的、圓圓的東西搬走。"
+  },
+  "ant_nectar": {
+   "text": "螞蟻爬上花朵偷喝花蜜。",
+   "log": "{name}偷喝{target}的花蜜",
+   "discover": true,
+   "hint": "螞蟻也愛甜，花朵上的蜜可能被偷喝。"
+  },
+  "ant_born": {
+   "text": "蟻群裡多了一隻新的工蟻。",
+   "log": "多了一隻{name}",
+   "discover": true,
+   "hint": "吃得飽飽的蟻群，會慢慢變熱鬧。"
+  },
+  "nest_founded": {
+   "text": "螞蟻找到夠厚的土，開始挖巢了！",
+   "log": "{name}開始在土裡挖巢",
+   "discover": true,
+   "summary": "螞蟻蓋了 {n} 座新巢",
+   "icon": "🐜",
+   "order": 25,
+   "hint": "螞蟻需要夠厚的土，才能安家。"
+  },
+  "ant_queen": {
+   "text": "一隻螞蟻成了蟻后，住進巢裡。",
+   "log": "{name}成為蟻后",
+   "discover": true,
+   "hint": "蟻巢裡，總有一隻特別的螞蟻。"
+  },
+  "nest_room": {
+   "text": "蟻巢裡挖出了第一個房間。",
+   "log": "蟻巢多了一個房間",
+   "discover": true,
+   "hint": "挖巢的螞蟻，一點一點把土搬出來。"
+  },
+  "nest_queen_room": {
+   "text": "蟻后室挖好了，蟻后搬了進去。",
+   "log": "蟻后室挖好了",
+   "discover": true,
+   "hint": "巢裡最重要的房間，是給誰住的？"
+  },
+  "nest_needs_soil": {
+   "text": "巢挖到瓶底了，土再厚一點才能往下挖。",
+   "log": "蟻巢挖到底了，需要更厚的土",
+   "discover": true,
+   "hint": "巢想往下長，就要有更深的土。"
+  },
+  "jar_dark_sick": {
+   "text": "瓶子太暗了，動物開始生病。開檯燈或曬曬太陽吧。",
+   "log": "{name}因為太暗生病了",
+   "discover": true,
+   "hint": "瓶子裡一直沒有光，會怎麼樣？"
+  },
+  "jar_air_bad": {
+   "text": "瓶子裡的空氣變差了！植物太少，動物喘不過氣。",
+   "log": "瓶子裡的空氣變差了",
+   "discover": true,
+   "hint": "誰在瓶子裡製造新鮮空氣？"
+  },
+  "nest_complete": {
+   "text": "蟻巢完工了！整座地下城都看得見。",
+   "log": "蟻巢完工了",
+   "discover": true,
+   "hint": "很厚的土、很勤勞的螞蟻，和一點耐心。"
+  },
+  "ant_store": {
+   "text": "螞蟻把食物搬回巢裡的儲糧室。",
+   "log": "{name}把食物搬回巢裡",
+   "discover": true,
+   "hint": "吃飽的螞蟻，不會忘記家裡的同伴。"
+  },
+  "ant_homeless": {
+   "text": "土太薄了，螞蟻找不到地方築巢。",
+   "log": "{name}找不到夠厚的土",
+   "discover": true,
+   "hint": "只有薄薄一層土的瓶子，螞蟻會怎麼樣？"
+  },
+  "worm_tunnel": {
+   "text": "蚯蚓在土裡鑽出一條條小通道。",
+   "log": "{name}在土裡鑽來鑽去",
+   "discover": true,
+   "hint": "鬆鬆的、濕濕的土裡，住著誰？"
+  },
+  "worm_eat": {
+   "text": "蚯蚓把落葉拖進土裡吃掉了。",
+   "log": "{name}吃掉了一些{target}",
+   "discover": true,
+   "hint": "落葉蓋在土上，下面的小傢伙會怎麼做？"
+  },
+  "worm_soil": {
+   "text": "蚯蚓鬆過的土，讓植物長得更快。",
+   "log": "{name}在鬆軟的土裡長得更快",
+   "discover": true,
+   "hint": "植物的根，也喜歡鬆鬆的土。"
+  },
+  "worm_surface": {
+   "text": "土裡積太多水，蚯蚓爬到地面透氣。",
+   "log": "{name}爬到地面透氣",
+   "discover": true,
+   "hint": "大水淹過的土裡，誰會跑出來？"
+  },
+  "worm_no_soil": {
+   "text": "沒有土可以鑽，蚯蚓很不舒服。",
+   "log": "{name}找不到土",
+   "discover": true,
+   "hint": "不是每種生物都能待在玻璃上。"
+  },
+  "worm_born": {
+   "text": "土裡多了一條小蚯蚓。",
+   "log": "多了一條{name}",
+   "discover": true,
+   "hint": "吃得飽、土又夠厚，蚯蚓會慢慢變多。"
+  },
+  "grass_spread": {
+   "text": "小草悄悄蔓延開來。",
+   "log": "{name}蔓延了",
+   "discover": true,
+   "hint": "小草長滿了以後，會往旁邊跑。"
+  },
+  "tree_sapling": {
+   "text": "瓶中長出了一棵樹苗！",
+   "log": "{name}長成樹苗",
+   "discover": true,
+   "hint": "一顆很大的種子，需要很深的土。"
+  },
+  "tree_mature": {
+   "text": "樹長大了！樹蔭遮住了一片地。",
+   "log": "{name}長成了大樹",
+   "discover": true,
+   "hint": "樹苗要好幾天才會長大。"
+  },
+  "tree_shallow": {
+   "text": "土太淺，樹根伸不下去。請堆到至少兩層。",
+   "log": "{name}的根扎不下去",
+   "discover": true,
+   "hint": "樹的根很長，需要很深的土。"
+  },
+  "leaf_fall": {
+   "text": "大樹落下了葉子。",
+   "log": "{name}落下葉子",
+   "discover": true,
+   "hint": "大樹也會換葉子。"
+  },
+  "tree_seed": {
+   "text": "大樹結出了種子。",
+   "log": "{name}掉下一顆種子",
+   "discover": true,
+   "hint": "大樹長得夠久，就會有下一代。"
+  },
+  "aphid_arrive": {
+   "text": "葉子上出現了小小的綠色蚜蟲。",
+   "log": "{name}出現了蚜蟲",
+   "discover": true,
+   "hint": "植物長得很茂盛的時候，葉子上會出現小綠點……"
+  },
+  "aphid_boom": {
+   "text": "蚜蟲一下子變多了！",
+   "log": "{name}變多了",
+   "discover": true,
+   "hint": "放著不管的蚜蟲會怎麼樣？"
+  },
+  "ant_aphid": {
+   "text": "螞蟻在照顧蚜蟲，喝牠們分泌的蜜露。",
+   "log": "{name}喝了{target}的蜜露",
+   "discover": true,
+   "hint": "螞蟻和蚜蟲，好像是朋友？"
+  },
+  "ladybug_eat": {
+   "text": "瓢蟲吃掉了一隻蚜蟲。",
+   "log": "{name}吃掉了{target}",
+   "discover": true,
+   "hint": "蚜蟲變多的時候，誰會來幫忙？"
+  },
+  "ladybug_larva": {
+   "text": "瓢蟲的幼蟲也在吃蚜蟲。",
+   "log": "{name}的幼蟲吃掉了{target}",
+   "discover": true,
+   "hint": "長得不像瓢蟲的瓢蟲寶寶。"
+  },
+  "ladybug_egg": {
+   "text": "瓢蟲在蚜蟲旁邊產下了卵。",
+   "log": "{name}產卵了",
+   "discover": true,
+   "hint": "吃飽的瓢蟲，會把孩子放在食物旁邊。"
+  },
+  "grub_eat": {
+   "text": "獨角仙幼蟲在腐葉土裡大口吃著。",
+   "log": "{name}在吃腐葉土",
+   "discover": true,
+   "hint": "厚厚的腐葉土裡，藏著一隻胖胖的幼蟲……"
+  },
+  "beetle_pupa": {
+   "text": "獨角仙幼蟲在土裡做了蛹室。",
+   "log": "{name}化蛹了",
+   "discover": true,
+   "hint": "吃得胖胖的幼蟲，最後會安靜下來。"
+  },
+  "beetle_adult": {
+   "text": "獨角仙羽化了！頭上有一支大角。",
+   "log": "{name}羽化爬出地面",
+   "discover": true,
+   "hint": "土裡的蛹，會變成什麼？"
+  },
+  "beetle_sap": {
+   "text": "獨角仙在樹上吸樹液。",
+   "log": "{name}在吸{target}的樹液",
+   "discover": true,
+   "hint": "大樹的樹幹上，晚上會有訪客。"
+  },
+  "beetle_egg": {
+   "text": "獨角仙在腐葉土裡產卵。",
+   "log": "{name}把卵產在腐葉土裡",
+   "discover": true,
+   "hint": "成蟲會把孩子放在哪裡？"
+  },
+  "tadpole": {
+   "text": "卵孵化成了蝌蚪！",
+   "log": "{name}的卵孵出蝌蚪",
+   "discover": true,
+   "hint": "水窪裡的果凍狀小點點……"
+  },
+  "frog_land": {
+   "text": "蝌蚪長出了腳，跳上岸了！",
+   "log": "{name}長大上岸",
+   "discover": true,
+   "hint": "水窪裡圓圓的、有尾巴的小東西，會變成什麼？"
+  },
+  "frog_catch": {
+   "text": "青蛙伸出舌頭，抓到一隻小蟲！",
+   "log": "{name}吃掉了{target}",
+   "discover": true,
+   "hint": "有水、有飛蟲的地方，會有獵人。"
+  },
+  "frog_egg": {
+   "text": "青蛙在水窪產卵。",
+   "log": "{name}在水窪產卵",
+   "discover": true,
+   "hint": "吃飽的青蛙，會回到水邊。"
+  },
+  "snail_eat": {
+   "text": "蝸牛慢慢啃著葉子。",
+   "log": "{name}在啃{target}",
+   "discover": true,
+   "hint": "潮濕的夜晚，葉子上留下亮亮的痕跡……"
+  },
+  "snail_seal": {
+   "text": "太乾了，蝸牛躲進殼裡封起來。",
+   "log": "{name}躲進殼裡",
+   "discover": true,
+   "hint": "蝸牛不喜歡乾燥。"
+  },
+  "snail_born": {
+   "text": "瓶中多了一隻小蝸牛。",
+   "log": "多了一隻{name}",
+   "discover": true,
+   "hint": "潮濕又有食物，蝸牛會變多。"
+  },
+  "firefly_light": {
+   "text": "夜裡，螢火蟲亮起了光。",
+   "log": "{name}在夜裡發光",
+   "discover": true,
+   "hint": "晚上關燈以後，瓶子裡會亮嗎？"
+  },
+  "firefly_egg": {
+   "text": "螢火蟲在苔蘚邊產卵。",
+   "log": "{name}產卵了",
+   "discover": true,
+   "hint": "很濕、有蝸牛、還有苔蘚的瓶子。"
+  },
+  "firefly_larva_eat": {
+   "text": "螢火蟲幼蟲捕捉了一隻蝸牛。",
+   "log": "{name}的幼蟲吃掉了{target}",
+   "discover": true,
+   "hint": "發光的小傢伙，小時候吃什麼？"
+  },
+  "firefly_adult": {
+   "text": "新的螢火蟲羽化了。",
+   "log": "{name}羽化了",
+   "discover": true,
+   "hint": "螢火蟲的幼蟲長大以後……"
+  },
+  "pillbug_eat": {
+   "text": "鼠婦在吃落葉，把它變成腐葉土。",
+   "log": "{name}在吃{target}",
+   "discover": true,
+   "hint": "翻開落葉，下面會有誰？"
+  },
+  "pillbug_born": {
+   "text": "鼠婦變多了。",
+   "log": "多了一隻{name}",
+   "discover": true,
+   "hint": "潮濕的落葉堆是鼠婦的家。"
+  },
+  "civ_ready": {
+   "text": "瓶子裡的生態越來越穩定了……好像有什麼要發生。",
+   "log": "civ_ready",
+   "discover": true,
+   "hint": "瓶子夠熱鬧、夠穩定的話……"
+  },
+  "humans_appear": {
+   "text": "一個清晨，兩個小小人在樹下醒來了！",
+   "log": "小小人出現了",
+   "discover": true,
+   "hint": "有大樹、有水、有很多生物，而且穩定好幾天。"
+  },
+  "campfire_lit": {
+   "text": "小小人生起了第一堆營火。",
+   "log": "小小人生起了營火",
+   "discover": true,
+   "hint": "人們出現後的第一件事。"
+  },
+  "resident_left": {
+   "log": "小小人長期不開心，已回到野外。",
+   "discover": false,
+   "summary": "有 {n} 位小小人回到野外",
+   "icon": "👣",
+   "order": 5
+  },
+  "building_done": {
+   "text": null,
+   "log": "{name}蓋好了",
+   "discover": false,
+   "summary": "蓋好了 {n} 棟建築",
+   "icon": "🏠",
+   "order": 6
+  },
+  "hut_built": {
+   "text": "第一間草屋蓋好了。",
+   "log": "蓋好了一間草屋",
+   "discover": true,
+   "hint": "有了木頭，就能遮風避雨。"
+  },
+  "human_born": {
+   "text": "瓶中誕生了一個新的小小人。",
+   "log": "誕生了一個小小人",
+   "discover": true,
+   "hint": "吃得飽、有地方住，人就會變多。",
+   "summary": "誕生了 {n} 個小小人",
+   "icon": "👶",
+   "order": 5
+  },
+  "era_1": {
+   "text": "進入農耕時代！小小人開始種田。",
+   "log": "進入農耕時代",
+   "discover": true,
+   "hint": "人變多、存糧夠，就會想要種田。",
+   "summary": "進入農耕時代！小小人開始種田。",
+   "icon": "🏛",
+   "order": 1
+  },
+  "era_2": {
+   "text": "進入村莊時代！草屋換成了木屋。",
+   "log": "進入村莊時代",
+   "discover": true,
+   "hint": "有田、有木頭，村莊就會長出來。",
+   "summary": "進入村莊時代！草屋換成了木屋。",
+   "icon": "🏛",
+   "order": 1
+  },
+  "era_3": {
+   "text": "進入城鎮時代！磚房和路燈出現了。",
+   "log": "進入城鎮時代",
+   "discover": true,
+   "hint": "村莊夠大、生態夠豐富，就會變成城鎮。",
+   "summary": "進入城鎮時代！磚房和路燈出現了。",
+   "icon": "🏛",
+   "order": 1
+  },
+  "era_4": {
+   "text": "進入現代都市！瓶子裡蓋起了公寓。",
+   "log": "進入現代都市",
+   "discover": true,
+   "hint": "城鎮有磚房和路燈以後……",
+   "summary": "進入現代都市！瓶子裡蓋起了公寓。",
+   "icon": "🏛",
+   "order": 1
+  },
+  "tree_cut": {
+   "text": "小小人砍倒了一棵樹。",
+   "log": "{name}被砍倒了",
+   "discover": true,
+   "hint": "人需要木頭，樹會怎麼樣？",
+   "summary": "{n} 棵樹被砍倒",
+   "icon": "🪓",
+   "order": 7
+  },
+  "land_cleared": {
+   "text": "小小人開墾土地，清掉了一些植物。",
+   "log": "為了蓋房子清掉了{name}",
+   "discover": true,
+   "hint": "蓋房子需要空地。"
+  },
+  "brick_dig": {
+   "text": "小小人挖土燒磚，土變薄了。",
+   "log": "挖土燒磚",
+   "discover": true,
+   "hint": "磚是從哪裡來的？"
+  },
+  "smog": {
+   "text": "都市的空氣變得有點混濁，植物長得慢了。",
+   "log": "空氣變混濁了",
+   "discover": true,
+   "hint": "多種樹可以讓空氣變乾淨。"
+  },
+  "civ_starving": {
+   "text": "存糧不夠了，小小人在挨餓。",
+   "log": "小小人在挨餓",
+   "discover": true,
+   "hint": "生態變少，食物也會變少。"
+  },
+  "civ_decline": {
+   "text": "文明倒退了……生態撐不住這麼多人。",
+   "log": "文明倒退了",
+   "discover": true,
+   "hint": "人和生態要互相照顧。"
+  },
+  "civ_lost": {
+   "text": "小小人都不見了，只剩下房子的遺跡。",
+   "log": "文明消失了",
+   "discover": true,
+   "hint": "沒有食物，也沒有樹……"
+  },
+  "hive_built": {
+   "text": "蜜蜂在大樹的樹枝下築了蜂巢！",
+   "log": "{name}在樹上築巢",
+   "discover": true,
+   "hint": "蜜蜂需要大樹，才能安家。"
+  },
+  "bee_honey": {
+   "text": "蜜蜂把花蜜帶回蜂巢，釀成了蜂蜜。",
+   "log": "{name}把花蜜帶回蜂巢",
+   "discover": true,
+   "hint": "採完蜜的蜜蜂會飛去哪裡？"
+  },
+  "bee_born": {
+   "text": "蜂巢裡飛出了一隻新的蜜蜂。",
+   "log": "蜂巢多了一隻蜜蜂",
+   "discover": true,
+   "hint": "蜂蜜存夠了，蜂群就會變大。"
+  },
+  "bee_homeless": {
+   "text": "沒有大樹，蜜蜂找不到地方築巢。",
+   "log": "{name}找不到築巢的地方",
+   "discover": true,
+   "hint": "蜜蜂的家要掛在哪裡？"
+  },
+  "hive_fell": {
+   "text": "樹倒了，蜂巢也掉了下來……",
+   "log": "蜂巢掉下來了",
+   "discover": true,
+   "hint": "蜂巢靠什麼撐著？"
+  },
+  "web_built": {
+   "text": "蜘蛛結好了一張網。",
+   "log": "{name}結了一張網",
+   "discover": true,
+   "summary": "蜘蛛結了 {n} 張網",
+   "icon": "🕸",
+   "order": 30,
+   "hint": "蜘蛛需要可以掛絲的地方：高高的植物、石頭，或瓶壁。"
+  },
+  "spider_capture": {
+   "text": "蜘蛛捕捉到一隻昆蟲。",
+   "log": "{name}捕捉到了{target}",
+   "discover": true,
+   "summary": "蜘蛛捕到 {n} 隻獵物",
+   "icon": "🕷",
+   "order": 31,
+   "hint": "網結好了，就等有東西飛過來。"
+  },
+  "spider_move": {
+   "text": "蜘蛛等不到獵物，換了個地方。",
+   "log": "{name}拆網離開",
+   "discover": true,
+   "hint": "等太久都沒有收穫，蜘蛛會怎麼做？"
+  },
+  "spider_born": {
+   "text": "瓶中出現了一隻小蜘蛛。",
+   "log": "出現了一隻小{name}",
+   "discover": true,
+   "hint": "非常飽的蜘蛛，偶爾會有好消息。"
+  },
+  "puddle": {
+   "text": "水積成了一小攤水窪。",
+   "log": "形成了{name}",
+   "discover": true,
+   "hint": "同一個地方倒很多水，或倒在沒有土的玻璃上。"
+  },
+  "puddle_dried": {
+   "text": "水窪慢慢乾掉了。",
+   "log": "{name}乾掉了",
+   "discover": true,
+   "summary": "{n} 攤水窪乾掉了",
+   "icon": "💧",
+   "order": 35,
+   "hint": "水窪不會永遠都在。"
+  },
+  "mosquito_egg": {
+   "text": "水面上浮著一些小小的卵……",
+   "log": "水窪裡出現了蚊子的卵",
+   "discover": true,
+   "hint": "潮濕的瓶子裡，水窪放久了……"
+  },
+  "wriggler": {
+   "text": "積水中出現了蚊子幼蟲。",
+   "log": "{name}的孑孓在水裡扭動",
+   "discover": true,
+   "summary": "水裡孵出 {n} 隻孑孓",
+   "icon": "〰",
+   "order": 36,
+   "hint": "水面上的卵，會在水裡孵化。"
+  },
+  "mushroom_up": {
+   "text": "潮濕的角落冒出了一朵小蘑菇。",
+   "log": "腐爛的{name}旁冒出了小蘑菇",
+   "discover": true,
+   "hint": "潮濕、陰暗，又有東西在腐爛的角落。"
+  },
+  "spore": {
+   "text": "蘑菇噴出了孢子。",
+   "log": "{name}噴出孢子",
+   "discover": true,
+   "summary": "蘑菇噴了 {n} 次孢子",
+   "icon": "🍄",
+   "order": 37,
+   "hint": "成熟的蘑菇會把下一代送出去。"
+  },
+  "moss_spread": {
+   "text": "苔蘚悄悄擴散開來。",
+   "log": "{name}擴散了",
+   "discover": true,
+   "hint": "苔蘚喜歡濕氣，也喜歡躲在陰影裡，或靠著石頭。"
+  },
+  "bird_catch": {
+   "text": "綠繡眼從樹上飛下來，啄走了一隻小蟲！",
+   "log": "{name}吃掉了{target}",
+   "discover": true,
+   "hint": "有大樹的瓶子，可能會有小鳥來吃蟲。"
+  },
+  "bird_egg": {
+   "text": "綠繡眼在樹上築了巢，裡面有一顆蛋！",
+   "log": "{name}下了一顆蛋",
+   "discover": true,
+   "hint": "兩隻綠繡眼、一棵大樹、吃得飽飽的……"
+  },
+  "bird_left": {
+   "text": "沒有大樹可以停，綠繡眼從瓶口飛走了。",
+   "log": "{name}飛走了"
   }
+ }
 }
