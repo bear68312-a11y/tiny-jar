@@ -549,6 +549,7 @@ async function boot() {
     else if (mode === "backup") {
       renderBackup(sheet.querySelector(".body"), {
         getData: () => ({ ...snapshot(), meta: { ...snapshot().meta, savedAt: Date.now() } }),
+        getError: () => window.__jar.lastError,
         storageOk: storageWorks(),
         toast,
         restore: async (data) => {
@@ -839,7 +840,8 @@ async function boot() {
     if (!state.busy && !document.hidden) {
       // 新手第一次採集和入瓶時降低瓶內傷害。
       if (state.tutorial.active) state.world.gentle = true;
-      tick(realMsToGameMin(dt * 1000, scaleNow()));
+      try { tick(realMsToGameMin(dt * 1000, scaleNow())); }
+      catch (error) { reportError("模擬", error); }
       delete state.world.gentle;
 
     }
@@ -850,10 +852,8 @@ async function boot() {
     try {
       active.draw(current(), dt, now / 1000);
       if (observed?.ent && portrait.isConnected) closeup.draw(portrait,observed.ent,current(),now/1000);
-      drawErrors = 0;
     } catch (error) {
-      console.error("畫面繪製失敗", error);
-      if (++drawErrors === 30) toast("畫面好像出了點問題，請重新整理頁面。如果一直出現，請截圖回報。");
+      reportError(outside ? "外面畫面" : "瓶子畫面", error);
     }
     // 畫面外的空白用牆面和桌面的顏色補滿（手機比 9:16 更長時）
     if (outside && edgeShown !== "wild") {
@@ -871,6 +871,12 @@ async function boot() {
     requestAnimationFrame(frame);
   }
   let drawErrors = 0;
+  // 出錯時記下第一個錯誤（給玩家在 💾 裡複製回報），連續出錯才提醒一次，遊戲照常繼續
+  function reportError(where, error) {
+    console.error(where + "出錯", error);
+    window.__jar.lastError ??= { where, at: new Date().toISOString(), scene: outside ? "wild" : jar.kind, message: String(error?.message ?? error), stack: String(error?.stack ?? "").split(String.fromCharCode(10)).slice(0, 8).join(" | ") };
+    if (++drawErrors === 30) toast("⚠ " + where + "出了點問題（" + String(error?.message ?? error).slice(0, 60) + "）。請到右上角 💾 按「複製錯誤訊息」回報。");
+  }
   window.__jar.save = save; // 新版本接手、重新載入前先存檔
   // 切到別的 App 再回來：補算背景期間的時間
   let hiddenAt = null;

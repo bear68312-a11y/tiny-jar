@@ -49,7 +49,7 @@ export function storageWorks() {
 }
 
 /** 在面板裡畫出備份／還原介面。getData()：目前的存檔物件；restore(data)：套用並重新載入 */
-export function renderBackup(body, { getData, restore, toast, storageOk }) {
+export function renderBackup(body, { getData, getError, restore, toast, storageOk }) {
   body.replaceChildren();
   const h = document.createElement("h2");
   h.textContent = "存檔備份";
@@ -103,5 +103,38 @@ export function renderBackup(body, { getData, restore, toast, storageOk }) {
     }
     restore(data);
   };
-  body.append(h, tip, out, copy, h2, inp, load);
+  // 存檔碼很長時（超過 1 萬字），貼到聊天軟體常會被截斷：改成下載成檔案再傳
+  const file = document.createElement("button");
+  file.className = "chip";
+  file.textContent = "下載存檔檔案（.txt）";
+  file.onclick = async () => {
+    try {
+      const code = out.value || await encodeSave(getData());
+      out.value = code;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
+      a.download = "瓶中小世界存檔_" + new Date().toISOString().slice(0, 10) + ".txt";
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      toast("已下載存檔檔案，可以直接把檔案傳給別人");
+    } catch (e) { toast("下載失敗：" + (e.message || e)); }
+  };
+  body.append(h, tip, out, copy, file, h2, inp, load);
+  // 錯誤回報：遊戲出錯時記下的訊息
+  const err = getError?.();
+  if (err) {
+    const h3 = document.createElement("h3");
+    h3.textContent = "錯誤訊息";
+    const pre = document.createElement("textarea");
+    pre.readOnly = true; pre.rows = 4; pre.id = "errorOut";
+    pre.value = JSON.stringify(err, null, 1);
+    const copyErr = document.createElement("button");
+    copyErr.className = "chip";
+    copyErr.textContent = "複製錯誤訊息";
+    copyErr.onclick = async () => {
+      try { await navigator.clipboard.writeText(pre.value); toast("已複製錯誤訊息"); }
+      catch { pre.focus(); pre.select(); toast("請長按文字框，全選後複製"); }
+    };
+    body.append(h3, pre, copyErr);
+  }
 }

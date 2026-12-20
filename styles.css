@@ -251,7 +251,7 @@ html, body { margin: 0; height: 100%; background: #2b2a3a; overflow: hidden; tou
 .collection .boxRow .toss { font-size: .7em; padding: .3em .5em; background: #e9d6c9; color: #8a3d36; box-shadow: none; }
 #speedBtn { margin-left: .3em; }
 /* 存檔備份 */
-#backupOut, #backupIn { width: 100%; box-sizing: border-box; font: .75em/1.4 ui-monospace, monospace; border-radius: .6em; border: 1px solid #d8c7ad; padding: .5em; margin: .5em 0; background: #fffaf2; color: var(--ink); resize: vertical; word-break: break-all; }
+#backupOut, #backupIn, #errorOut { width: 100%; box-sizing: border-box; font: .75em/1.4 ui-monospace, monospace; border-radius: .6em; border: 1px solid #d8c7ad; padding: .5em; margin: .5em 0; background: #fffaf2; color: var(--ink); resize: vertical; word-break: break-all; }
 .warnText { color: #a0453b; font-weight: 600; }
 
 /* 模型瓶把照顧列換成工作桌，保留切瓶縮圖。 */
