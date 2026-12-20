@@ -846,8 +846,15 @@ async function boot() {
     for (const w of game.jars) if(w===jar || w.kind==="model")
       for (const t of w.toasts.splice(0)) toast((w===jar?"":"模型瓶 "+(game.jars.indexOf(w)+1)+" · ")+t.text);
     const active = outside ? camera : renderer;
-    active.draw(current(), dt, now / 1000);
-    if (observed?.ent && portrait.isConnected) closeup.draw(portrait,observed.ent,current(),now/1000);
+    // 畫面出錯時不要讓整個遊戲停住：記下錯誤、提醒一次，下一幀繼續
+    try {
+      active.draw(current(), dt, now / 1000);
+      if (observed?.ent && portrait.isConnected) closeup.draw(portrait,observed.ent,current(),now/1000);
+      drawErrors = 0;
+    } catch (error) {
+      console.error("畫面繪製失敗", error);
+      if (++drawErrors === 30) toast("畫面好像出了點問題，請重新整理頁面。如果一直出現，請截圖回報。");
+    }
     // 畫面外的空白用牆面和桌面的顏色補滿（手機比 9:16 更長時）
     if (outside && edgeShown !== "wild") {
       edgeShown = "wild";
@@ -863,6 +870,8 @@ async function boot() {
     if (now - saveAt > AUTOSAVE_MS && !state.busy && !document.hidden) { save(); saveAt = now; }
     requestAnimationFrame(frame);
   }
+  let drawErrors = 0;
+  window.__jar.save = save; // 新版本接手、重新載入前先存檔
   // 切到別的 App 再回來：補算背景期間的時間
   let hiddenAt = null;
   addEventListener("visibilitychange", () => {
@@ -886,6 +895,15 @@ async function boot() {
 // 離線快取：正式網址（或網址加上 ?sw=1）才啟用；開發時不啟用，免得改了檔案卻看到舊版
 if ("serviceWorker" in navigator && (!["localhost", "127.0.0.1"].includes(location.hostname) || location.search.includes("sw=1"))) {
   navigator.serviceWorker.register("sw.js").catch((e) => console.warn("離線快取註冊失敗", e));
+  // 新版本的離線快取接手時，整頁重新載入一次，免得新舊版本的檔案混在一起
+  let reloading = false;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || reloading) return; // 第一次安裝不用重新載入
+    reloading = true;
+    try { window.__jar?.save?.(); } catch { /* 存不了就算了，自動存檔每 10 秒一次 */ }
+    location.reload();
+  });
 }
 
 boot().catch((e) => {
