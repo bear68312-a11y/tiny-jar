@@ -48,6 +48,7 @@ async function compact(album,force=false) {
   let size=album.reduce((s,a)=>s+a.photo.length,0);
   if (!force && size<2300000) return;
   for (const a of album) {
+    if (!a.photo || a.photo.startsWith("data:image/png")) continue;
     const img=new Image();
     img.src=a.photo;
     await img.decode();
@@ -63,7 +64,7 @@ async function compact(album,force=false) {
 
 export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,toast,busy}) {
   const p=game.player, goods=catalog(db);
-  const model=modelPanels({game,db,body,save,refresh,toast,busy,node,button,row,shop});
+  const model=modelPanels({game,db,body,save,refresh,toast,busy,node,button,activate});
   let tab="藍圖";
   function shop(reset=false,category=tab) {
     tab=category;
@@ -77,11 +78,11 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
     }
     body.append(tabs,node("p",{
       藍圖:"買一次就能重複使用。打開「藍圖」選擇工地。",
-      材料:"養殖瓶可拖入建材，模型瓶會自動從背包領料。",
-      模型:"模型瓶專用的永久藍圖。購買後到模型工作桌選擇開工。",
+      材料:"在素材列或造景工具中，將建材拖進瓶內庫存。",
+      模型:"模型瓶專用的精緻大型版。另需對應的小木屋、老爺車或帆船藍圖，在藍圖造景中切換版本。",
       植物:"購入後在採集盒選取，再點想種的位置。",
       生物:"購入後先住在採集盒。請準備好棲地再放入。",
-      瓶子:"前三款是養殖瓶，模型瓶附工作桌。桌上有 "+game.jars.length+" / 4 個瓶子。所有瓶子都會繼續過日子。",
+      瓶子:"前三款是養殖瓶，模型瓶可造景、展示。桌上有 "+game.jars.length+" / 4 個瓶子。所有瓶子都會繼續過日子。",
       工具:"購買後永久生效。到外面選擇工具。",
     }[tab],"sub"));
     for (const item of goods[tab]) {
@@ -95,7 +96,7 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
         if (item.sp) toast(item.name+"已放進採集盒");
         if (item.cols || item.id==="model") toast("回到房間，點桌上縮圖切換瓶子。");
       };
-      const gift=item.id==="bp_tent" && !owned;
+      const gift=item.id==="bp_tent" && !owned && game.jar.kind!=="model";
       controls.append(button(owned?"已擁有":gift?"入住贈禮":item.price+" 金",()=>purchase(1),gift||owned||item.price>p.coins||(item.cols||item.id==="model")&&game.jars.length>=4));
       if(item.key) controls.append(button("5 件 "+item.price*5+" 金",()=>purchase(5),item.price*5>p.coins));
       row(body,item,controls,db.kits[item.id]?item.parts.length+" 件 · 基本價 "+item.value+" 金":db.plans[item.id] ? description(db,item) : item.key ? "背包 "+(p.bag[item.key]??0)+" 件" : "");
@@ -104,7 +105,7 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
   }
 
   function plans() {
-    if (game.jar.kind==="model") return model.plans();
+    if (game.jar.kind==="model") return model.inventory();
     const w=game.jar, ci=civInfo(w,db);
     body.replaceChildren(node("h2","藍圖與庫存"));
     if(w.kind!=="jar") {
@@ -113,6 +114,12 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
     }
     body.append(node("p","居民 "+ci.pop+" 人　床位 "+ci.housing+"　存糧 "+ci.food.toFixed(1)),
       node("p","居民白天依序施工。缺材料時會砍成熟的樹、敲小石頭或用厚土燒磚。缺糧時從素材列拖入食物。安居的成人閒時會備料。每日可收取多餘木材、石材和磚共 6 件。","sub"));
+    // 讓小小人自己蓋：沒有藍圖要施工、材料夠的時候，依人數和時代蓋草屋、木屋、田、磚房……
+    const auto=w.autoBuild!==false;
+    const era=db.civ.eras[w.civ.era??0]?.name??"部落";
+    const toggle=button((auto?"✓ ":"")+"讓小小人自己蓋（"+(auto?"開":"關")+"）",()=>{if(!busy()){w.autoBuild=!auto;refresh();save();plans();}});
+    toggle.classList.toggle("on",auto);
+    body.append(toggle,node("p",auto?"目前時代："+era+"。藍圖優先；沒有藍圖工程、材料又夠時，小小人會自己蓋時代建築。":"關閉中：小小人只照你的藍圖蓋。","sub"));
     const stock=node("div",null,"inventory");
     for(const m of goods.材料){
       const n=p.bag[m.key]??0;
@@ -212,10 +219,10 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
   // 每瓶共用一個離屏繪圖器，縮圖只在內容或遊戲時間變動時重拍。
   let key="",preview;
   function shelf() {
-    if(game.jar.kind==="model") model.sync();
+    model.sync();
     const root=$("shelf");
     if(root.hidden)return;
-    const next=game.active+"|"+game.jars.map(w=>[w.seed,Math.floor(w.time/60),w.project?.index,w.crew?.length,w.entities.length,w.lamp,w.logSeq].join("/")).join("|");
+    const next=game.active+"|"+game.jars.map(w=>[w.seed,Math.floor(w.time/60),w.dioUid,w.sites?.map(s=>s.index).join(","),w.entities.length,w.lamp,w.logSeq].join("/")).join("|");
     if(next===key)return;
     key=next;
     root.replaceChildren();
@@ -234,5 +241,5 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
       root.append(b);
     }
   }
-  return {shop,plans,value,album,goals:listGoals,shelf,crew:model.crew,exhibits:model.exhibits,exhibit:model.exhibit};
+  return {shop,plans,value,album,goals:listGoals,shelf,inventory:model.inventory,exhibits:model.exhibits,exhibit:model.exhibit};
 }

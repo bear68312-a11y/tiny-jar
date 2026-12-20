@@ -1,191 +1,158 @@
-import { pigments, dyeNames, useSpecial } from "../game/desk.js";
 import { galleryView,paintSwap } from "../render/gallery.js";
+import { modelPicture } from "../render/models.js";
 import { askConfirm } from "./confirm.js";
-import { personName } from "./panels.js";
 import { iconCanvas } from "../render/icons.js";
-import { materialText } from "../sim/workshop.js";
-import { available,hire,dismiss,beginModel,addGarden,plantable,priceOf,sellExhibit,modelReport,speed,materialFor } from "../game/models.js";
-import { buy } from "../game/core.js";
+import { dyeNames,materialName } from "../game/processing.js";
+import { exhibitPrice,sellExhibit,SHELF_LIMIT } from "../game/models.js";
+import { displayModel,restoreExhibit,quote,sell,deliver } from "../game/core.js";
 
-export function modelPanels({game,db,body,save,refresh,toast,busy,node,button,row,shop}) {
+export function modelPanels({game,db,body,save,refresh,activate,toast,busy,node,button}) {
   const p=game.player;
-  let activeTitle,render,stamp;
-  const key=()=>[game.jar.time,game.jar.logSeq,p.coins,p.exhibits.length].join("/");
-  function header(title,view) {
-    render=view;stamp=key();
-    activeTitle=node("h2",title);
-    body.replaceChildren(activeTitle);
-  }
-  function sync() {
-    if (activeTitle?.isConnected && !body.closest("[hidden]") && stamp!==key() && !body.querySelector(":active")) {
-      const top=body.scrollTop;
-      render();
-      body.scrollTop=top;
-    }
-  }
-  function commit(view) {
-    const top=body.scrollTop;
-    refresh();save();view();body.scrollTop=top;
-  }
-  function action(label,fn,disabled=false) {
-    return button(label,()=>{if(!busy()) fn()},disabled);
-  }
-  function crew() {
-    const w=game.jar;
-    header("雇用工匠　"+w.crew.length+" / 3",crew);
-    body.append(node("p","簽約 "+db.models.contract+" 金，每人每滿一天 "+db.models.wage+" 金。每天 6 點至 18 點工作，完工或解約就回村。"));
-    body.append(node("p","熟練度每裝一件增加 1，換瓶後仍保留。缺工資時全組停工，補足後自動復工。","sub"));
-    const residents=available(game.wild);
-    for (const [title,list,working] of [["工作桌",w.crew,true],["村莊",residents,false]]) {
-      body.append(node("h4",title+" · "+list.length+" 人"));
-      for (const h of list) {
-        const due=working?" · "+(w.time>=h.payAt?"等待付薪":"距發薪 "+((h.payAt-w.time)/60).toFixed(1)+" 小時"):"";
-        const label=personName(h);
-        const btn=working?action("解約",async()=>{
-          if (await askConfirm("讓"+label+"回村？已付的簽約金和工資不退還。",{ok:"解約"}) && !busy()) {
-            dismiss(game,h.uid);commit(crew);
-          }
-        }):action("雇用",()=>{
-          const error=hire(game,db,h.uid);
-          if (error) toast(error);
-          commit(crew);
-        },w.crew.length>=3 || p.coins<db.models.contract);
-        row(body,{id:"human",person:h,name:label,desc:"熟練度 "+(h.skill??0)+" · 效率 "+Math.round(speed(h)*100)+"%"+due},btn);
-      }
-    }
-    body.append(action("工作桌",plans));
+  const action=(text,fn,disabled)=>button(text,()=>{if (!busy()) return fn();},disabled);
+  function picture(scene) {
+    const {rgba,thumbnail}=modelPicture(scene,db);
+    const canvas=node("canvas");
+    canvas.width=432; canvas.height=320;
+    const ctx=canvas.getContext("2d");
+    ctx.putImageData(new ImageData(rgba,432,320),0,0);
+    ctx.globalCompositeOperation="destination-over";
+    const bg=ctx.createLinearGradient(0,0,0,320);
+    bg.addColorStop(0,"#31304b"); bg.addColorStop(1,"#75454a");
+    ctx.fillStyle=bg;ctx.fillRect(0,0,432,320);
+    return {canvas,thumbnail};
   }
 
-  function supplies(a,kit) {
-    const missing={},bag={...p.bag},n=a.fine?2:1;
-    for (const part of kit.parts.slice(a.index+Number(a.work>0))) {
-      if (part.material==="plant" || part.id==="ropes" && bag.silk>0) continue;
-      const k=materialFor(part,bag,a.fine)??part.material;
-      const left=(bag[k]??0)-n;
-      if (left<0) missing[k]=(missing[k]??0)-left;
-      bag[k]=Math.max(0,left);
-    }
-    const cost=Object.entries(missing).reduce((s,[k,v])=>s+v*db.blueprints.materials[k].price,0);
-    return {missing,cost};
+  // 只有開著的庫存與估價需要跟著固定步更新。輸入作品名稱時不更換焦點。
+  let panel;
+  function sync() {
+    if (!panel || !panel.heading.isConnected || body.closest("[hidden]") || body.querySelector(":active")) return;
+    const w=game.jar;
+    if (panel.w!==w || panel.time===w.time) return;
+    const top=body.scrollTop;
+    if (panel.name) {
+      if (document.activeElement===panel.name) return;
+      const name=panel.name.value;
+      value(quote(game,db));
+      panel.name.value=name;
+    } else inventory();
+    body.scrollTop=top;
   }
-  function plans() {
-    const w=game.jar,a=w.project;
-    header("模型工作桌　● "+p.coins,plans);
-    body.append(action("雇用工匠 · "+w.crew.length+" / 3",crew),action("展示品 · "+p.exhibits.length,exhibits));
-    body.append(node("h4","桌上加工　"+w.desk.length+" / 3"),
-      node("p","從採集盒選一樣，再點桌面。工匠會先加工，夜間休息。顏料與植物優先用於製作中的模型，多餘的留在背包。","sub"));
-    for (const job of w.desk) body.append(node("p",db.species[job.ent.sp].name+" · "+job.minutes+" / "+db.models.process[job.recipe].minutes+" 分"));
-    body.append(node("p","蜘蛛絲 ×"+(p.bag.silk??0)+" · 裝帆船繩索時自動代替布，品質加 5 分。"));
-    if (a?.pigment) body.append(node("p",dyeNames[a.pigment]+"花朵顏料 · 品質加 5 分"));
-    if (a?.silk) body.append(node("p","已用蜘蛛絲製作繩索 · 品質加 5 分"));
-    if (a?.plant && a.id!=="model_house") body.append(node("p","已鋪上草地 · 品質加 10 分"));
-    for (const key of [...pigments.map(c=>"dye_"+c),"moss","grass"]) {
-      if (!p.bag[key]) continue;
-      const dye=key.startsWith("dye_"),label=dye?dyeNames[key.slice(4)]+"顏料":db.species[key].name;
-      body.append(action("使用"+label+" ×"+p.bag[key],()=>{useSpecial(game,key);commit(plans)},
-        !a || a.phase==="finish" || !!(dye?a.pigment:a.plant)));
+
+  function inventory() {
+    const w=game.jar;
+    body.replaceChildren(node("h2","瓶內庫存 · "+w.entities.length+" 位居民"),
+      node("p","可從造景工具逐件拖入，或按下方按鈕一次送入背包裡的同種材料。小小人白天先研究採集物，再搬材料施工。","sub"));
+    panel={w,time:w.time,heading:body.firstChild};
+    const grid=node("div",null,"inventory");
+    for (const key of new Set([...Object.keys(db.blueprints.materials),...Object.keys(w.store),...Object.keys(p.bag)])) {
+      const n=p.bag[key]??0;
+      grid.append(action(materialName(db,key)+" "+(w.store[key]??0)+"　送入 "+n,()=>{
+        if (deliver(game,key,n)) {refresh();save();inventory();}
+      },!n));
     }
-    if (!a) {
-      body.append(node("p","選一張永久藍圖。開工時逐件從背包扣材料，精選用量加倍，品質加 15 分。","sub"));
-      for (const kit of db.models.list) {
-        const controls=node("div",null,"rowActions");
-        if (p.modelPlans.includes(kit.id)) for (const fine of [false,true]) {
-          controls.append(action(fine?"精選開工":"一般開工",()=>{
-            if (beginModel(game,db,kit.id,fine)) commit(plans);
-          }));
-        } else controls.append(action("買藍圖",()=>shop(true,"模型")));
-        const needs={};
-        for(const part of kit.parts) if(part.material!=="plant") needs[part.material]=(needs[part.material]??0)+1;
-        row(body,kit,controls,materialText(db,needs)+(kit.id==="model_house"?" · 可加花或苔蘚":kit.id==="model_ship"?" · 玻璃可換石材":""));
+    body.append(grid);
+    for (const job of w.jobs) body.append(node("p",db.species[job.ent.sp].name+" · 研究 "+job.minutes+" / "+db.models.process[job.recipe].minutes+" 分"));
+    body.append(node("p","精緻帆船會優先用蜘蛛絲綁繩。精緻大型模型可使用一份花朵顏料。","sub"));
+    for (const s of w.sites.filter(s=>s.deluxe && !s.pigment)) {
+      for (const [color,label] of Object.entries(dyeNames)) {
+        const key="dye_"+color;
+        if (w.store[key]) body.append(action(db.plans[s.id].name+"染成"+label,()=>{
+          if (s.pigment || !w.store[key]) return;
+          s.pigment=color; w.store[key]--; refresh();save();inventory();
+        }));
       }
-      return;
-    }
-    const {part,kit,status}=modelReport(w,db);
-    body.append(node("h3",kit.name+" · 已裝 "+a.index+" / "+kit.parts.length),
-      node("p",status+"　"+(part?part.name+" "+Math.floor(a.work/part.hours*100)+"%":"完成！")));
-    const {cost,missing}=supplies(a,kit);
-    if(cost) {
-      body.append(node("p","尚缺 "+materialText(db,missing),"problem"),action("商店補齊 · "+cost+" 金",()=>{
-        if(w.project!==a)return plans();
-        const order=supplies(a,kit);
-        if(order.cost>p.coins)return toast("金幣不足");
-        for(const [k,n] of Object.entries(order.missing))buy(game,db,"mat_"+k,n);
-        commit(plans);
-      },cost>p.coins));
-    }
-    body.append(node("p",(a.fine?"精選 · 每件用兩份":"一般 · 每件用一份")+"，每次開工自動從背包領取。"));
-    if (a.id==="model_house") {
-      body.append(node("p",a.plant?"已種下"+db.species[a.plant].name+"，品質加 10 分。":"可從採集盒放一株花或苔蘚，品質加 10 分。沒有植物會保留空庭院。"));
-      if (!a.plant) for (const e of game.box.filter(plantable))
-        body.append(action("種下"+db.species[e.sp].name,()=>{addGarden(game,e);commit(plans)}));
-    }
-    body.append(action(a.rush?"恢復原速":"加快至 1.6 倍",()=>{a.rush=!a.rush;commit(plans)},a.phase==="finish"),
-      node("p",a.rushed?"本件已趕工，品質減 15 分。":"一旦趕工，這件作品的品質會減 15 分。","sub"));
-    for (const [i,item] of kit.parts.entries()) {
-      const b=node("div",null,"scorePart");
-      const materials=item.material==="plant"?"花或苔蘚（選配）":[item.material,...item.alternatives??[]].map(k=>db.blueprints.materials[k].name).join("或");
-      b.append(node("strong",(i<a.index?"✓ ":i===a.index?"▶ ":"")+item.name),node("div",materials+(item.id==="ropes"?"或蜘蛛絲":"")+" · "+item.hours+" 工時"));
-      body.append(b);
     }
   }
+
   function value(report) {
-    const {kit,status,part,lines,score,quality}=report;
-    header("模型估價",()=>value(modelReport(game.jar,db)));
-    if (!kit) {body.append(node("p",status),action("工作桌",plans));return}
-    body.append(node("h3",kit.name+" · 預估 "+score+" 金"),node("p",status+" · "+(part?.name??"完成")+" · 已裝 "+game.jar.project.index+" / "+kit.parts.length));
-    for(const [name,n] of lines)body.append(node("div",name+"　"+(n>0?"+":"")+n,"scorePart"));
-    body.append(node("p","預估品質 "+quality+" / 100　基本價 "+kit.value+" × "+(.5+quality/100).toFixed(2)),
-      node("p","熟練度會隨組裝增加。完工後到展示品清單出售。","sub"),action("展示品",exhibits));
+    const w=game.jar;
+    body.replaceChildren(node("h2","造景估價　"+report.score+" 金幣"));
+    const name=node("input");name.maxLength=32;name.placeholder="替作品命名（可留空）";
+    panel={w,time:w.time,heading:body.firstChild,name};
+    const controls=node("div",null,"sale");
+    const capture=()=>{
+      const {canvas,thumbnail}=picture(w);
+      return {photo:canvas.toDataURL("image/png"),thumbnail,name:name.value,date:new Date().toLocaleDateString("zh-TW")};
+    };
+    const show=action("展示",()=>{
+      if (p.exhibits.length>=SHELF_LIMIT) return toast("展示架已滿，請先拿回或賣出一件作品。");
+      if (game.jar===w && displayModel(game,db,capture())) {
+        activate();toast("作品已放上展示架，換上了新的空模型瓶。");
+      }
+    },!report.sellable);
+    const sale=action("賣出",async()=>{
+      const current=quote(game,db);
+      if (!await askConfirm("確定以 "+current.score+" 金幣賣出造景與瓶內庫存？居民會回採集盒，滿了就回村。照片會收入作品集。",{ok:"賣出",danger:true})) return;
+      if (busy() || game.jar!==w) return;
+      if (quote(game,db).score!==current.score) { value(quote(game,db)); return toast("工程進度有變，請確認新估價。"); }
+      if (sell(game,db,{...capture(),confirmed:true})) {
+        activate();toast("售出獲得 "+current.score+" 金幣，照片已收入作品集。");
+      }
+    },!report.sellable);
+    sale.classList.add("danger");
+    controls.append(name,show,sale);
+    body.append(controls,node("p",report.sellable?"展示時保留地形、裝飾、工程與庫存。居民回採集盒，滿了就回村。":"先放入裝飾或完成一棟建築。","sub"));
+    for (const section of report.sections) {
+      const part=node("section",null,"scorePart");
+      part.append(node("strong",section.name+"　"+section.total+" 分"));
+      for (const [label,n] of section.lines) {
+        const line=node("div",label);
+        line.append(node("b",(n>=0?"+":"")+n));part.append(line);
+      }
+      body.append(part);
+    }
   }
+
+  const title=e=>e.name??db.kits[e.model].name;
   function exhibits() {
-    header("展示品　"+p.exhibits.length+" 件",exhibits);
-    if(!p.exhibits.length)body.append(node("p","模型完成後會自動收藏，最近三件會放在房間牆上。"));
-    for(const e of [...p.exhibits].reverse()) {
-      const kit=db.kits[e.model];
+    body.replaceChildren(node("h2","展示架　"+p.exhibits.length+" / "+SHELF_LIMIT));
+    if (!p.exhibits.length) body.append(node("p","到模型瓶的「估價」選擇「展示」，就能把造景留在這裡。"));
+    for (const e of [...p.exhibits].reverse()) {
       const card=node("button",null,"exhibit");
       card.onclick=()=>exhibit(e);
-      card.append(iconCanvas(e.thumbnail,{swap:paintSwap(e.model,e.pigment)}),node("strong",kit.name),
-        node("small",e.date+" · 品質 "+e.quality),node("span","放大欣賞　›"));
+      const image=e.scene?picture(e.scene).canvas:iconCanvas(e.thumbnail,{swap:paintSwap(e.model,e.pigment)});
+      card.append(image,node("strong",title(e)),node("small",e.date+" · "+exhibitPrice(db,e)+" 金"),node("span","放大欣賞　›"));
       body.append(card);
     }
   }
 
   function exhibit(e) {
     if (busy() || !p.exhibits.includes(e)) return;
-    const kit=db.kits[e.model],price=priceOf(kit,e.quality);
-    const root=node("section",null,"gallery"),canvas=node("canvas"),card=node("section",null,"labelCard");
-    root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");
-    root.setAttribute("aria-label",kit.name);
-    canvas.width=432;canvas.height=300;
-    const context=canvas.getContext("2d"),render=galleryView(),image=context.createImageData(432,300);
-    const materials=[e.pigment && dyeNames[e.pigment]+"花朵顏料",e.silk && "蜘蛛絲繩索",db.species[e.plant]?.name].filter(Boolean);
-    card.append(node("small","收藏編號　"+String(e.id).padStart(3,"0")+"　 ·　"+e.date+" 完成"),
-      node("h2",kit.name),node("strong","品質　"+e.quality+" / 100"),
-      node("p","工匠　"+(e.artisans?.join("、")||"未記錄")),
-      node("p","特別材料　"+(materials.join("、")||"無")));
+    const root=node("section",null,"gallery"),card=node("section",null,"labelCard");
+    root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-label",title(e));
+    const price=exhibitPrice(db,e),canvas=e.scene?picture(e.scene).canvas:node("canvas");
+    card.append(node("small","收藏編號　"+String(e.id).padStart(3,"0")+"　 ·　"+e.date),node("h2",title(e)));
     const controls=node("div",null,"galleryActions");
-    const close=button("關閉",()=>root.remove());
-    const sell=action("賣出 · "+price+" 金",async()=>{
-      if (!await askConfirm("確定以 "+price+" 金幣賣出"+kit.name+"？這件展示品會從收藏和陳列架移除。",{ok:"賣出",danger:true})) return;
-      if (!busy() && sellExhibit(game,db,e.id,true)) {
-        root.remove();toast("售出獲得 "+price+" 金幣");
-        refresh();save();
-        if (!body.closest("[hidden]")) exhibits();
-      }
-    });
-    controls.append(sell,close);
-    root.append(canvas,card,controls);
-    document.getElementById("stage").append(root);
-    close.focus();
-    let last=-100;
-    function animate(now) {
-      if (!root.isConnected) return;
-      if (now-last>=80) {
-        image.data.set(render(e,now/1000));context.putImageData(image,0,0);last=now;
+    if (e.scene) {
+      card.append(node("strong","估價　"+price+" 金幣"),node("p","建築與工地 "+e.scene.sites.length+" 處 · 裝飾 "+e.scene.decor.length+" 件"));
+      const canRestore=node("p","","problem");
+      card.append(canRestore);
+      controls.append(action("拿回造景",()=>{
+        if (!restoreExhibit(game,db,e.id)) {canRestore.textContent="桌上已有四瓶，請先空出一個模型瓶。";return;}
+        root.remove();activate();toast("已拿回作品，可以繼續造景。");
+      }));
+    } else {
+      canvas.width=432;canvas.height=300;
+      const context=canvas.getContext("2d"),render=galleryView(),image=context.createImageData(432,300);
+      const materials=[e.pigment && dyeNames[e.pigment]+"花朵顏料",e.silk && "蜘蛛絲繩索",db.species[e.plant]?.name].filter(Boolean);
+      card.append(node("strong","品質　"+e.quality+" / 100"),node("p","工匠　"+(e.artisans?.join("、")||"未記錄")),node("p","特別材料　"+(materials.join("、")||"無")));
+      let last=-100;
+      function animate(now) {
+        if (!root.isConnected) return;
+        if (now-last>=80) {image.data.set(render(e,now/1000));context.putImageData(image,0,0);last=now;}
+        requestAnimationFrame(animate);
       }
       requestAnimationFrame(animate);
     }
-    animate(performance.now());
+    const close=button("關閉",()=>root.remove());
+    controls.append(action("賣出 · "+price+" 金",async()=>{
+      if (!await askConfirm("確定以 "+price+" 金幣賣出「"+title(e)+"」？作品將移出展示架，照片收入作品集。",{ok:"賣出",danger:true})) return;
+      if (!busy() && sellExhibit(game,db,e.id,true,e.photo||canvas.toDataURL("image/png"))) {
+        root.remove();refresh();save();toast("售出獲得 "+price+" 金幣，照片已收入作品集。");
+        if (!body.closest("[hidden]")) exhibits();
+      }
+    }),close);
+    root.append(canvas,card,controls);document.getElementById("stage").append(root);close.focus();
   }
-  return {plans,crew,value,exhibits,exhibit,sync};
+  return {inventory,value,exhibits,exhibit,sync};
 }

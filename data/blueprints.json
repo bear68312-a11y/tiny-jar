@@ -34,7 +34,7 @@
     "cloth": { "name": "布",   "icon": "cloth", "price": 8, "desc": "縫帳篷和船帆的布料，無法自行採集。" }
   },
   "list": [
-    { "id": "bp_tent",        "name": "露營帳篷",   "w": 1, "cost": { "cloth": 2, "wood": 1 },                 "work": 4,  "price": 0,   "value": 15,  "housing": 2, "theme": ["camp"],             "desc": "第一位小小人入住時，會送你藍圖和 2 塊布。" },
+    { "id": "bp_tent",        "name": "露營帳篷",   "w": 1, "cost": { "cloth": 2, "wood": 1 },                 "work": 4,  "price": 5,   "value": 15,  "housing": 2, "theme": ["camp"],             "desc": "最簡單的家。第一位小小人入住時會送你這張藍圖和 2 塊布，也可以在商店買。" },
     { "id": "bp_cabin",       "name": "小木屋",     "w": 1, "cost": { "wood": 8 },                             "work": 14, "price": 30,  "value": 40,  "housing": 2, "theme": ["forest", "village"], "desc": "斜屋頂、煙囪和一扇小圓窗的木屋。", "stretch": { "maxW": 3, "maxFloors": 2 }, "kit": "model_house" },
     { "id": "bp_garden_farm", "name": "小菜園",     "w": 1, "cost": { "wood": 3 },                             "work": 8,  "price": 25,  "value": 25,  "food_per_h": 0.4, "theme": ["village", "farm"], "desc": "一畦一畦的蔬菜，小小人靠它吃飯。", "stretch": { "maxW": 4, "maxFloors": 1 } },
     { "id": "bp_stone_cottage","name": "石砌小屋",  "w": 1, "cost": { "stone": 10, "wood": 3 },                "work": 20, "price": 45,  "value": 60,  "housing": 3, "theme": ["village", "fairytale"], "desc": "石牆、木門、爬滿藤蔓的童話小屋。", "stretch": { "maxW": 3, "maxFloors": 2 } },

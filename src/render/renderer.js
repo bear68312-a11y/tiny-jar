@@ -46,7 +46,7 @@ export class Renderer {
     this.nests = new Map(); // 巢 uid → 畫面上的通道與房間（螞蟻在地底走路用）
     this.nestHits = [];
     this.buildHits = [];
-    this.crewHits = [];
+    this.modelHits = [];
     this.buildings = new Map(); // 建築 uid → 畫面上的位置
     this.groundList = [];
     this.falls = new Map(); // uid → { y, vy }：剛放入、還在掉落的個體
@@ -120,7 +120,7 @@ export class Renderer {
       this.frame.light.set(this.bg.light);
       const p=painterFor(this.frame);
       drawShelf(p,this.exhibits,true);
-      drawModel(p,world,this.db,t,this.crewHits,this.dioGhost);
+      drawModel(p,world,this.db,t,this.modelHits,this.dioGhost);
       this.present();
       return;
     }
@@ -153,7 +153,9 @@ export class Renderer {
     const p = painterFor(f);
 
     // 土量、水量平滑變化（剛倒下去的土慢慢堆起來）
-    const n = world.cols.length, k = 1 - Math.exp(-dt * 2.5);
+    // 土慢慢堆起來；水比較快（約半秒流到位），玩家剛加水或撈水時更快
+    const n = world.cols.length, k = 1 - Math.exp(-dt * 2.5), kw = 1 - Math.exp(-dt * (this.waterKick ? 7 : 4));
+    if (this.waterKick) this.waterKick = Math.max(0, this.waterKick - dt);
     if (!this.dispSoil || this.dispSoil.length !== n) {
       this.dispSoil = world.cols.map((c) => c.soil);
       this.dispWater = world.cols.map((c) => c.water);
@@ -164,9 +166,9 @@ export class Renderer {
     for (let i=0; i<n; i++) {
       const c = world.cols[i];
       changed = approach(this.dispSoil,i,c.soil,k) || changed;
-      changed = approach(this.dispWater,i,c.water,k) || changed;
+      changed = approach(this.dispWater,i,c.water,kw) || changed;
       changed = approach(this.dispHumus,i,c.humus || 0,k) || changed;
-      changed = approach(this.dispPool,i,c.pool || 0,k) || changed;
+      changed = approach(this.dispPool,i,c.pool || 0,kw) || changed;
     }
     // 土層與蟻道共用快取。土量、房間進度或糧食改變才重建路徑。
     if (changed || this.soilTime !== world.time || this.soilCount !== world.entities.length) {

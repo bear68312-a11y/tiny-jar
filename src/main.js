@@ -1,25 +1,26 @@
 // 遊戲進入點：載入資料 → 讀檔或建立新瓶子 → 每幀推進模擬並繪製。
 import { react } from "./sim/people.js";
 import { onShelf, shelfItem } from "./render/models.js";
-import { placeOnDesk, waterDesk, dyeNames, flowerColor } from "./game/desk.js";
-import { modelReport } from "./game/models.js";
+import { dyeNames, flowerColor, materialName } from "./game/processing.js";
+import { hitSite, siteHeight } from "./render/diorama.js";
+import { modelReport, recallPerson } from "./game/models.js";
 import { harvest, harvestLeft, boxUsed, goals, advanceGame, catchUpGame, catalog, checkGoals, collect, deliver, placeFromBox, syncCodex } from "./game/core.js";
 import { placePlan, materialText } from "./sim/workshop.js";
 import { createWorkshop } from "./ui/workshop.js";
-import { pickUp, releaseInto, weatherInfo, surfaceVisible, catchChance, civInfo, applyElement, effectiveScale, realMsToGameMin, gameDay, gameHour, offlineGameMinutes, summarize } from "./sim/index.js";
+import { pickUp, releaseInto, settleWater, weatherInfo, surfaceVisible, catchChance, civInfo, applyElement, effectiveScale, realMsToGameMin, gameDay, gameHour, offlineGameMinutes, summarize } from "./sim/index.js";
 import { renderInfoCard, renderCodex, renderJournal, renderSummary, renderGifts, awayText, spanText } from "./ui/panels.js";
 import { createAds } from "./platform/ads.js";
 import { scheduleAwayNotifications, cancelAwayNotifications } from "./platform/notify.js";
 import { GIFTS, createRewardState, giftsLeft, useGift, pickHint } from "./game/rewards.js";
 import { loadDb } from "./platform/data.js";
-import { newGame, loadSave, writeSave, clearSave, migrate } from "./platform/save.js";
+import { newGame, loadSave, preloadSave, saveHealth, writeSave, writeSaveNow, clearSave, migrate } from "./platform/save.js";
 import { createSupply, remaining, consume } from "./platform/supply.js";
-import { loadSprites, hasSprite, spriteInfo } from "./render/sprites.js";
+import { loadSprites, hasSprite } from "./render/sprites.js";
 import { Renderer } from "./render/renderer.js";
 import { W, H, TABLE_Y, makeCols } from "./render/layout.js";
 import { askConfirm } from "./ui/confirm.js";
 import { renderBackup, storageWorks } from "./ui/backup.js";
-import { DIO, groundY as dioGround, colW as dioColW, shapeTerrain, colAt as dioCol, inBottle, placeDecor, decorable, placeSite, siteProblem, siteSpec, sizeRules, removeSite, ensureDiorama } from "./game/diorama.js";
+import { DIO, siteBase, siteSteps, refundFor, shapeTerrain, colAt as dioCol, inBottle, placeSite, siteProblem, siteSpec, sizeRules, removeSite, ensureDiorama } from "./game/diorama.js";
 import { createTray } from "./ui/tray.js";
 import { WildRenderer } from "./render/wild/index.js";
 import { bindCamera, swing } from "./ui/wild.js";
@@ -45,12 +46,13 @@ async function boot() {
   await loadSprites(undefined, k => { bar.style.width = (20 + 80 * k) + "%"; });
   const lampLabel = document.createTextNode("");
   $("lamp").append(iconCanvas("lamp"), lampLabel);
+  await preloadSave(); // 先讀 IndexedDB 和 localStorage，用比較新的那份
   const saved = loadSave(db);
   const game = saved ?? newGame(db, Date.now() % 1e9);
   const {wild,box,meta,player} = game;
   let jar = game.jar;
   const { tools, box_max: limit } = db.wild.capture;
-  let outside = meta.scene === "wild", tool = "net", placing = null;
+  let outside = meta.scene === "wild", tool = "net", placing = null, dryDecor = false;
   const state = {
     world: jar, jar, wild, box, game,
     supply: saved?.meta?.supply ?? createSupply(),
@@ -70,16 +72,19 @@ async function boot() {
   const current = () => outside ? wild : jar;
   const tick = min => advanceGame(game,db,min);
   window.__jar = { state, db, renderer, camera, advance: tick }; // 開發除錯用
-  let warned = false;
+  let warned = 0;
   const snapshot = () => ({
     ...game,
     meta: { scene: current().kind, supply: state.supply, devSpeed: state.dev.speed, playSpeed: state.playSpeed, unlimited: state.dev.unlimited, tutorial: state.tutorial.toJSON(), rewards: state.rewards },
   });
   const save = () => {
     if (state.resetting || state.busy) return false;
-    const ok = writeSave(snapshot());
-    if (!ok && !warned) toast("儲存空間不足，這次進度尚未存檔。");
-    warned = !ok;
+    const ok = writeSave(snapshot()) && saveHealth().ok;
+    // 存檔失敗要讓玩家看得到：每分鐘最多提醒一次，不只提醒一次就算了
+    if (!ok && Date.now() - warned > 60000) {
+      toast("⚠ 進度沒有存到！請點右上角 💾 複製存檔碼保存，或清出一些瀏覽器空間。");
+      warned = Date.now();
+    }
     return ok;
   };
   const scaleNow = () => effectiveScale(db, { dev: state.dev.speed, play: state.playSpeed, tutorial: state.tutorial.boost(Date.now()) });
@@ -131,6 +136,8 @@ async function boot() {
         return false;
       }
       consume(state.supply, db, id, state.dev.unlimited);
+      // 水、撈水、堆土、挖土：馬上把積水流好，畫面立刻看得到
+      if (["water","scoop","soil","humus","dig"].includes(id)) { settleWater(state.world, db); renderer.waterKick = 1; }
       // 放進來的生物和物件從放下的位置掉落／飛入；泥土、水、陽光播放顆粒動畫
       for (const e of added) renderer.noteDrop(e.uid, Math.min(y, 600));
       if (id === "food") toast("存糧 "+jar.civ.food.toFixed(1)+" 份");
@@ -202,8 +209,15 @@ async function boot() {
   }
   function refreshCard() {
     if (!observed) return;
+    if (observed.site) {
+      const s=observed.site;
+      if (!jar.sites?.includes(s)) return closeCard();
+      const key=[s.index,s.material,s.done].join("/");
+      if (observed.key!==key) showSite(s);
+      return;
+    }
     const { ent, caught, detail } = observed;
-    if (!caught && (!(current().crew??current().entities).includes(ent) || (outside && !surfaceVisible(wild,db,ent)))) return closeCard();
+    if (!caught && (!current().entities.includes(ent) || (outside && !surfaceVisible(wild,db,ent)))) return closeCard();
     renderInfoCard(card,current(),db,ent.uid,{portrait,detail,snapshot:ent});
   }
   function observe(ent, detail = "", caught = false) {
@@ -213,24 +227,52 @@ async function boot() {
     card.scrollTop = 0;
     refreshCard();
   }
+  function showSite(s) {
+    closeCard();
+    const w=jar;
+    observed={site:s,key:[s.index,s.material,s.done].join("/")};
+    const title=document.createElement("h3"),desc=document.createElement("p");
+    const close=document.createElement("button"),remove=document.createElement("button");
+    close.className="close"; close.textContent="✕";
+    title.textContent=db.plans[s.id].name+" · "+(s.done?"已完工":"施工 "+s.index+" / "+s.steps);
+    const list=amounts=>Object.entries(amounts).map(([key,n])=>materialName(db,key)+" ×"+n).join("、")||"無";
+    desc.textContent="已送達 "+list(s.delivered)+"。拆除退回 "+list(refundFor(s))+"。";
+    remove.className="chip danger";remove.textContent="拆除";
+    remove.onclick=async()=>{
+      if (!await askConfirm("確定拆除"+db.plans[s.id].name+"？已送達的每種材料退回一半至瓶內庫存，不足一件捨去。",{ok:"拆除",danger:true})) return;
+      if (state.busy || jar!==w || !w.sites.includes(s)) return;
+      const refund=list(refundFor(s));
+      removeSite(w,s.uid);closeCard();updateHud();save();toast("已拆除，退回材料 "+refund);
+    };
+    card.replaceChildren(close,title,desc,remove);
+    card.hidden=false;
+  }
   function guideAction(id) {
     if (state.tutorial.action(id, jar)) showGuide();
   }
   function cancelPlacement() {
+    dryDecor=false;
     placing = renderer.plan = renderer.dioGhost = null;
     $("placing").hidden = true;
     $("sizeBar").hidden = true;
-    if (!outside && jar.kind==="model" && $("dioDone").hidden) $("modelBar").hidden = false; // 選完位置，回到工作桌列
+    if (!outside && jar.kind==="model" && $("dioDone").hidden) $("modelBar").hidden = false; // 選完位置，回到模型瓶工具列
   }
   // ---- 模型瓶造景：泥土、水、石頭、落葉直接放進橫躺的瓶子 ----
   function dropOnDiorama(id,x,y) {
     if (!inBottle(x,y)) { toast("請放進橫躺的瓶子裡"); return false; }
     const col=dioCol(x);
+    if (id.startsWith("mat_")) {
+      const key=id.slice(4);
+      if (!deliver(game,key,1,col)) return false;
+      toast(materialName(db,key)+"已送入，瓶內共 "+jar.store[key]+" 件");
+      tray.refresh();save();return true;
+    }
     if (["soil","humus","dig","water","scoop"].includes(id)) {
-      if (!shapeTerrain(jar,id,col)) { toast({dig:"這裡沒有土可以挖",scoop:"這裡沒有水可以撈"}[id]??"這裡已經堆滿了"); return false; }
+      if (!shapeTerrain(jar,id,col,db)) { toast({dig:"這裡沒有土可以挖",scoop:"這裡沒有水可以撈"}[id]??"這裡已經堆滿了"); return false; }
       save(); return true;
     }
     if (id==="stone" || id==="leaves") {
+      if (jar.decor.length>=40) { toast("裝飾最多 40 件。"); return false; }
       ensureDiorama(jar).decor.push({uid:jar.dioUid++,sp:id==="stone"?"stone":"leaf_litter",stage:0,col,x:Math.round(x),seed:jar.dioUid*7});
       save(); return true;
     }
@@ -243,17 +285,17 @@ async function boot() {
     const spec=siteSpec(db,id,s);
     const col=spec.deluxe?0:placing.col;
     let err=col==null?"點瓶子裡選位置":siteProblem(game,db,id,col,s);
-    // 太高會頂到瓶子：估計建築高度（一般圖高 × 倍數，加樓層每層約半張圖高），和地面到瓶頂的距離比
-    if (!err && !spec.deluxe) {
-      const h=(spriteInfo(id+".x2.done")&&spec.scale===2?spriteInfo(id+".x2.done").h:(spriteInfo(id+".done")?.h??30)*spec.scale)+(spec.floors-1)*(spriteInfo(id+".done")?.h??30)*.55;
-      const ground=Math.min(...Array.from({length:spec.w},(_,k)=>dioGround(jar,DIO.left+(col+k+.5)*dioColW)));
-      if (ground-h<DIO.top-6) err="太高了，會頂到瓶子。挖低一點、少一層，或換小一點的尺寸。";
-    }
+    const draft={id,col,...spec};
+    if (!err && siteBase(jar,db,draft)-siteHeight(db,draft)<DIO.top)
+      err="太高了，會頂到瓶子。挖低一點、少一層，或換小一點的尺寸。";
     renderer.dioGhost=col==null?null:{site:{id,col,...spec,index:0,steps:1,done:false},error:err};
     const bar=$("sizeBar"); bar.hidden=false; bar.replaceChildren();
     $("modelBar").hidden=true;
     const info=document.createElement("span");
     info.textContent=b.name+(spec.deluxe?" · 精緻大型":" · "+spec.w+" 欄"+(spec.floors>1?" · "+spec.floors+" 層":""))+(spec.scale>1?" · 2 倍":"")+" · 材料 ×"+(spec.deluxe?"組件":Math.round(spec.factor*10)/10);
+    const cost={};
+    for (const step of siteSteps(db,draft)) if (step.material!=="plant") cost[step.material]=(cost[step.material]??0)+1;
+    info.textContent+=" · "+materialText(db,cost);
     const btn=(label,fn,on=true)=>{const e=document.createElement("button");e.className="chip";e.textContent=label;e.disabled=!on;e.onclick=()=>{fn();paintSizeBar();};bar.append(e);};
     bar.append(info);
     if (!spec.deluxe) {
@@ -263,17 +305,20 @@ async function boot() {
     }
     if (r.kit) btn(spec.deluxe?"一般版":"精緻大型版",()=>s.deluxe=!s.deluxe, spec.deluxe || player.modelPlans?.includes(r.kit));
     const ok=document.createElement("button"); ok.className="chip primary"; ok.textContent="蓋在這裡"; ok.disabled=!!err;
-    ok.onclick=()=>{ const res=placeSite(game,db,id,col,s); if(res.error) return toast(res.error); toast(b.name+"已排入施工，工匠白天會做零件送進瓶子。"); cancelPlacement(); updateHud(); save(); };
+    ok.onclick=()=>{ const res=placeSite(game,db,id,col,s); if(res.error) return toast(res.error); toast(b.name+"已排入施工，小小人白天會從瓶內庫存搬材料。"); cancelPlacement(); updateHud(); save(); };
     const no=document.createElement("button"); no.className="chip"; no.textContent="✕"; no.onclick=cancelPlacement;
     bar.append(ok,no);
     const tip=document.createElement("small"); tip.textContent=err||"可以再點別的位置移動"; bar.append(tip);
   }
   function openDioPlans() {
+    sheetMode=null;
+    closeCard();tray.clear();
+    if (!$("dioDone").hidden) $("dioDone").click();
     ensureDiorama(jar);
     const body=sheet.querySelector(".body");
     body.replaceChildren();
     const h=document.createElement("h2"); h.textContent="藍圖造景"; body.append(h);
-    const p0=document.createElement("p"); p0.textContent="和養殖瓶共用藍圖。選一張，調整寬度、樓層或大小，再點瓶子裡的位置。工匠會用背包裡的材料一件件做好送進去。"; body.append(p0);
+    const p0=document.createElement("p"); p0.textContent="和養殖瓶共用藍圖。選一張，調整寬度、樓層或大小，再點瓶子裡的位置。從採集盒放入小小人，再把材料送入瓶內庫存。"; body.append(p0);
     const owned=player.plans.filter(id=>db.plans[id]);
     if (!owned.length) { const e=document.createElement("p"); e.textContent="還沒有藍圖，先到商店買一張。"; body.append(e); }
     for (const id of owned) {
@@ -295,7 +340,7 @@ async function boot() {
         const row=document.createElement("div"); row.className="dioRow";
         const t=document.createElement("div"); t.textContent=db.plans[s.id].name+"　"+s.index+"/"+s.steps+(s.index?"（施工中）":"");
         row.append(t);
-        if (!s.index) { const x=document.createElement("button"); x.className="chip"; x.textContent="取消"; x.onclick=()=>{removeSite(jar,s.uid);save();openDioPlans();}; row.append(x); }
+        const x=document.createElement("button"); x.className="chip"; x.textContent="查看"; x.onclick=()=>{sheet.hidden=true;showSite(s);}; row.append(x);
         body.append(row);
       }
     }
@@ -309,20 +354,11 @@ async function boot() {
       placing.col=Math.max(0,Math.min(ensureDiorama(jar).cols.length-spec.w,dioCol(x)-Math.floor((spec.w-1)/2)));
       return paintSizeBar();
     }
-    if (jar.kind==="model" && !placing.water && inBottle(x,y)) {
-      if (!decorable(placing,db)) return toast("這個不能直接放進瓶子；放到下面的工作桌，讓工匠加工。");
-      if (!placeDecor(game,db,placing,x)) return toast("這裡放不下（植物不能泡在水裡）。");
-      toast("已放進瓶子：乾燥保存，不會長也不會枯。");
-      cancelPlacement();updateHud();save();return;
-    }
     if (jar.kind==="model") {
-      if (placing.water) {
-        if (!waterDesk(jar,db,x,y)) return toast("請點木頭工作桌上澆水");
-      } else {
-        if (jar.desk.length>=3) { cancelPlacement();return toast("桌上最多放 3 樣。"); }
-        if (!placeOnDesk(game,db,placing,x,y)) return toast("請點瓶子下方的工作桌");
-        toast(jar.crew.length?"已放上工作桌，白天會優先研究。":"請先雇用工匠來研究。");
-      }
+      if (!inBottle(x,y)) return toast("請點橫躺的瓶子裡");
+      const ent=placing,placed=placeFromBox(game,db,ent,dioCol(x),x,dryDecor);
+      if (!placed) return toast("請選岸上或完工的橋面。乾燥植物不能泡水，裝飾最多 40 件。");
+      toast(ent.sp==="human"?"小小人入住了！":placed!==ent?"已放入乾燥裝飾。":"已放入瓶內，居民白天會圍過來研究。");
       cancelPlacement();updateHud();save();return;
     }
     if (!renderer.cols.inside(x,y)) return toast("請點玻璃瓶裡面");
@@ -419,10 +455,11 @@ async function boot() {
         closeCard();return workshop.exhibit(e);
       }
       if (model) {
-        const hit=renderer.crewHits.find(b=>Math.abs(b.x-x)<16 && y>b.y-32 && y<b.y+5);
-        if (hit) return observe(hit.h,"工匠 · 熟練度 "+hit.h.skill+" · 心情 "+Math.round(hit.h.mem.mood??100));
-        if (y>420) return openSheet("crew");
-        return openDioPlans();
+        const hit=renderer.modelHits.find(b=>Math.abs(b.x-x)<14 && y>b.y-30 && y<b.y+5);
+        if (hit) return observe(hit.h);
+        const site=hitSite(jar,db,x,y);
+        if (site) return showSite(site);
+        closeCard();return;
       }
       const uid = renderer.hitTest(x,y);
       const ent = jar.entities.find(e => e.uid === uid);
@@ -463,6 +500,10 @@ async function boot() {
     if (e.target.closest(".pick") && renderer.selected !== null) {
       if (state.busy) return;
       if (boxUsed(game)>=limit) return toast("採集盒滿了");
+      if (jar.kind==="model") {
+        if (recallPerson(game,db,renderer.selected)) { closeCard();updateHud();save();toast("已收回採集盒"); }
+        return;
+      }
       if (pickUp(jar,db,renderer.selected)) {
         box.push(jar.held.pop());
         toast("已移到採集盒");
@@ -501,7 +542,7 @@ async function boot() {
     closeCard();
     cancelPlacement();
     tray.clear();
-    if (["goals","shop","value","plans","album","crew","exhibits"].includes(mode)) workshop[mode]();
+    if (["goals","shop","value","plans","album","inventory","exhibits"].includes(mode)) workshop[mode]();
     else if (mode === "codex") renderCodex(sheet, { discovered: syncCodex(game) }, db, state.rewards.hints);
     else if (mode === "gift") renderGifts(sheet, state.rewards, state.supply, db, ads.kind);
     else if (mode === "backup") {
@@ -514,7 +555,7 @@ async function boot() {
           try { okData = migrate(structuredClone(data), db); } catch (e) { toast("存檔碼內容有問題：" + (e.message || e)); return; }
           if (!okData) { toast("存檔碼的版本不對，讀不出來"); return; }
           if (!(await askConfirm("用存檔碼還原？現在這個瀏覽器裡的進度會被蓋掉。", { ok: "還原", danger: true }))) return;
-          if (!writeSave(data)) { toast("這個瀏覽器不能存檔，沒辦法還原"); return; }
+          if (!(await writeSaveNow(data))) { toast("這個瀏覽器不能存檔，沒辦法還原"); return; }
           state.resetting = true; // 重新整理前不要把目前的進度寫回去
           location.reload();
         },
@@ -522,7 +563,7 @@ async function boot() {
     }
     else if (mode === "box") {
       const body = sheet.querySelector(".body");
-      body.innerHTML = `<h2>採集盒　${boxUsed(game)}/${limit}</h2><p>${box.length ? jar.kind==="model"?"選一樣，再點工作桌。最多放 3 樣，工匠白天優先加工。盛開的花可染色，蜘蛛會留下絲線，小蟲玩完會放生。":"盒內時間暫停。選一個，再點瓶內的位置。" : "還是空的，到外面採集吧！"}</p><div class="collection"></div>`;
+      body.innerHTML = `<h2>採集盒　${boxUsed(game)}/${limit}</h2><p>${box.length ? jar.kind==="model"?"選一樣，再點瓶內。小小人可入住，石頭、落葉、蜘蛛、盛開的花和小蟲會交給居民研究。苔蘚、樹苗與蘑菇作乾燥裝飾。":"盒內時間暫停。選一個，再點瓶內的位置。" : "還是空的，到外面採集吧！"}</p><div class="collection"></div>`;
       for (const ent of box) {
         const b = document.createElement("button");
         const sp=db.species[ent.sp], st=sp.stages[ent.stage];
@@ -535,10 +576,9 @@ async function boot() {
         const stageIcon = [flower && color!=="rose"?"wildflower.bloom."+color:"",`${ent.sp}.${st.stage}`, `${ent.sp}.${st.stage}.idle`].find(hasSprite);
         b.append(iconCanvas(ent.sp==="tree" && st.stage==="seed"?"acorn":stageIcon ?? ent.sp,{person:ent.sp==="human"?ent:null}),title+(flower && jar.kind==="model"?" · "+dyeNames[color]:""));
         b.onclick = () => {
-          if (jar.kind==="model" && jar.desk.length>=3) return toast("桌上已放滿 3 樣。");
           switchScene(false);
           placing = ent;
-          $("placing").textContent = jar.kind==="model"?"點工作桌放下"+title+"　✕":`點瓶內放入${title}　✕`;
+          $("placing").textContent = `點瓶內放入${title}　✕`;
           $("placing").hidden = false;
         };
         // 丟掉：活的生物放回外面（隨機的位置），其他的直接丟掉
@@ -566,6 +606,12 @@ async function boot() {
         const row = document.createElement("div");
         row.className = "boxRow";
         row.append(b, toss);
+        if (jar.kind==="model" && flower) {
+          const dry=document.createElement("button");
+          dry.className="chip";dry.textContent="乾燥裝飾";
+          dry.onclick=()=>{ b.click();dryDecor=true; };
+          row.append(dry);
+        }
         body.querySelector(".collection").append(row);
       }
     } else renderJournal(sheet, jar, db);
@@ -574,24 +620,16 @@ async function boot() {
   };
   for (const mode of ["goals","shop","plans","album","value"]) $(mode+"Btn").onclick=()=>openSheet(mode);
   $("plansBtn").onclick=()=>jar.kind==="model"?(cancelPlacement(),openDioPlans()):openSheet("plans");
-  // 造景工具：在模型瓶裡打開下方的素材列（泥土、水、挖土、撈水…），按「完成」回到工作桌
+  // 造景工具：在模型瓶裡打開下方的素材列（泥土、水、挖土、撈水…），按「完成」回到模型瓶工具列
   $("dioBtn").onclick=()=>{ $("modelBar").hidden=true; $("tray").hidden=false; $("dioDone").hidden=false; tray.refresh(); };
-  $("dioDone").onclick=()=>{ $("modelBar").hidden=false; $("tray").hidden=true; $("dioDone").hidden=true; tray.clear(); };
-  $("projectBtn").onclick=()=>openSheet("plans");
-  $("crewBtn").onclick=()=>openSheet("crew");
+  $("dioDone").onclick=()=>{ $("modelBar").hidden=false; $("tray").hidden=true; $("dioDone").hidden=true; tray.clear(); tray.refresh(); };
+  $("stockBtn").onclick=()=>openSheet("inventory");
   $("exhibitsBtn").onclick=()=>openSheet("exhibits");
   $("codexBtn").onclick = () => openSheet("codex");
   $("journalBtn").onclick = () => openSheet("journal");
   sheet.querySelector(".close").onclick = () => { sheet.hidden = true; sheetMode = null; };
   $("giftBtn").onclick = () => openSheet("gift");
 
-  $("waterDesk").onclick=()=>{
-    if (state.busy) return;
-    switchScene(false);
-    placing={water:true};
-    $("placing").textContent="點工作桌澆水　✕";
-    $("placing").hidden=false;
-  };
   $("harvest").onclick=()=>{
     if (state.busy || jar.kind!=="jar") return;
     const taken=harvest(game,db);
@@ -720,7 +758,7 @@ async function boot() {
   $("reset").onclick = async () => {
     if (!(await askConfirm("確定要清空所有瓶子、作品集、金幣與採集紀錄，重新開始嗎？", { ok: "全部清空", danger: true }))) return;
     state.resetting = true; // 重新整理前的自動存檔不要把舊瓶子寫回去
-    clearSave();
+    await clearSave();
     location.reload();
   };
 
@@ -745,14 +783,10 @@ async function boot() {
     $("clock").textContent = `第 ${gameDay(w) + 1} 天　${hh}:${mm}${ci ? `　${ci.icon}${ci.pop}` : ""}`;
     $("clock").title = ci ? `${ci.name}・${ci.pop} 人` : "";
     if (jar.kind==="model") {
-      const {status,kit,part,siteName,stepText,progress}=modelReport(jar,db),a=jar.project;
-      const job=jar.desk[0];
-      $("modelState").textContent=w===jar && jar.unpaid?"工資不足，請補足金幣":job?
-        "桌上 "+jar.desk.length+"/3 · "+(!jar.crew.length?"請雇用工匠":h<6||h>=18?"夜間休息":db.species[job.ent.sp].name+" "+job.minutes+"/"+db.models.process[job.recipe].minutes+" 分"):kit?
-        [kit.name,a.index+"/"+kit.parts.length,part?.name,status].filter(Boolean).join(" · "):siteName?[siteName,stepText,status].join(" · "):status;
-      $("modelProgress").value=job?job.minutes/db.models.process[job.recipe].minutes:a?(a.index+(part?a.work/part.hours:0))/kit.parts.length:progress??0;
-      $("crewBtn").textContent="雇用工匠 "+jar.crew.length+"/3";
-      $("exhibitsBtn").textContent="展示品 "+player.exhibits.length;
+      const {status,siteName,stepText,progress}=modelReport(jar,db);
+      $("modelState").textContent=[siteName,stepText,status].filter(Boolean).join(" · ");
+      $("modelProgress").value=progress??0;
+      $("exhibitsBtn").textContent="展示架 "+player.exhibits.length+"/8";
       if (!cardPressed) refreshCard();
       $("envInfo").textContent="模型瓶 · "+status;
       $("log").textContent=jar.log.slice(-5).map(l=>l.text).join("　");
@@ -812,7 +846,7 @@ async function boot() {
       for (const t of w.toasts.splice(0)) toast((w===jar?"":"模型瓶 "+(game.jars.indexOf(w)+1)+" · ")+t.text);
     const active = outside ? camera : renderer;
     active.draw(current(), dt, now / 1000);
-    if (observed && portrait.isConnected) closeup.draw(portrait,observed.ent,current(),now/1000);
+    if (observed?.ent && portrait.isConnected) closeup.draw(portrait,observed.ent,current(),now/1000);
     // 畫面外的空白用牆面和桌面的顏色補滿（手機比 9:16 更長時）
     if (outside && edgeShown !== "wild") {
       edgeShown = "wild";

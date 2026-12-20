@@ -1,10 +1,10 @@
 // 模型瓶的「造景」：玩家在橫躺的瓶子裡堆土、挖土、倒水，擺上乾燥保存的植物和石頭，
-// 再選藍圖、決定位置和大小，交給工匠一件件做好送進瓶子。
+// 再選藍圖、決定位置和大小，讓瓶內居民搬運建材、逐件施工。
 // 模型瓶沒有生態：水不會乾、植物不會長，擺好的樣子就是作品的樣子。
-import { personName } from "../sim/people.js";
+import { personName, walkTo, depth, DEEP, react } from "../sim/people.js";
 
 // 瓶內可造景的範圍（內部像素，和 render/models.js 的瓶子圖對齊）
-export const DIO = { left: 52, right: 326, base: 399, top: 270, cols: 12, soilPx: 10, maxSoil: 8 };
+export const DIO = { left: 28, right: 352, base: 578, top: 344, cols: 12, soilPx: 10, maxSoil: 8 };
 export const colW = (DIO.right - DIO.left) / DIO.cols;
 export const colX = (i) => DIO.left + (i + 0.5) * colW;
 export const colAt = (x) => Math.max(0, Math.min(DIO.cols - 1, Math.floor((x - DIO.left) / colW)));
@@ -17,8 +17,14 @@ export function ensureDiorama(w) {
   for (const c of w.cols) { c.soil = Number.isFinite(c.soil) ? c.soil : 0; c.water = Number.isFinite(c.water) ? c.water : 0; }
   w.decor ??= [];
   w.sites ??= [];
-  w.build ??= null;
+  w.entities ??= [];
+  w.store ??= {};
+  w.storeCol ??= 0;
+  w.jobs ??= [];
   w.dioUid ??= 1;
+  // 舊存檔：以前模型瓶蓋好的建築沒有記進圖鑑，這裡補記
+  w.discovered ??= { species: {}, events: {} };
+  for (const s of w.sites) if (s.done) w.discovered.species[s.id] ??= w.time;
   return w;
 }
 
@@ -46,7 +52,7 @@ export function settleWater(w) {
 export const hasWater = (c) => (c?.water ?? 0) >= 3;
 
 /** 造景操作：泥土、腐葉土、挖土、積水、撈水。成功回傳 true */
-export function shapeTerrain(w, id, col) {
+export function shapeTerrain(w, id, col, db) {
   ensureDiorama(w);
   const cols = w.cols, near = (fn) => { for (const d of [-1, 0, 1]) { const c = cols[col + d]; if (c) fn(c, d ? 0.5 : 1); } };
   let changed = false;
@@ -61,7 +67,14 @@ export function shapeTerrain(w, id, col) {
   } else return false;
   if (changed) {
     settleWater(w);
-    // 地形變了，建築和裝飾跟著地面高度走（畫的時候算），這裡只要確保水沒有淹進工地
+    for (const c of cols) c.water=Math.min(c.water,DIO.base-DIO.top-c.soil*DIO.soilPx);
+    if (id==="water" && db) {
+      for (const h of w.entities) if (h.state!=="in_home" && Math.abs(h.col-col)<=1) {
+        react(w,db,h,"water",col);
+        w.splash={col,at:w.time+w.pendingMin};
+      }
+    }
+    keepOnLand(w);
   }
   return changed;
 }
@@ -133,7 +146,7 @@ export function siteProblem(game, db, id, col, size = {}) {
   if (!game.player.plans.includes(id)) return "請先在商店買這張藍圖。";
   const spec = siteSpec(db, id, size);
   if (spec.deluxe) col = 0;
-  if (col < 0 || col + spec.w > DIO.cols) return "右邊要留 " + spec.w + " 欄的空間。";
+  if (!Number.isInteger(col) || col < 0 || col + spec.w > DIO.cols) return "右邊要留 " + spec.w + " 欄的空間。";
   for (const s of w.sites) if (col < s.col + s.w && s.col < col + spec.w) return "這裡已經有別的建築了。";
   const cells = w.cols.slice(col, col + spec.w);
   const need = b.need ?? {};
@@ -149,75 +162,140 @@ export function placeSite(game, db, id, col, size = {}) {
   const err = siteProblem(game, db, id, col, size);
   if (err) return { error: err };
   const w = game.jar, spec = siteSpec(db, id, size);
-  const site = { uid: w.dioUid++, id, col: spec.deluxe ? 0 : col, ...spec, index: 0, done: false, skillSum: 0, skillCount: 0 };
+  const site = { uid: w.dioUid++, id, col: spec.deluxe ? 0 : col, ...spec, index: 0, done: false, delivered: {}, work: 0, skillSum: 0, skillCount: 0 };
   site.steps = siteSteps(db, site).length;
   w.sites.push(site);
   return { site };
 }
 
+// 拆除只計入送達工地的材料。同一種材料合併後取整，尚在搬運的仍留在庫存。
+export function refundFor(site) {
+  return Object.fromEntries(Object.entries(site.delivered ?? {}).map(([key,n])=>[key,Math.floor(n/2)]).filter(([,n])=>n));
+}
+
 export function removeSite(w, uid) {
-  const i = w.sites.findIndex((s) => s.uid === uid && !s.done && s.index === 0);
-  if (i < 0) return false;
-  w.sites.splice(i, 1);
-  if (w.build?.site === uid) w.build = null;
+  const i=w.sites.findIndex(s=>s.uid===uid);
+  if (i<0) return false;
+  const [s]=w.sites.splice(i,1);
+  for (const [k,n] of Object.entries(refundFor(s))) w.store[k]=(w.store[k]??0)+n;
+  for (const h of w.entities) {
+    if (h.mem.home===uid) {
+      delete h.mem.home;
+      delete h.mem.indoors;
+      h.flags.homeless=true;
+      if (h.state==="in_home") h.state="sleep";
+    }
+    if (h.mem.cargo?.uid===uid) delete h.mem.cargo;
+  }
+  keepOnLand(w);
+  delete w.siteMissing;
   return true;
 }
 
-export const nextSite = (w) => w.sites.find((s) => !s.done);
-
-function materialFor(step, bag) {
-  if (step.material === "plant") return null;
-  return [step.material, ...(step.alternatives ?? [])].find((k) => (bag[k] ?? 0) >= 1);
+export const nextSite = w => w.sites.find(s=>!s.done);
+export const safeCol = (w,i) => !!w.cols[i] && depth(w,i)<=DEEP;
+export function reachable(w,from,to) {
+  if (!safeCol(w,to)) return false;
+  for (let i=from; i!==to; i+=Math.sign(to-from)) if (!safeCol(w,i)) return false;
+  return true;
 }
 
-/**
- * 工匠蓋造景裡的建築：做一件 → 長鑷子送進去 → 吊籃定位。由 stepModel 在白天、沒有桌上加工時呼叫。
- * 回傳 true 表示這一步有在施工。
- */
-export function stepSites(game, db, w, crew, assignDesk) {
-  const site = nextSite(w);
-  if (!site) return false;
-  const steps = siteSteps(db, site);
-  const b = w.build?.site === site.uid ? w.build : (w.build = { site: site.uid, phase: "craft", work: 0, material: null });
-  const step = steps[site.index];
-  if (!step) { finishSite(w, db, site); return true; }
-  if (b.phase === "insert") { b.phase = "basket"; return true; }
-  if (b.phase === "basket") {
-    for (const h of crew) { site.skillSum += ++h.skill; site.skillCount++; }
-    site.contributors ??= {};
-    for (const h of crew) site.contributors[h.uid] = personName(h);
-    site.index++;
-    b.phase = "craft"; b.work = 0; b.material = null;
-    if (site.index >= steps.length) finishSite(w, db, site);
-    return true;
+// 玩家把腳下挖成水池或拆橋時，居民移往最近的岸。全瓶淹水時原地等待撈水。
+export function keepOnLand(w) {
+  for (const h of w.entities) {
+    if (safeCol(w,h.col)) continue;
+    const land=w.cols.map((_,i)=>i).filter(i=>safeCol(w,i)).sort((a,b)=>Math.abs(a-h.col)-Math.abs(b-h.col));
+    if (land.length) h.col=land[0];
+    delete h.mem.from;
   }
-  if (!b.work && !b.material) {
-    if (step.material === "plant") {
-      // 精緻小屋的花園：瓶子裡有乾燥的花或苔蘚就用上，沒有就略過
-      site.plant = w.decor.find((d) => ["moss", "wildflower", "grass"].includes(d.sp))?.sp ?? null;
-      b.material = "plant";
-    } else {
-      const m = materialFor(step, game.player.bag);
-      w.siteMissing = m ? null : step.material;
-      if (!m) return false;
-      game.player.bag[m] -= 1;
-      b.material = m;
+}
+
+// 站在工地範圍內施工，水上建築可從任一岸接手。
+export function workColumn(w,h,s) {
+  const mid=s.col+(s.w-1)/2;
+  const spots=Array.from({length:s.w},(_,i)=>s.col+i).sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid));
+  if (s.id==="bp_bridge" || s.id==="bp_ship") spots.push(s.col-1,s.col+s.w);
+  return spots.find(i=>reachable(w,h.col,i));
+}
+
+export function siteBase(w,db,s) {
+  const cells=w.cols.slice(s.col,s.col+s.w);
+  const afloat=db.plans[s.id].need?.on_pool && cells.some(hasWater);
+  return Math.round(DIO.base-Math.max(...cells.map(c=>c.soil*DIO.soilPx+(afloat?c.water:0))))+(afloat?3:0);
+}
+
+// 每一段只領一件，抵達後才扣庫存。中途收回居民或展示都不會吞掉材料。
+export function stepSites(w,db,people) {
+  let s=nextSite(w);
+  // 前面的工地隔著深水，先把排在後面的橋蓋好，免得整條佇列卡住。
+  const accessible=site=>people.some(h=>workColumn(w,h,site)!=null);
+  if (s && !accessible(s)) s=w.sites.find(b=>!b.done && b.id==="bp_bridge" && accessible(b))??s;
+  w.activeSite=s?.uid;
+  delete w.siteMissing;
+  if (!s) return false;
+  const step=siteSteps(db,s)[s.index];
+  if (!step) { finishSite(w,db,s); return true; }
+  if (!s.material && step.material==="plant") {
+    s.plant=w.decor.find(d=>["moss","wildflower","grass"].includes(d.sp))?.sp ?? null;
+    s.material="plant";
+  }
+  const choices=[step.material,...(step.alternatives??[])];
+  if (step.part==="ropes") choices.unshift("silk");
+  const key=choices.find(k=>w.store[k]>=1);
+  if (!s.material && !key) { w.siteMissing=step.material; return false; }
+  let active=false;
+  const builders=[];
+  for (const h of people) {
+    const spot=workColumn(w,h,s);
+    if (spot==null) continue;
+    active=true;
+    const m=h.mem;
+    delete m.fun;
+    if (!s.material) {
+      if (m.cargo?.uid!==s.uid || m.cargo.index!==s.index || m.cargo.key!==key) {
+        let depot=w.storeCol;
+        // 庫存全瓶共用，領料點被水隔開時，在同一側最近的岸邊領取。
+        if (!reachable(w,h.col,depot)) {
+          depot=h.col;
+          const dir=Math.sign(w.storeCol-h.col);
+          while (dir && depot!==w.storeCol && safeCol(w,depot+dir)) depot+=dir;
+        }
+        h.state="walk";
+        if (h.col!==depot) { walkTo(w,h,depot); continue; }
+        m.cargo={uid:s.uid,index:s.index,key};
+      }
+      h.state="carry";
+      if (h.col!==spot) { walkTo(w,h,spot); continue; }
+      w.store[key]--;
+      s.delivered[key]=(s.delivered[key]??0)+1;
+      s.material=key;
+      if (key==="silk") s.silk=true;
     }
+    delete m.cargo;
+    if (h.col!==spot) { h.state="walk"; walkTo(w,h,spot); continue; }
+    h.state="build";
+    builders.push(h);
+    (s.contributors??={})[h.uid]=personName(h);
+    s.work+=(h.stage===0 ? .5 : 1)*(1+Math.min(1,h.skill*.03))*db.config.step_minutes/60;
   }
-  for (const [i, h] of crew.entries()) {
-    delete h.mem.fun;
-    assignDesk(w, h, i === 0 ? "saw" : i === 1 ? "plane" : "paint", [101, 214, 335][i], [551, 566, 543][i], i === 2);
+  if (!active) { w.siteMissing="blocked"; return false; }
+  if (builders.length && s.work+1e-8>=step.hours) {
+    for (const h of builders) { s.skillSum+=++h.skill; s.skillCount++; }
+    for (const h of w.entities) if (h.mem.cargo?.uid===s.uid) delete h.mem.cargo;
+    s.index++;
+    s.work=0;
+    delete s.material;
+    if (s.index>=s.steps) finishSite(w,db,s);
   }
-  if (w.rush) site.rushed = true;
-  b.work += crew.reduce((s, h) => s + 1 + Math.min(1, (h.skill ?? 0) * 0.03), 0) * db.config.step_minutes / 60 * (w.rush ? 1.6 : 1);
-  if (b.work >= step.hours - 1e-8) { b.work = step.hours; b.phase = "insert"; }
   return true;
 }
 
 function finishSite(w, db, site) {
   site.done = true;
+  w.discovered ??= { species: {}, events: {} };
+  w.discovered.species[site.id] ??= w.time; // 模型瓶蓋好的建築也記進圖鑑
   site.index = site.steps;
-  w.build = null;
+  if (w.log.length>=80) w.log.shift();
   const q = siteQuality(site);
   w.log.push({ seq: ++w.logSeq, t: w.time, ev: "model", text: db.plans[site.id].name + "完成！品質 " + q });
   w.toasts.push({ text: db.plans[site.id].name + "完成！品質 " + q });
@@ -225,7 +303,7 @@ function finishSite(w, db, site) {
 
 export function siteQuality(site) {
   const avg = site.skillCount ? site.skillSum / site.skillCount : 0;
-  return Math.min(100, 55 + Math.min(25, Math.round(avg * 1.5)) + (site.deluxe ? 10 : 0) + (site.plant ? 5 : 0) - (site.rushed ? 15 : 0));
+  return Math.min(100, 55 + Math.min(25, Math.round(avg * 1.5)) + (site.deluxe ? 10 : 0) + (site.plant ? 5 : 0) + (site.silk ? 5 : 0) + (site.pigment ? 5 : 0) - (site.rushed ? 15 : 0));
 }
 
 // ---------------- 估價（和養殖瓶一樣五項，生命／生態換成工藝／細節） ----------------

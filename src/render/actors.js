@@ -219,6 +219,8 @@ export class Actors {
       else if (arch === "burrower") this.worm(p, ent, a, L, dt, t, world, st);
       else if (arch === "hopper") this.frog(p, ent, a, L, dt, t, world);
       else if (arch === "human") {
+        // 在屋裡睡覺的人看不到（房子的窗戶會亮著）
+        if (ent.state === "in_home") continue;
         if (!deliveryActive(world) || world.harvest.courier.uid!==ent.uid) this.person(p,ent,a,dt,t,world);
       }
       else this.spider(p, ent, a, L, dt, t, webs.get(ent.uid), world);

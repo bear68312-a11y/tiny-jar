@@ -96,7 +96,7 @@ export function respawnWild(world, db, dtH, isDay) {
   if (!R) return;
   const info = weatherInfo(world, db);
   const people = world.entities.filter(e => e.sp === "human" && !e.dead && !e.removed);
-  if (people.length + (world.onContract??0) < db.wild.village.target && rngChance(world, .35 * dtH)) {
+  if (people.length < db.wild.village.target && rngChance(world, .35 * dtH)) {
     const col = rngChance(world, .5) ? 0 : world.cols.length - 1;
     const h = addEntity(world, db, "human", { col, stage: "adult", state: "traveler" });
     if (h) h.mem.traveler = true;

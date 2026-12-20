@@ -1,4 +1,4 @@
-import { createFrame,painterFor,clearFrame,hex } from "../../vendor/pixelfx/src/core/index.js";
+import { createFrame,painterFor,clearFrame,hex,clamp } from "../../vendor/pixelfx/src/core/index.js";
 import { blit } from "./sprites.js";
 import { swapRamp } from "./people.js";
 import { ink } from "./ink.js";
@@ -64,3 +64,27 @@ export function galleryView() {
     return bytes;
   };
 }
+
+const gold=hex(ink.y);
+// 零件按清單順序疊合，起桅幀、燈光與煙囪依完工階段播放。
+export function drawKit(p,kit,count,x,y,t,finish=0,plant=false,pigment) {
+  const frame=Math.round(5*clamp((finish-.08)*2.6));
+  for (const part of kit.parts.slice(0,count)) {
+    const name=kit.id+"."+part.id;
+    const swap=["sails","body","roof"].includes(part.id)?paintSwap(kit.id,pigment,true):undefined;
+    blit(p,name,x+part.x,y-part.y,{frame,swap});
+    if (part.id==="garden" && plant) blit(p,kit.id+".plants",x+part.x,y-part.y);
+  }
+  if (plant && count && kit.id!=="model_house") for (const dx of [21,235]) blit(p,"grass.mature",x+dx,y-3);
+  if (finish>.3 && kit.id!=="model_ship") {
+    const car=kit.id==="model_car",u=x+(car?218:130),v=y-(car?43:21);
+    blit(p,kit.id+".lit",u,v);
+    if (!car) blit(p,"model.smoke",x+172,y-115,{t});
+    for (const dx of car?[-6,7]:[-54,-2,35,53]) p.glow(u+dx,v-13,car?29:20,gold,.48+.05*Math.sin(t*4));
+  }
+  if (finish>.45) for (let i=0;i<12;i++) {
+    const k=(i/12+t*.42)%1;
+    blit(p,"model.star",x+16+(i*89)%226,y-18-k*112,{alpha:Math.sin(k*Math.PI)});
+  }
+}
+

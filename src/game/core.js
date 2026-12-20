@@ -4,7 +4,8 @@ import { catchEntity, releaseInto } from "../sim/wild.js";
 import { advance } from "../sim/step.js";
 import { isAlive, surplus, harvestKeys } from "../sim/workshop.js";
 import { updateReactions } from "../sim/people.js";
-import { makeModel, stepModel } from "./models.js";
+import { makeModel, stepModel, placeInModel, returnResidents, boxUsed, SHELF_LIMIT } from "./models.js";
+import { releaseJob } from "./processing.js";
 import { appraise } from "./value.js";
 
 export const goals = [
@@ -16,7 +17,7 @@ export const goals = [
   ["估價","點估價看五項明細，不花金幣。"],
   ["賣出第一個瓶子","估價後確認販賣，照片會留在作品集。"],
   ["蓋一艘瓶中船","買帆船藍圖，替水池右側預留兩欄。"],
-  ["完成第一個瓶中模型","購買模型瓶與模型藍圖，準備建材並雇用村莊工匠。"],
+  ["完成第一個瓶中模型","把小小人和材料放進模型瓶，完成造景後選擇展示。"],
 ];
 export const reward = 10;
 export const newPlayer = (legacy=false) => ({ coins:60, modelPlans:[], exhibits:[], plans:legacy?["bp_tent"]:[], bag:{}, caught:[], done:[], portfolio:[], serial:1 });
@@ -55,8 +56,7 @@ function fresh(game,db,cols,kind="jar") {
   return kind==="model" ? makeModel(seed,game.wild) : makeJar(db,seed,cols,game.wild);
 }
 
-// 研究後要退回的東西仍佔採集盒一格，避免外出補滿後無處可放。
-export const boxUsed=game=>game.box.length+game.jars.reduce((n,w)=>n+(w.desk?.filter(j=>j.recipe==="other").length??0),0);
+export { boxUsed };
 
 export function buy(game, db, id, qty=1) {
   const {player:p,wild,box} = game;
@@ -67,7 +67,6 @@ export function buy(game, db, id, qty=1) {
     if (p.modelPlans.includes(id)) return "已擁有這張模型藍圖";
     p.modelPlans.push(id);
   } else if (db.plans[id]) {
-    if (id === "bp_tent" && !p.welcomed) return "第一位居民入住時贈送";
     if (p.plans.includes(id)) return "已擁有這張藍圖";
     p.plans.push(id);
   } else if (item.key) {
@@ -90,11 +89,13 @@ export function buy(game, db, id, qty=1) {
   return "";
 }
 
-export function deliver(game, id, n=1) {
+export function deliver(game, id, n=1, col=0) {
   const {jar,player:{bag}} = game;
-  if (jar.kind !== "jar" || !Number.isInteger(n) || n <= 0 || !(bag[id] >= n)) return false;
+  if (!["model","jar"].includes(jar.kind) || !Number.isInteger(n) || n <= 0 || !(bag[id] >= n)) return false;
   bag[id] -= n;
-  jar.civ.store[id] = (jar.civ.store[id] ?? 0) + n;
+  const store=jar.kind==="model"?jar.store:jar.civ.store;
+  store[id]=(store[id]??0)+n;
+  if (jar.kind==="model") jar.storeCol=col;
   return true;
 }
 
@@ -115,10 +116,11 @@ export function collect(game, db, uid, tool) {
   return result;
 }
 
-export function placeFromBox(game, db, ent, col) {
+export function placeFromBox(game, db, ent, col, x, dry=false) {
   const {jar,box,player:p} = game;
   const i = box.indexOf(ent);
-  if (jar.kind==="model" || i < 0 || (ent.sp === "human" && jar.kind === "classic")) return null;
+  if (jar.kind==="model") return placeInModel(game,db,ent,col,x,dry);
+  if (i < 0 || (ent.sp === "human" && jar.kind === "classic")) return null;
   if (ent.sp === "tree" && jar.entities.some(e => isAlive(e) && db.plans[e.sp] && e.col <= col && col < e.col + e.mem.w)) return null;
   if (!releaseInto(jar,db,ent,col)) return null;
   box.splice(i,1);
@@ -165,13 +167,57 @@ export function quote(game,db) {
   return appraise(game.jar,db);
 }
 
+// 展示保留整份工程資料，居民另行離瓶。拿回時沿用房間現在的時鐘。
+export function displayModel(game,db,{photo,thumbnail,name,date}={}) {
+  const {jar:w,player:p}=game;
+  if (w.kind!=="model" || !photo || !thumbnail || p.exhibits.length>=SHELF_LIMIT) return false;
+  const {score,sellable}=quote(game,db);
+  if (!sellable) return false;
+  syncCodex(game);
+  const next=fresh(game,db,w.cols.length,"model");
+  returnResidents(game,db,next);
+  const {cols,decor,sites,store,storeCol,dioUid,jobs,rng,time}=w;
+  const scene=structuredClone({cols,decor,sites,store,storeCol,dioUid,jobs,rng,time});
+  p.exhibits.push({id:++p.serial,name:name?.trim() || "瓶中造景 "+p.serial,date:date??"第 "+(Math.floor(time/1440)+1)+" 天",score,scene,photo,thumbnail});
+  p.madeModel=true;
+  game.jars[game.active]=next;
+  switchJar(game,game.active);
+  return true;
+}
+
+const emptyModel=w=>w.kind==="model" && !w.entities.length && !w.decor.length && !w.sites.length && !w.jobs.length &&
+  !w.cols.some(c=>c.soil || c.water) && !Object.values(w.store).some(Boolean);
+export function restoreExhibit(game,db,id) {
+  const {jars,player:p}=game;
+  const i=p.exhibits.findIndex(e=>e.id===id && e.scene);
+  if (i<0) return false;
+  let slot=emptyModel(game.jar)?game.active:jars.findIndex(emptyModel);
+  if (slot<0 && jars.length>=4) return false;
+  if (slot<0) {
+    slot=jars.length;
+    jars.push(fresh(game,db,12,"model"));
+  }
+  const {time,...scene}=p.exhibits.splice(i,1)[0].scene;
+  const w=jars[slot];
+  Object.assign(w,scene);
+  for (const s of w.sites) if (s.done) w.discovered.species[s.id]??=time;
+  switchJar(game,slot);
+  return true;
+}
+
 export function sell(game,db,{confirmed,keepSoil=false,photo,name,date,kind="jar"}) {
   const {jar,player:p} = game;
   const {score,sellable} = appraise(jar,db);
   if (!confirmed || !sellable || !photo) return false;
   syncCodex(game); // 賣掉前先把這個瓶子的發現存進圖鑑
-  const next = fresh(game,db,jar.cols.length,kind);
-  for (const [i,c] of (next.cols??[]).entries()) {
+  const model=jar.kind==="model";
+  const next = fresh(game,db,jar.cols.length,model?"model":kind);
+  if (model) {
+    returnResidents(game,db,next);
+    for (const job of jar.jobs) releaseJob(game,db,job);
+    p.madeModel=true;
+  }
+  if (!model) for (const [i,c] of (next.cols??[]).entries()) {
     const old = jar.cols[i];
     c.soil = keepSoil ? old.soil : 0;
     c.humus = keepSoil ? old.humus : 0;

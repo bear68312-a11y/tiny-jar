@@ -51,6 +51,10 @@ export function renderInfoCard(el, world, db, uid, { portrait, detail = "", snap
       lines.push(bar("心情 "+mood,mood/100,mood<35?"low":"prog"));
       lines.push('<p class="state">'+[ent.flags.starving?"肚子餓，請放入食物":"存糧 "+world.civ.food.toFixed(1),
         ent.mem.home?"已有住所":"需要帳篷或小屋",mood<35?"心情低落，暫停工作":"",mood<25?"再不改善就要離開了":""].filter(Boolean).join("・")+'</p>');
+    } else if (world.kind==="model") {
+      const mood=Math.round(ent.mem.mood??65);
+      lines.push(bar("心情 "+mood,mood/100,"prog"));
+      lines.push('<p class="state">'+(ent.mem.home?"已有住所":"還沒有住處")+"・裝飾 "+world.decor.length+" 件・熟練度 "+ent.skill+"</p>");
     } else if (ci) lines.push(`<p class="state">${ci.icon} ${ci.name}時代・人口 ${ci.pop}・存糧 ${Math.floor(ci.food)}・木材 ${Math.floor(ci.wood)}${ci.era >= 3 ? `・磚 ${Math.floor(ci.brick)}` : ""}</p>`);
   }
   if (world.kind !== "wild" && sp.archetype === "nest" && ent.mem?.rooms) {
@@ -61,7 +65,7 @@ export function renderInfoCard(el, world, db, uid, { portrait, detail = "", snap
     lines.push(`<p class="state">${ants ? `住著 ${ants} 隻螞蟻${world.entities.some((e) => e.uid === m.queen && !e.dead) ? "（有蟻后）" : "（沒有蟻后，不會再增加）"}` : "已經沒有螞蟻住在這裡了"}</p>`);
   }
   if (!ent.dead && !lifeless) lines.push(bar("生命", ent.hp, ent.hp < 0.4 ? "low" : ""));
-  if (!ent.dead && st.hunger_per_h) lines.push(bar("飽足", 1 - ent.hunger / 100, ent.hunger > 70 ? "low" : ""));
+  if (world.kind!=="model" && !ent.dead && st.hunger_per_h) lines.push(bar("飽足", 1 - ent.hunger / 100, ent.hunger > 70 ? "low" : ""));
   if (!ent.dead && st.tagSet.has("nectar")) lines.push(bar("花蜜", ent.stock / (st.stock_max || 1), "nectar"));
   if (sp.archetype === "puddle") lines.push(bar("水量", ent.stock / (st.stock_max || 1), "water"));
   if (ent.dead || sp.archetype === "litter") lines.push(bar("剩下", Math.min(1, ent.mass / (sp.biomass || 1)), "mass"));
@@ -73,8 +77,9 @@ export function renderInfoCard(el, world, db, uid, { portrait, detail = "", snap
     <div class="head"><div class="ico"></div><div><h3>${esc(sp.archetype === "human" ? personName(ent) : sp.name)}${stage ? `<small>${esc(sp.archetype === "human" ? `${sp.name}・${stage}` : stage)}</small>` : ""}</h3><p class="state">${esc(state)}</p></div></div>
     <p class="state">${esc(detail)}${ent.flags.sick ? " ・缺光生病" : ""}${ent.flags.breathless ? " ・缺氧" : ""}</p>
     ${lines.join("")}
-    <p class="desc">${esc(sp.desc)}</p>
+    <p class="desc">${esc(world.kind==="model" && ent.sp==="human" ? "住在模型瓶裡不用餵食、供氧或開燈。增添裝飾與住處能改善心情。" : sp.desc)}</p>
     <p class="meta">${origin}・第 ${dayOf(ent.born)} 天出現${lifeless || ent.dead ? "" : `・已經 ${age}`}</p>
+    ${world.kind==="model" && ent.sp==="human" ? '<button class="pick">收回採集盒</button>' : ""}
     ${world.kind === "jar" && canPickUp(world, db, ent) ? '<button class="pick">移到採集盒</button>' : ""}`;
   el.querySelector(".ico").append(portrait ?? iconCanvas(ent.sp));
   el.hidden = false;

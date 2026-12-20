@@ -1,6 +1,5 @@
 import { appraiseDiorama } from "./diorama.js";
-import { modelReport } from "./models.js";
-import { hasPool, isAlive, isBloom } from "../sim/workshop.js";
+import { hasPool, isAlive, isBloom, planOf } from "../sim/workshop.js";
 
 // 只計入現存的食物鏈，缺少中間一層就從下一個物種重新計算。
 function chainLength(life, db) {
@@ -16,13 +15,12 @@ function chainLength(life, db) {
 }
 
 export function appraise(w,db) {
-  // 模型瓶：舊式整組模型施工中時看工程進度；其他時候照造景估價（工藝、細節、建築、風格、美感）
-  if (w.kind==="model") return w.project ? modelReport(w,db) : appraiseDiorama(w,db);
+  if (w.kind==="model") return appraiseDiorama(w,db);
   const all = w.entities.filter(isAlive);
   const life = all.filter(e => ["plant","animal","fungus","human"].includes(db.species[e.sp].kingdom));
   const kinds = [...new Set(life.map(e => e.sp))];
   const plants = life.filter(e => db.species[e.sp].kingdom === "plant" && !db.species[e.sp].stages[e.stage].tagSet.has("seed"));
-  const buildings = all.filter(e => db.plans[e.sp]);
+  const buildings = all.filter(e => planOf(db,e.sp)); // 藍圖建築和小小人自己蓋的都算
   const pool = w.cols.some(hasPool);
   const sections = [];
   function section(name,lines) {
@@ -50,11 +48,11 @@ export function appraise(w,db) {
     ["食物鏈 "+links+" 個連結",links*10],
   ]);
   const value = section("建築",buildings.map(e=>{
-    const b=db.plans[e.sp], built=e.state==="done";
+    const b=planOf(db,e.sp), built=e.state==="done";
     return [b.name+(built?"":"（施工中，半價）"),b.value*(built?1:.5)];
   }));
   const themes = {};
-  for (const e of buildings) for (const tag of db.plans[e.sp].theme) themes[tag]=(themes[tag]??0)+1;
+  for (const e of buildings) for (const tag of planOf(db,e.sp).theme) themes[tag]=(themes[tag]??0)+1;
   // 主題搭配：看 blueprints.json 的 theme_match，配到幾樣就加幾次分（每樣 +10，最多 +30）
   const want = db.blueprints.theme_match ?? {};
   const has = (k) => k === "pool" ? pool : k === "bloom" ? plants.some(e => isBloom(e,db)) : kinds.includes(k);

@@ -5,9 +5,9 @@ import { blit, hasSprite, spriteRect } from "./sprites.js";
 import { PAL, skyAt } from "./palette.js";
 import { ink } from "./ink.js";
 import { gameHour } from "../sim/world.js";
-import { DIO, colW, colX, groundY, hasWater, siteSteps, sizeRules, ensureDiorama } from "../game/diorama.js";
+import { DIO, colW, colX, groundY, hasWater, siteSteps, sizeRules, siteBase } from "../game/diorama.js";
 import { drawGround } from "./archetypes/ground.js";
-import { drawKit } from "./models.js";
+import { drawKit } from "./gallery.js";
 
 const clay = PAL.soil, turf = ["#dce879", "#abd35e", "#76af55", "#4e8a52"].map(hex);
 const water = PAL.water;
@@ -57,6 +57,11 @@ function drawTerrain(p, w) {
       const d = y - top;
       const c = d === 0 ? turf[0] : d === 1 ? turf[1] : d < 3 ? turf[2] : d < 4 ? turf[3] : clay[Math.max(0, 5 - Math.floor((d / (DIO.base - top + 1)) * 5))];
       p.put(x, y, c);
+      // 讓土層有小石粒和根鬚，使用世界座標，捲動畫面時不會閃爍。
+      if (d>5 && (x*53+y*89+x*y*7)%157<3)
+        p.blendPx(x,y,clay[(x+y)%2?6:1],.55);
+      if (d>4 && d<10 && (x+Math.floor(d/3))%29===0)
+        p.blendPx(x,y,turf[2],.5);
     }
   }
 }
@@ -65,9 +70,14 @@ function drawTerrain(p, w) {
 function drawWater(p, w, t) {
   for (let x = DIO.left; x < DIO.right; x++) {
     const i = Math.max(0, Math.min(DIO.cols - 1, Math.floor((x - DIO.left) / colW)));
-    const c = w.cols[i];
-    if (c.water < 0.5) continue;
-    const surface = Math.round(DIO.base - c.soil * DIO.soilPx - c.water);
+    // 水面延伸到平滑後的岸線，避免在欄界突然垂直截斷。
+    let c=w.cols[i];
+    if (c.water<.5) {
+      const adjacent=w.cols[x<colX(i)?i-1:i+1];
+      if (!adjacent || adjacent.water<.5) continue;
+      c=adjacent;
+    }
+    const surface = Math.max(DIO.top,Math.round(DIO.base - c.soil * DIO.soilPx - c.water));
     const bottom = Math.round(groundY(w, x));
     for (let y = surface; y < bottom; y++) {
       const d = y - surface;
@@ -88,14 +98,14 @@ function drawDecor(p, w, db, t) {
   }
 }
 
-// 各片共用同一條施工裁切線。欄界各自取整，遇到 22 像素的窄欄只略去接縫旁一列。
+// 各片共用同一條施工裁切線。欄界各自取整，以最近鄰取樣把模組接滿整欄。
 function drawParts(p, s, base, state, t, reveal, alpha) {
   const edge = i => Math.round(DIO.left + (s.col + i) * colW);
   const parts = [];
   function add(name, i, span, bottom) {
     const r = spriteRect(name, { t });
     if (!r) return false;
-    const width = Math.min(edge(i + span) - edge(i), r.w);
+    const width = edge(i + span) - edge(i);
     const left = edge(i) + Math.floor((edge(i + span) - edge(i) - width) / 2);
     parts.push({ r, left, top: bottom - r.h, width });
     return true;
@@ -119,15 +129,15 @@ function drawParts(p, s, base, state, t, reveal, alpha) {
     }
   } else return 0;
   const height = base - Math.min(...parts.map(part => part.top));
+  if (!p) return height;
   const cut = base - Math.round(height * reveal);
   for (const { r, left, top, width } of parts) {
     // 在暖色玻璃上稀疏取樣，讓車燈、窗格與鐘面都能在原位投光。
     for (let y = Math.max(0, cut - top); y < r.h; y++) {
-      let offset = (r.sy + y) * r.stride + r.sx;
+      const offset = (r.sy + y) * r.stride + r.sx;
       let lights = y % 4;
       for (let x = 0; x < width; x++) {
-        if (x === 1) offset += r.w - width;
-        const color = r.pixels[offset++];
+        const color = r.pixels[offset + Math.floor((x+.5)*r.w/width)];
         if (!(color >>> 24)) continue;
         if (state === "night" && alpha === 1 && (color === litGlass || color === litCore) && lights++ % 4 === 0)
           p.glow(left + x, top + y, 9, litGlass, 0.046);
@@ -143,17 +153,20 @@ function drawParts(p, s, base, state, t, reveal, alpha) {
 export function drawSite(p, w, db, s, t, { ghost = false, bad = false } = {}) {
   const b = db.plans[s.id];
   const x0 = DIO.left + s.col * colW, x1 = x0 + s.w * colW, cx = (x0 + x1) / 2;
-  const cells = w.cols.slice(s.col, s.col + s.w);
-  const onWater = b.need?.on_pool && cells.some(hasWater);
-  // 地基：取這幾欄裡最高的地面（蓋在水上的取水面）
-  let base = Math.min(...cells.map((c, k) => Math.round(groundY(w, DIO.left + (s.col + k + 0.5) * colW))));
-  if (onWater) base = Math.min(...cells.map((c) => Math.round(DIO.base - c.soil * DIO.soilPx - c.water))) + 3;
+  const base = siteBase(w,db,s);
   const steps = s.steps || siteSteps(db, s).length;
   const reveal = ghost || s.done ? 1 : Math.min(1, s.index / steps);
   if (s.deluxe) {
     const kit = db.kits[sizeRules(db, s.id).kit];
     if (ghost) { shade(p, Math.round(x0), DIO.top, Math.round(x1 - x0), DIO.base - DIO.top, hex(bad ? "#e06050" : "#ffffff"), bad ? 0.3 : 0.16); return base; }
-    drawKit(p, kit, s.done ? kit.parts.length : s.index, DIO.left - 4, base, t, s.done ? 1 : 0, !!s.plant, s.pigment);
+    if (!s.done) {
+      p.rect(Math.round(x0),base-3,Math.round(x1-x0),3,hex(ink.W));
+      for (const x of [Math.round(x0)+2,Math.round(x1)-4]) {
+        p.rect(x,base-22,2,22,hex(ink.E));
+        p.rect(x,base-22,10,6,hex(ink.O));
+      }
+    }
+    drawKit(p, kit, s.done ? kit.parts.length : s.index, Math.round(cx)-130, base, t, s.done ? 1 : 0, !!s.plant, s.pigment);
     return base;
   }
   const state = !s.done && !ghost ? "construct" : skyAt(gameHour(w)).night ? "night" : "done";
@@ -168,7 +181,7 @@ export function drawSite(p, w, db, s, t, { ghost = false, bad = false } = {}) {
   } else if (!s.done) {
     // 施工架
     const scaffold = hex("#a8713f");
-    const top = base - (height || Math.round(38 * s.floors * s.scale));
+    const top = base - (height || siteHeight(db,s));
     const poles = [Math.round(x0) + 2, Math.round(x1) - 3];
     for (const xx of poles) {
       p.rect(xx, top, 2, base - top, hex(ink.E));
@@ -188,7 +201,6 @@ export function drawSite(p, w, db, s, t, { ghost = false, bad = false } = {}) {
 
 /** 整個造景：土 → 裝飾 → 建築 → 水（水畫在最上面，蓋在橋腳和船身下半） */
 export function drawDiorama(p, w, db, t, ghost) {
-  ensureDiorama(w);
   drawTerrain(p, w);
   drawDecor(p, w, db, t);
   for (const s of w.sites) drawSite(p, w, db, s, t);
@@ -196,12 +208,28 @@ export function drawDiorama(p, w, db, t, ghost) {
   if (ghost) drawSite(p, w, db, ghost.site, t, { ghost: true, bad: !!ghost.error });
 }
 
-/** 工匠送零件時的目標點（建築的中間偏上） */
-export function siteTarget(w, db, s) {
-  const x = DIO.left + (s.col + s.w / 2) * colW;
-  const cells = w.cols.slice(s.col, s.col + s.w);
-  const base = Math.min(...cells.map((c, k) => Math.round(groundY(w, DIO.left + (s.col + k + 0.5) * colW))));
-  return [Math.round(x), base - 14];
+// 預覽、點選與高度限制都使用實際模組、樓層及地基高度。
+export function siteHeight(db,s) {
+  if (s.deluxe) {
+    const kit=db.kits[sizeRules(db,s.id).kit];
+    return Math.max(...kit.parts.map(part=>part.y+(spriteRect(kit.id+"."+part.id)?.h??0)));
+  }
+  const height=drawParts(null,s,0,"done",0,1,1);
+  if (height) return height;
+  const h=spriteRect(s.id+".done")?.h??30;
+  const [lo,hi]=db.plans[s.id].stretch?.body??[.38,.86];
+  return (h+(Math.ceil(h*hi)-Math.floor(h*lo))*(s.floors-1))*s.scale;
+}
+
+export function siteTarget(w,db,s) {
+  return [Math.round(DIO.left+(s.col+s.w/2)*colW),siteBase(w,db,s)-14];
+}
+
+export function hitSite(w,db,x,y) {
+  return w.sites.find(s=>{
+    const [cx,cy]=siteTarget(w,db,s),base=cy+14;
+    return Math.abs(cx-x)<=s.w*colW/2 && y>=base-siteHeight(db,s)-4 && y<=base+6;
+  });
 }
 
 export { colX, mix };

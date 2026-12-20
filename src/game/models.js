@@ -1,182 +1,161 @@
-// 模型瓶只有時鐘、合約和工程。借來的居民保留原本的編號、外觀、年齡與熟練度。
-import { seedFrom } from "../sim/rng.js";
-import { assignDesk, deskPastime, personName } from "../sim/people.js";
-import { stepDesk } from "./desk.js";
+// 模型瓶只推進居民和工程，不跑生態、耗氧、飢餓與老化。
+import { seedFrom, rngInt } from "../sim/rng.js";
+import { walkTo,bridgeAt } from "../sim/people.js";
 import { SAVE_VERSION } from "../sim/world.js";
-import { ensureDiorama, stepSites, nextSite, siteSteps } from "./diorama.js";
+import { ensureDiorama, stepSites, nextSite, siteSteps, colX, placeDecor, decorable, safeCol, reachable, workColumn } from "./diorama.js";
+import { processJobs, recipeFor, materialName, releaseJob } from "./processing.js";
 
 export function makeModel(seed,clock) {
-  return ensureDiorama({version:SAVE_VERSION,kind:"model",seed:String(seed),desk:[],rng:seedFrom(seed+":desk"),started:clock.time,
-    time:clock.time,pendingMin:clock.pendingMin,crew:[],project:null,
-    entities:[],log:[],logSeq:0,toasts:[],discovered:{species:{},events:{}}});
+  return ensureDiorama({version:SAVE_VERSION,kind:"model",seed:String(seed),rng:seedFrom(seed+":model"),started:clock.time,
+    time:clock.time,pendingMin:clock.pendingMin,entities:[],log:[],logSeq:0,toasts:[],discovered:{species:{},events:{}}});
 }
 
-export const available = w => w.entities.filter(e=>e.sp==="human" && e.stage===1 &&
-  !e.removed && !e.dead && !e.mem.traveler && !e.flags.sick);
 export const resting = w => w.time%1440<360 || w.time%1440>=1080;
-export const speed = h => 1+Math.min(1,(h.skill??0)*.03);
 export const priceOf = (kit,quality) => Math.round(kit.value*(.5+quality/100));
-export const plantable = e => !e.dead && !e.removed && ["moss","wildflower"].includes(e.sp);
+export const exhibitPrice = (db,e) => e.scene ? e.score : priceOf(db.kits[e.model],e.quality);
+export const SHELF_LIMIT=8;
 
-function record(w,text) {
-  w.log.push({seq:++w.logSeq,t:w.time,ev:"model",text});
-  if (w.log.length>80) w.log.shift();
-  w.toasts.push({text});
+// 研究後要退回的物件仍佔採集盒一格。
+const reservations=w=>w?.jobs?.filter(j=>j.recipe==="other").length??0;
+export const boxUsed=game=>game.box.length+game.jars.reduce((n,w)=>n+reservations(w),0)
+  +game.player.exhibits.reduce((n,e)=>n+reservations(e.scene),0);
+
+export function placeInModel(game,db,ent,col,x=colX(col),dry=false) {
+  const {jar:w,box}=game, i=box.indexOf(ent);
+  if (i<0 || !w.cols[col] || w.kind!=="model") return null;
+  if (ent.sp==="human") {
+    if (ent.dead || !safeCol(w,col)) return null;
+    ent.mem={mood:65,invitedDay:ent.mem.invitedDay};
+    ent.flags={};
+    ent.skill??=0;
+    ent.state="idle";
+    ent.origin="player";
+    ent.col=col;
+    if (w.entities.some(h=>h.uid===ent.uid)) ent.uid=game.wild.nextUid++;
+    w.entities.push(ent);
+    w.discovered.species.human??=w.time;
+  } else {
+    const recipe=recipeFor(db,ent);
+    if (decorable(ent,db) && (dry || ["moss","grass","other"].includes(recipe))) return placeDecor(game,db,ent,x);
+    if (!safeCol(w,col)) return null;
+    w.jobs.push({ent,recipe,col,x:Math.round(x),minutes:0});
+  }
+  box.splice(i,1);
+  return ent;
 }
 
-export function hire(game,db,uid) {
-  const {wild,jar:w,player:p}=game;
-  if (w.kind!=="model" || w.crew.length>=3) return "每個模型瓶最多雇用 3 人。";
-  if (p.coins<db.models.contract) return "簽約金不足。";
-  const h=available(wild).find(e=>e.uid===uid);
-  if (!h) return "這位居民目前無法接案。";
-  wild.entities.splice(wild.entities.indexOf(h),1);
-  if (wild.reactions) wild.reactions=wild.reactions.filter(r=>r.uid!==uid);
-  wild.onContract=(wild.onContract??0)+1;
-  p.coins-=db.models.contract;
-  delete h.mem.fun;
-  delete h.mem.emote;
-  h.skill??=0;
-  h.mem.mood??=90;
+function leave(w,h) {
+  w.entities.splice(w.entities.indexOf(h),1);
+  w.reactions=w.reactions?.filter(r=>r.uid!==h.uid)??[];
   h.state="idle";
-  h.payAt=w.time+1440;
-  w.crew.push(h);
-  return "";
-}
-
-export function dismiss(game,uid,w=game.jar) {
-  const i=w.crew?.findIndex(h=>h.uid===uid);
-  if (!(i>=0)) return false;
-  const [h]=w.crew.splice(i,1);
+  h.mem={invitedDay:h.mem.invitedDay};
+  h.flags={};
   delete h.payAt;
-  delete h.mem.route;
-  delete h.mem.fun;
-  delete h.mem.emote;
-  if (w.reactions) w.reactions=w.reactions.filter(r=>r.uid!==uid);
-  h.state="idle";
-  game.wild.entities.push(h);
-  game.wild.onContract--;
-  w.unpaid=w.crew.some(e=>w.time>=e.payAt);
+}
+
+export function recallPerson(game,db,uid) {
+  const w=game.jar;
+  const h=w.entities.find(h=>h.sp==="human" && h.uid===uid);
+  if (w.kind!=="model" || !h || boxUsed(game)>=db.wild.capture.box_max) return false;
+  leave(w,h);
+  game.box.push(h);
   return true;
 }
 
-export function beginModel(game,db,id,fine=false) {
-  const {jar:w,player:p}=game;
-  if (w.kind!=="model" || w.project || !db.kits[id] || !p.modelPlans.includes(id)) return false;
-  w.project={id,fine,index:0,work:0,phase:"craft",rush:false,rushed:false,skillSum:0,skillCount:0};
+export function returnToVillage(game,db,h) {
+  const {wild}=game;
+  if (wild.entities.some(e=>e.uid===h.uid)) h.uid=wild.nextUid++;
+  wild.nextUid=Math.max(wild.nextUid,h.uid+1);
+  h.col=db.wild.village.buildings.find(b=>db.civ.buildings[b.sp]?.housing)?.col ?? 0;
+  h.origin="nature";
+  wild.entities.push(h);
+}
+
+export function returnResidents(game,db,next) {
+  let count=0;
+  for (const h of [...game.jar.entities]) {
+    if (recallPerson(game,db,h.uid)) continue;
+    leave(game.jar,h);
+    returnToVillage(game,db,h);
+    count++;
+  }
+  if (count) next.toasts.push({text:"採集盒已滿，"+count+" 位小小人已回到野外村莊。"});
+}
+
+export function sellExhibit(game,db,id,confirmed=false,photo) {
+  const p=game.player,i=p.exhibits.findIndex(e=>e.id===id);
+  if (!confirmed || i<0) return false;
+  const e=p.exhibits[i],score=exhibitPrice(db,e);
+  const image=e.photo || photo;
+  if (!image) return false;
+  for (const job of e.scene?.jobs??[]) releaseJob(game,db,job);
+  p.exhibits.splice(i,1);
+  p.coins+=score;
+  p.portfolio.push({name:e.name??db.kits[e.model].name,score,date:e.date,photo:image});
   return true;
 }
 
-export function addGarden(game,e) {
-  const a=game.jar.project,i=game.box.indexOf(e);
-  if (a?.id!=="model_house" || a.plant || a.phase==="finish" || i<0 || !plantable(e)) return false;
-  a.plant=e.sp;
-  game.box.splice(i,1);
-  return true;
+function leisure(w,h) {
+  let a=h.mem.fun;
+  if (!a || a.until<=w.time) {
+    const activity=["sit","stretch","walk","walk","chat","nap","peek"][rngInt(w,0,6)];
+    a=h.mem.fun={activity,until:w.time+rngInt(w,2,7)*10,to:rngInt(w,0,w.cols.length-1)};
+  }
+  h.state=a.activity;
+  if (h.state==="walk") {
+    if (!reachable(w,h.col,a.to) || walkTo(w,h,a.to)) delete h.mem.fun;
+  } else if (h.state==="chat") {
+    const friend=w.entities.find(k=>k!==h && reachable(w,h.col,k.col));
+    if (friend && Math.abs(h.col-friend.col)>1) { h.state="walk"; walkTo(w,h,friend.col); }
+    else h.mem.emote="note";
+  } else if (h.state==="peek") h.mem.emote="question";
 }
 
-export function materialFor(part,bag,fine) {
-  const n=fine?2:1;
-  return [part.material,...(part.alternatives??[])].find(k=>bag[k]>=n);
+export function stepModel(game,db,w) {
+  if (!w.entities.length) return;
+  const beds=w.sites.filter(s=>s.done).flatMap(s=>Array(db.plans[s.id].housing??0).fill(s));
+  const outdoors=new Set();
+  const free=[],night=resting(w),evening=w.time%1440>=1080 && w.time%1440<1260;
+  for (const [i,h] of w.entities.entries()) {
+    const m=h.mem,bed=beds.findIndex(s=>workColumn(w,h,s)!=null);
+    const home=bed<0?null:beds.splice(bed,1)[0];
+    m.home=home?.uid;
+    h.flags.homeless=!home;
+    const target=Math.min(100,55+Math.min(20,w.decor.length*4)+(home?25:0));
+    m.mood+=Math.max(-1,Math.min(1,target-m.mood));
+    m.from=h.col;
+    if (w.reactions?.some(r=>r.uid===h.uid)) continue;
+    delete m.emote;
+    delete m.indoors;
+    h.state="idle";
+    if (!night) { free.push(h); continue; }
+    delete m.fun;
+    delete m.cargo;
+    // 沒有床位就找最近的乾地休息，避免睡在橋中央。
+    let dest=home?workColumn(w,h,home):h.col;
+    if (!home) {
+      dest=w.cols.map((_,j)=>j).filter(j=>!outdoors.has(j) && !w.cols[j].water && !bridgeAt(w,j) && reachable(w,h.col,j))
+        .sort((a,b)=>Math.abs(a-h.col)-Math.abs(b-h.col))[0]??h.col;
+      outdoors.add(dest);
+    }
+    if (!walkTo(w,h,dest)) h.state="walk_home";
+    else if (evening && i%2===0) { h.state="stars"; m.emote="star"; }
+    else if (home && !evening) { h.state="in_home"; m.indoors=home.uid; }
+    else h.state=home?"sit":"sleep";
+  }
+  if (!free.length) return;
+  const group=processJobs(game,db,w,free);
+  const workers=free.filter(h=>!group.includes(h));
+  if (workers.length) stepSites(w,db,workers);
+  for (const h of workers) if (h.state==="idle") leisure(w,h);
 }
 
 export function modelReport(w,db) {
-  const a=w.project,kit=db.kits[a?.id];
-  if (!kit) {
-    // 造景：顯示目前施工中的建築
-    const s=w.kind==="model"?nextSite(ensureDiorama(w)):null;
-    if (!s) return {score:0,sellable:false,status:w.sites?.length?"造景完成，可以估價或再蓋":"堆土、倒水、放裝飾，再選藍圖決定位置和大小",quality:0};
-    const steps=siteSteps(db,s),b=w.build?.site===s.uid?w.build:null;
-    const status=w.unpaid?"工資不足，暫停施工":!w.crew.length?"等待雇用工匠":resting(w)?"夜間休息":w.desk?.length?"桌上加工":
-      b?.phase==="insert"?"長鑷子送入":b?.phase==="basket"?"吊籃定位":w.siteMissing?"缺少"+(db.blueprints.materials[w.siteMissing]?.name??"材料"):"製作中";
-    return {score:0,sellable:false,status,quality:0,site:s,siteName:db.plans[s.id].name,progress:(s.index+(b?.work&&steps[s.index]?b.work/steps[s.index].hours:0))/steps.length,stepText:s.index+"/"+steps.length};
-  }
-  const part=kit.parts[a.index];
-  const avg=a.skillCount?a.skillSum/a.skillCount:w.crew.reduce((s,h)=>s+h.skill,0)/Math.max(1,w.crew.length);
-  const skill=Math.min(25,Math.round(avg*1.5)), grade=a.fine?15:0, garden=a.plant?10:0, rush=a.rushed?-15:0;
-  const pigment=a.pigment?5:0,silk=a.silk?5:0;
-  const quality=Math.min(100,55+skill+grade+garden+rush+pigment+silk);
-  const status=a.phase==="finish"?"最後調整":w.unpaid?"工資不足，暫停施工":!w.crew.length?"等待雇用工匠":
-    resting(w)?"夜間休息":w.desk?.length?"桌上加工":a.phase==="insert"?"長鑷子送入":a.phase==="basket"?"吊籃定位":a.missing?"等待材料":"製作中";
-  return {score:priceOf(kit,quality),quality,sellable:false,status,kit,part,
-    lines:[["基本品質",55],["熟練度",skill],["精選材料",grade],["花園植物",garden],["花朵顏料",pigment],["蜘蛛絲",silk],["趕工",rush]]};
-}
-
-export function sellExhibit(game,db,id,confirmed=false) {
-  const p=game.player,i=p.exhibits.findIndex(e=>e.id===id);
-  if (!confirmed || i<0) return false;
-  const [e]=p.exhibits.splice(i,1);
-  p.coins+=priceOf(db.kits[e.model],e.quality);
-  return true;
-}
-
-function complete(game,db,w) {
-  const {kit,quality}=modelReport(w,db),p=game.player;
-  const day=Math.floor(w.time/1440)+1;
-  p.exhibits.push({id:++p.serial,model:kit.id,quality,date:"第 "+day+" 天",thumbnail:"icon."+kit.id,plant:w.project.plant??null,
-    pigment:w.project.pigment??null,silk:!!w.project.silk,artisans:w.project.contributors?Object.values(w.project.contributors):w.crew.map(personName)});
-  p.madeModel=true;
-  record(w,kit.name+"完成！品質 "+quality+"，工匠已回村。");
-  for (const h of [...w.crew]) dismiss(game,h.uid,w);
-  w.project=null;
-}
-
-// 與野外同一步結算。停工時只補收當期工資，避免離線期間累積無法償還的欠薪。
-export function stepModel(game,db,w) {
-  ensureDiorama(w);
-  const {player:p}=game, a=w.project, crew=w.crew;
-  if (a?.phase==="finish") return complete(game,db,w);
-  const due=crew.filter(h=>w.time>=h.payAt);
-  const wages=due.length*db.models.wage;
-  if (wages>p.coins) {
-    if (!w.unpaid) record(w,"工資不足，補足 "+wages+" 金幣後自動復工。");
-    w.unpaid=true;
-    deskPastime(w,crew,resting(w));
-    return;
-  }
-  w.unpaid=false;
-  p.coins-=wages;
-  for (const h of due) h.payAt=w.time+1440;
-  if (!crew.length) return;
-  if (resting(w)) return deskPastime(w,crew,true);
-  if (w.desk.length) return stepDesk(game,db,w,record);
-  if (!a) {
-    if (stepSites(game,db,w,crew,assignDesk)) return; // 造景裡排隊的建築
-    return deskPastime(w,crew,false);
-  }
-  const kit=db.kits[a.id],part=kit.parts[a.index];
-  if (a.phase==="insert") { a.phase="basket"; return; }
-  if (a.phase==="basket") {
-    for (const h of crew) {
-      a.skillSum+=++h.skill;
-      a.skillCount++;
-    }
-    a.index++;
-    a.work=0;
-    delete a.material;
-    a.phase=a.index===kit.parts.length?"finish":"craft";
-    return;
-  }
-  if (!a.work && part.material!=="plant") {
-    const id=part.id==="ropes" && p.bag.silk>0?"silk":materialFor(part,p.bag,a.fine);
-    a.missing=!id;
-    if (!id) return deskPastime(w,crew,false);
-    a.material=id;
-    if (id==="silk") a.silk=true;
-    p.bag[id]-=a.fine && id!=="silk"?2:1;
-  }
-  // 只有實際加工過零件才署名，解約後仍保留原貢獻者。
-  a.contributors??={};
-  for (const [i,h] of crew.entries()) {
-    a.contributors[h.uid]=personName(h);
-    delete h.mem.fun;
-    const task=i===0?part.action:part.action==="saw"?"plane":part.action==="sew"?"sew":"paint";
-    assignDesk(w,h,task,[101,214,335][i],[551,566,543][i],i===2);
-  }
-  if (a.rush) a.rushed=true;
-  a.work+=crew.reduce((s,h)=>s+speed(h),0)*db.config.step_minutes/60*(a.rush?1.6:1);
-  if (a.work>=part.hours-1e-8) {
-    a.work=part.hours;
-    a.phase="insert";
-  }
+  const s=w.sites.find(s=>s.uid===w.activeSite && !s.done)??nextSite(w),job=w.jobs.find(j=>j.lead && w.entities.some(h=>h.uid===j.lead && reachable(w,h.col,j.col)))??w.jobs[0];
+  const status=!w.entities.length?"從採集盒放入小小人":resting(w)?"夜間休息":job?"研究加工":
+    !s?"可造景、選藍圖或估價":w.siteMissing==="blocked"?"請先鋪路或架橋":w.siteMissing?"缺少"+materialName(db,w.siteMissing):"施工中";
+  if (job) return {status,siteName:db.species[job.ent.sp].name,progress:job.minutes/db.models.process[job.recipe].minutes};
+  if (!s) return {status};
+  const hours=siteSteps(db,s)[s.index]?.hours??1;
+  return {status,siteName:db.plans[s.id].name,stepText:s.index+"/"+s.steps,progress:(s.index+s.work/hours)/s.steps};
 }

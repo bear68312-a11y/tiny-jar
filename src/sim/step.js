@@ -143,6 +143,32 @@ function syncPuddles(world, db) {
   });
 }
 
+/**
+ * 玩家加水、撈水、堆土、挖土之後立刻把地表積水流好（不用等遊戲時間），
+ * 畫面上再用約半秒的動畫看到水流過去。只處理瓶子（jar）。
+ */
+export function settleWater(world, db) {
+  if (world.kind !== "jar") return;
+  const w = db.config.water, cols = world.cols, n = cols.length;
+  for (let it = 0; it < 80; it++) {
+    const pool = cols.map((k) => Math.max(0, k.water - soakCap(w, k)));
+    const level = (i) => cols[i].soil + pool[i] * w.pool_height;
+    let moved = 0;
+    for (let i = 0; i < n - 1; i++) {
+      const d = level(i) - level(i + 1);
+      if (Math.abs(d) < 1e-3) continue;
+      const hi = d > 0 ? i : i + 1, lo = d > 0 ? i + 1 : i;
+      const amt = Math.min(pool[hi], (Math.abs(d) / w.pool_height) * 0.5) * 0.9;
+      if (amt <= 0) continue;
+      pool[hi] -= amt; pool[lo] += amt;
+      cols[hi].water -= amt; cols[lo].water += amt; moved += amt;
+    }
+    if (moved < 0.05) break;
+  }
+  for (const k of cols) { k.water = Math.max(0, k.water); k.pool = Math.max(0, k.water - soakCap(w, k)); k.soaked = Math.max(0, k.pool - 3); }
+  syncPuddles(world, db);
+}
+
 function flowWater(world, w, dtH) {
   const cols = world.cols, n = cols.length;
   const pool = cols.map((k) => Math.max(0, k.water - soakCap(w, k)));

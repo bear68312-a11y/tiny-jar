@@ -3,6 +3,25 @@ import { pastime, walkTo, workSpot } from "./people.js";
 import { addEntity, emit, livingOf } from "./world.js";
 
 export const hasPool = col => (col.pool ?? 0) > 8;
+
+// 「小小人自己蓋」的時代建築（草屋、木屋、磚房、公寓、田、營火、路燈、電線桿）也當成一種藍圖：
+// 規格來自 civ.json 的 buildings，材料只有木材和磚。藍圖優先，這些只在空閒、材料夠的時候蓋。
+const autoCache = new WeakMap();
+export function autoPlans(db) {
+  let m = autoCache.get(db);
+  if (m) return m;
+  m = {};
+  for (const [id, b] of Object.entries(db.civ.buildings)) {
+    const cost = {};
+    if (b.cost.wood) cost.wood = b.cost.wood;
+    if (b.cost.brick) cost.brick = b.cost.brick;
+    m[id] = { id, name: db.species[id]?.name ?? id, w: b.w, cost, work: b.work, housing: b.housing ?? 0, food_per_h: b.food_per_h ?? 0,
+      value: Math.round(8 + b.work * 1.5), theme: b.era >= 3 ? ["town"] : ["village"], era: b.era, max: b.max, auto: true };
+  }
+  autoCache.set(db, m);
+  return m;
+}
+export const planOf = (db, sp) => db.plans[sp] ?? autoPlans(db)[sp];
 export const isAlive = e => !e.removed && !e.dead;
 export const isBloom = (e, db) => db.species[e.sp].stages[e.stage].stage === "bloom";
 
@@ -48,9 +67,9 @@ export function missing(world, db, site) {
   // 前面工地尚未領走的建材也要預留，才不會把同一批庫存算兩次。
   const stock = {...world.civ.store};
   for (const b of world.entities) {
-    if (b.state !== "construct" || !db.plans[b.sp] || !isAlive(b)) continue;
+    if (b.state !== "construct" || !planOf(db,b.sp) || !isAlive(b)) continue;
     const shortage = {};
-    for (const [id,n] of Object.entries(db.plans[b.sp].cost)) {
+    for (const [id,n] of Object.entries(planOf(db,b.sp).cost)) {
       const left = (stock[id] ?? 0) + (b.mem.delivered[id] ?? 0) - n;
       if (left < 0) shortage[id] = -left;
       stock[id] = Math.max(0,left);
@@ -92,7 +111,7 @@ function gather(w, db, h, shortage, dt) {
 }
 
 function work(w, db, h, site, dt) {
-  const b = db.plans[site.sp], m = site.mem, store = w.civ.store;
+  const b = planOf(db,site.sp), m = site.mem, store = w.civ.store;
   const spot=workSpot(w,h,site.col,b.w);
   const todo = Object.keys(b.cost).filter(k => (m.delivered[k] ?? 0) < b.cost[k]);
   if (todo.length) {
@@ -125,14 +144,18 @@ export function updateWorkshop(w, db, dt) {
   if (w.airMinutes >= 1440) w.airDay = true;
   const homes = [];
   let site, production = 0;
+  let autoSite = null;
   for (const e of w.entities) {
-    const b = db.plans[e.sp];
+    const b = planOf(db,e.sp);
     if (!b || !isAlive(e)) continue;
-    if (e.state === "construct") site ??= e;
+    // 玩家放的藍圖工地優先，自己蓋的等藍圖都蓋完才動工
+    if (e.state === "construct") { if (b.auto) autoSite ??= e; else site ??= e; }
     if (e.state !== "done") continue;
     production += b.food_per_h ?? 0;
     for (let i=0; i<b.housing; i++) homes.push(e);
   }
+  site ??= autoSite;
+  if (!site && people.length) site = autoBuild(w, db, people.length, homes.length, dt);
   c.food = Math.min(120,c.food + production * dt);
   for (const [i,h] of people.entries()) {
     const m = h.mem, home = homes[i];
@@ -145,7 +168,7 @@ export function updateWorkshop(w, db, dt) {
     // 搬入時有安頓期。補給後可恢復工作，沒有住所也能先搭帳篷。
     const stress = (hungry ? 3 : 0) + (!home ? 1.3 : 0) + (h.flags.sick || h.flags.breathless ? 2 : 0);
     m.mood = Math.max(0,Math.min(100,(m.mood ?? 100) + dt * (stress ? -stress : 6)));
-    if (!hungry && !home && db.plans[site?.sp]?.housing && !h.flags.sick && !h.flags.breathless)
+    if (!hungry && !home && planOf(db,site?.sp)?.housing && !h.flags.sick && !h.flags.breathless)
       m.mood = Math.min(100,m.mood + 5 * dt);
     m.badHours = m.mood < 25 ? (m.badHours ?? 0)+dt : 0;
     if (m.badHours >= 24) {
@@ -155,28 +178,101 @@ export function updateWorkshop(w, db, dt) {
       w.toasts.push({text:db.events.resident_left.log});
       continue;
     }
+    // 早上出門：不在屋裡睡了就清掉「在屋裡」
+    if (h.state !== "in_home") delete h.mem.indoors;
+    if (h.state === "in_home" && w.env.light < 3 && home?.uid === h.mem.indoors) continue; // 睡到天亮
+    delete h.mem.indoors;
+    // 開著「自己蓋」、還沒有家的大人：白天先備料、蓋房子，不先去玩
+    if (!home && w.autoBuild !== false && !hungry && h.stage === 1 && w.env.light >= 3 && !h.flags.sick) {
+      if (site?.state === "construct") { work(w, db, h, site, dt); continue; }
+      if (prepareStock(w, db, h, dt)) continue;
+    }
     if (pastime(w,db,h,!hungry && (w.env.light<3 || site?.state!=="construct"))) continue;
     if (m.mood < 35) { h.state = "unhappy"; continue; }
     if (w.env.light < 3) {
+      // 晚上：有床位的人走回自己的房子，走到了就進屋睡覺（畫面上看不到人、窗戶亮燈）；沒有床位的在外面睡
+      // 傍晚（21 點前）先在家門口坐著、看看星星，21 點後才進屋
       h.state = "sleep";
+      const evening = w.time % 1440 >= 12 * 60 && w.time % 1440 < 21 * 60;
       if (home && !walkTo(w,h,home.col)) h.state="walk_home";
+      else if (home && evening) h.state = "sit";
+      else if (home) { h.state = "in_home"; h.mem.indoors = home.uid; }
     } else if (site?.state === "construct") work(w, db, h, site, dt);
     else {
-      const ready=home && !hungry && h.stage===1 && m.mood>=60 && !h.flags.sick && !h.flags.breathless;
+      // 有家的大人閒時備料；開著「自己蓋」時，還沒有家的人也會先備料蓋房子
+      const ready=(home || w.autoBuild!==false) && !hungry && h.stage===1 && m.mood>=40 && !h.flags.sick && !h.flags.breathless;
       if (!ready || !prepareStock(w,db,h,dt)) h.state = h.stage === 0 ? "play" : "idle";
     }
   }
 }
 
 
+// ---------------- 小小人自己蓋（開關：world.autoBuild，預設開） ----------------
+const HOUSING_BY_ERA = ["hut", "hut", "house", "brick_house", "apartment"];
+function autoBuild(w, db, pop, beds, dt) {
+  if (w.autoBuild === false) return null;
+  const c = w.civ, C = db.civ, A = autoPlans(db);
+  c.era ??= 0; c.eraH ??= 0;
+  const all = w.entities.filter((e) => isAlive(e) && planOf(db, e.sp));
+  const done = (k) => all.filter((e) => e.sp === k && e.state === "done").length;
+  const count = (k) => all.filter((e) => e.sp === k).length;
+  // 時代：人數、存糧、已蓋好的房子都達標，再過一段時間就進入下一個時代
+  const next = C.eras[c.era + 1];
+  if (next) {
+    const n = next.need;
+    const ok = pop >= (n.pop ?? 0) && c.food >= (n.food ?? 0) && (c.store.wood ?? 0) >= (n.wood ?? 0) &&
+      Object.entries(n.built ?? {}).every(([k, v]) => done(k) >= v);
+    c.eraH = ok ? c.eraH + dt : 0;
+    if (ok && c.eraH >= (n.hours ?? 0)) {
+      c.era += 1; c.eraH = 0;
+      w.toasts.push({ text: "小小人進入「" + next.name + "」時代！" });
+      emit(w, db, `era_${c.era}`, livingOf(w, "human")[0]);
+    }
+  }
+  const can = (k) => A[k] && A[k].era <= c.era && count(k) < A[k].max;
+  const wants = [];
+  if (can("campfire") && !count("campfire")) wants.push("campfire");
+  const home = HOUSING_BY_ERA[c.era];
+  if (beds < pop + 1 && can(home)) wants.push(home);
+  if (can("field") && count("field") < Math.ceil(pop / 3)) wants.push("field");
+  if (can("street_lamp")) wants.push("street_lamp");
+  if (can("power_pole")) wants.push("power_pole");
+  for (const k of wants) {
+    const b = A[k];
+    // 材料夠才動工（自己蓋的不去搶藍圖要用的材料，也不會蓋到一半卡住）
+    if (Object.entries(b.cost).some(([m, n]) => (c.store[m] ?? 0) < n)) continue;
+    const col = freeSpan(w, db, b.w);
+    if (col < 0) continue;
+    const site = addEntity(w, db, k, { col, state: "construct", origin: "auto" });
+    if (!site) continue;
+    site.mem = { w: b.w, delivered: {}, work: 0 };
+    return site;
+  }
+  return null;
+}
+
+function freeSpan(w, db, width) {
+  const n = w.cols.length, taken = new Set();
+  for (const e of w.entities) {
+    if (!isAlive(e)) continue;
+    if (planOf(db, e.sp) || db.species[e.sp].archetype === "building") for (let i = 0; i < (e.mem?.w || 1); i++) taken.add(e.col + i);
+    if (e.sp === "tree" && e.stage >= 2) taken.add(e.col);
+  }
+  const ok = (c) => !taken.has(c) && w.cols[c].soil >= 0.8 && !hasPool(w.cols[c]);
+  const mid = Math.floor(n / 2);
+  const order = [...Array(n).keys()].sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
+  for (const c of order) if (c + width <= n && [...Array(width).keys()].every((i) => ok(c + i))) return c;
+  return -1;
+}
+
 export const harvestKeys=["wood","stone","brick"];
 export function surplus(w,db) {
   const free={};
   for (const k of harvestKeys) free[k]=Math.floor(w.civ.store[k]??0);
   for (const b of w.entities) {
-    if (!isAlive(b) || b.state!=="construct" || !db.plans[b.sp]) continue;
+    if (!isAlive(b) || b.state!=="construct" || !planOf(db,b.sp)) continue;
     for (const k of harvestKeys)
-      free[k]-=Math.max(0,(db.plans[b.sp].cost[k]??0)-(b.mem.delivered?.[k]??0));
+      free[k]-=Math.max(0,(planOf(db,b.sp).cost[k]??0)-(b.mem.delivered?.[k]??0));
   }
   for (const k of harvestKeys) free[k]=Math.max(0,free[k]);
   return free;
@@ -188,7 +284,11 @@ function prepareStock(w,db,h,dt) {
   const tree=livingOf(w,"tree").find(e=>e.stage===db.species.tree.stageIndex.mature && e.hp>.8);
   const stone=livingOf(w,"stone")[0],soil=w.cols.findIndex(c=>c.soil>=4.25);
   const dest={wood:tree?.col,stone:stone?.col,brick:soil};
-  const id=harvestKeys.filter(k=>dest[k]>=0 && (stock[k]??0)<2)
+  // 開著「自己蓋」時多備一些料（草屋要 6 木材），關掉時只備一點點
+  // 磚要挖土，時代還用不到磚時只備一點點，免得把土挖光
+  const auto=w.autoBuild!==false, era=w.civ.era??0;
+  const cap={wood:auto?8:2,stone:auto?4:2,brick:auto && era>=3?8:2};
+  const id=harvestKeys.filter(k=>dest[k]>=0 && (stock[k]??0)<cap[k])
     .sort((a,b)=>(stock[a]??0)-(stock[b]??0))[0];
   if (!id) return false;
   h.state={wood:"chop",stone:"mining",brick:"brick"}[id];
@@ -196,7 +296,7 @@ function prepareStock(w,db,h,dt) {
   const m=h.mem;
   m.reserve=(m.reserveType===id?m.reserve:0)+dt;
   m.reserveType=id;
-  if (m.reserve>=2-1e-8) {
+  if (m.reserve>=(w.autoBuild===false?2:1)-1e-8) {
     m.reserve=0;
     if (id==="wood") tree.hp-=.04;
     if (id==="brick") {

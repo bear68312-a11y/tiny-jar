@@ -1,7 +1,6 @@
 {
-  "_note": "x 從瓶內左端向右，y 從底座向上，單位為像素。每件用一份材料，精選用兩份。工時以工匠小時計。",
-  "contract": 6, "wage": 4,
-  "bottle": {"id":"model","name":"模型瓶","desc":"橫躺的玻璃瓶和工作桌，可雇用村莊工匠製作展示品。","price":45},
+  "_note": "x 從瓶內左端向右，y 從底座向上，單位為像素。每個零件用一份材料，工時以小小人小時計。",
+  "bottle": {"id":"model","name":"模型瓶","desc":"把材料與小小人送進橫瓶，建造自己的微縮景觀，完成後可展示或賣出。","price":45},
   "process": {
     "stone":       {"minutes":120,"action":"hammer","product":"stone","count":2},
     "leaf_litter": {"minutes":60,"action":"cut","product":"wood","count":1},
