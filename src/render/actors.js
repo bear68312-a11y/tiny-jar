@@ -592,7 +592,11 @@ export class Actors {
     const land=Math.round(this.r.groundAt(x));
     a.y=deck??(land+(cols.outdoor?16+ent.seed%15:1));
     const work=["chop","build","farm","brick","gather","mining"].includes(state);
-    let pose=state==="carry"?"carry":moving?(running?"run":"walk"):work?"work":"idle";
+    // v0.9 農活：每種工作拿不同工具；提著水桶、推著推車走路時也拿著工具
+    const TOOL={till:"hoe",dig:"shovel",chop:"axe",scoop:"bucket",pour:"bucket",harvest:"basket",gather:"basket",sow:"basket",plant_tree:"plant",compost:"cart"};
+    const CARRY={carry_water:"carry_bucket",fetch_water:"carry_bucket",compost_go:"cart"};
+    let pose=state==="carry"?"carry":moving?(running?"run":CARRY[state]??"walk"):TOOL[state]??(work?"work":"idle");
+    if (!moving && CARRY[state]) pose=CARRY[state]==="cart"?"cart":"idle";
     const clock=world.time+world.pendingMin;
     if (["startled","look","stretch","cover_head","shake","dripping","sleep","sit"].includes(state)) pose=state;
     if (state==="arriving" || state==="shake") {
@@ -636,6 +640,7 @@ export class Actors {
         p.rect(Math.round(x+(u-x)*f),Math.round(lerp(a.y-11,pond(u),f)-11*Math.sin(f*Math.PI)),3,2,PAL_TUNNEL);
       } else blit(p,"mood.splash",u,pond(u)+2,{frame:Math.floor((k-.72)*14)});
     }
+    if (pose==="cart") blit(p,"tool.cart",x+a.dir*10,a.y,{flip:a.dir<0,frame:moving?Math.floor(t*6)%2:0});
     if (!sprite(p,ent,a.stage,a,t,pose)) p.rect(x-3,a.y-14,7,14,SILK);
     if (deck===null && state!=="swim" && !cols.outdoor && land>pond(x) && moving)
       blit(p,"mood.splash",x,pond(x)+2,{t});

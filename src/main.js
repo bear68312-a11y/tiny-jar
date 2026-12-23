@@ -4,6 +4,7 @@ import { onShelf, shelfItem } from "./render/models.js";
 import { dyeNames, flowerColor, materialName } from "./game/processing.js";
 import { hitSite, siteHeight } from "./render/diorama.js";
 import { modelReport, recallPerson } from "./game/models.js";
+import { checkAchievements, renderAchievements } from "./game/achievements.js";
 import { harvest, harvestLeft, boxUsed, goals, advanceGame, catchUpGame, catalog, checkGoals, collect, deliver, placeFromBox, syncCodex } from "./game/core.js";
 import { placePlan, materialText } from "./sim/workshop.js";
 import { createWorkshop } from "./ui/workshop.js";
@@ -545,6 +546,7 @@ async function boot() {
     tray.clear();
     if (["goals","shop","value","plans","album","inventory","exhibits"].includes(mode)) workshop[mode]();
     else if (mode === "codex") renderCodex(sheet, { discovered: syncCodex(game) }, db, state.rewards.hints);
+    else if (mode === "achievements") renderAchievements(sheet.querySelector(".body"), game);
     else if (mode === "gift") renderGifts(sheet, state.rewards, state.supply, db, ads.kind);
     else if (mode === "backup") {
       renderBackup(sheet.querySelector(".body"), {
@@ -641,6 +643,7 @@ async function boot() {
   };
   $("boxBtn").onclick = () => openSheet("box");
   $("backupBtn").onclick = () => openSheet("backup");
+  $("achBtn").onclick = () => openSheet("achievements");
   // 瀏覽器不能存檔時（無痕、封鎖網站資料、放在別的網站框框裡）先提醒，並請瀏覽器盡量不要清掉存檔
   if (!storageWorks()) setTimeout(() => toast("⚠ 這個瀏覽器不能存檔，關掉就會重來。點右上角 💾 可以複製存檔碼保存進度。"), 1500);
   else navigator.storage?.persist?.().catch(() => {});
@@ -768,10 +771,11 @@ async function boot() {
     const w = current(), h = gameHour(w);
     if (!state.busy) {
       for (const message of checkGoals(game)) toast(message);
+      for (const message of checkAchievements(game, db)) toast(message);
       workshop.shelf();
     }
     $("coins").textContent="● "+player.coins;
-    $("goalsBtn").textContent="📋 目標 "+player.done.length+"/"+goals.length;
+    $("goalsBtn").textContent="📋 "+player.done.length+"/"+goals.length; $("goalsBtn").title="目標";
     const invite=$("tools").querySelector('[data-tool="invite"]');
     invite.classList.toggle("locked",!player.invite);
     invite.lastChild.textContent=player.invite?"邀請信":"購買邀請信";

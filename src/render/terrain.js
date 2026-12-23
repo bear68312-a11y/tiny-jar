@@ -179,6 +179,34 @@ export function drawSoil(p,T,entities=[],cols,world=null) {
     p.put(x-2,y-2,clay[6]); p.rect(x+5,y+1,3,1,gravel);
   }
   drawPaths(p,T,world,cols);
+  drawFarms(p,T,world,cols);
+}
+
+// v0.9：小小人開墾的田。有美術就貼 farm.* 圖；沒有的話用簡單的犁溝和作物點代替
+const CROP = { sprout:["#7fbf4d",2], grow:["#5e9e3c",5], ripe:["#e3b84a",7], dry:["#b39a5a",3] };
+const furrow = hex("#5a3d26"), furrowHi = hex("#7a5636");
+function drawFarms(p,T,world,cols) {
+  if (!world?.cols?.some(c=>c.farm || c.dug)) return;
+  for (const [i,c] of world.cols.entries()) {
+    const cx=Math.round(cols.center(i));
+    if (c.dug && world.time-c.dug<48*60 && T.hasSoil[cx]) {
+      const side=i+1<cols.n && !world.cols[i+1].farm ? 1 : -1, x=Math.round(cx+side*cols.w*.6);
+      blit(p,"prop.dug",x,Math.round(T.surf[x]));
+    }
+    if (!c.farm || !T.hasSoil[cx]) continue;
+    const f=c.farm, top=Math.round(T.surf[cx]);
+    if (blit(p,"farm."+f.stage,cx,top+4)!==false) continue; // 田壟在地表下 0~3 像素
+    const half=Math.floor(cols.w/2)-2;
+    for (let x=cx-half;x<=cx+half;x++) {
+      const y=Math.round(T.surf[x]);
+      p.put(x,y,(x-cx)%4===0?furrowHi:furrow); p.put(x,y+1,furrow);
+      const crop=CROP[f.stage];
+      if (crop && (x-cx+half)%3===1) {
+        const h=f.stage==="grow"?Math.round(2+3*clamp(((f.g??0)-.35)/.65)):crop[1];
+        for (let d=1;d<=h;d++) p.put(x,y-d,hex(d===h&&f.stage==="ripe"?"#f3d46a":crop[0]));
+      }
+    }
+  }
 }
 
 const stones=[[80,.43],[95,.21],[106,.73],[115,.43],[130,.88],[153,.69],[179,.27],[187,.81],[205,.46],[240,.75],[256,.29],[271,.54],[288,.84],[311,.43],[321,.19],[338,.68],[349,.32]];

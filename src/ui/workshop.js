@@ -1,7 +1,8 @@
 import { modelPanels } from "./models.js";
 import { askConfirm } from "./confirm.js";
-import { buy, catalog, goals, reward, quote, sell, deliver, switchJar } from "../game/core.js";
+import { buy, catalog, goals, reward, quote, sell, deliver, switchJar, jarSizes, resizeCost } from "../game/core.js";
 import { materialText, missing } from "../sim/workshop.js";
+import { jobOn } from "../sim/jobs.js";
 import { iconCanvas } from "../render/icons.js";
 import { Renderer } from "../render/renderer.js";
 import { civInfo } from "../sim/index.js";
@@ -113,13 +114,27 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
       return;
     }
     body.append(node("p","居民 "+ci.pop+" 人　床位 "+ci.housing+"　存糧 "+ci.food.toFixed(1)),
-      node("p","居民白天依序施工。缺材料時會砍成熟的樹、敲小石頭或用厚土燒磚。缺糧時從素材列拖入食物。安居的成人閒時會備料。每日可收取多餘木材、石材和磚共 6 件。","sub"));
+      node("p","田 "+w.cols.filter(c=>c.farm).length+" 塊　收成 "+(w.civ.harvests??0)+" 次","sub"),node("p","居民白天依序施工。缺材料時會砍成熟的樹、敲小石頭或用厚土燒磚。缺糧時從素材列拖入食物。安居的成人閒時會備料。每日可收取多餘木材、石材和磚共 6 件。","sub"));
     // 讓小小人自己蓋：沒有藍圖要施工、材料夠的時候，依人數和時代蓋草屋、木屋、田、磚房……
     const auto=w.autoBuild!==false;
     const era=db.civ.eras[w.civ.era??0]?.name??"部落";
-    const toggle=button((auto?"✓ ":"")+"讓小小人自己蓋（"+(auto?"開":"關")+"）",()=>{if(!busy()){w.autoBuild=!auto;refresh();save();plans();}});
-    toggle.classList.toggle("on",auto);
-    body.append(toggle,node("p",auto?"目前時代："+era+"。藍圖優先；沒有藍圖工程、材料又夠時，小小人會自己蓋時代建築。":"關閉中：小小人只照你的藍圖蓋。","sub"));
+    // v0.9：讓小小人自己發展 —— 蓋房子、耕地、挖水池、種樹各自一個開關（砍枯樹、採集、堆肥一直都會做）
+    const eraN=w.civ.era??0;
+    body.append(node("h4","讓小小人自己發展　目前時代："+era));
+    const dev=node("div",null,"inventory");
+    const opts=[
+      ["蓋房子",auto,0,()=>{w.autoBuild=!auto;}],
+      ["耕地、澆水",jobOn(w,"farm"),1,()=>{(w.jobs??={}).farm=!jobOn(w,"farm");}],
+      ["挖水池",jobOn(w,"pond"),2,()=>{(w.jobs??={}).pond=!jobOn(w,"pond");}],
+      ["種樹",jobOn(w,"tree"),2,()=>{(w.jobs??={}).tree=!jobOn(w,"tree");}],
+    ];
+    for(const [label,on,need,flip] of opts){
+      const lock=eraN<need?"（"+db.civ.eras[need].name+"時代解鎖）":"";
+      const t=button((on?"✓ ":"")+label+"："+(on?"開":"關")+lock,()=>{if(!busy()){flip();refresh();save();plans();}});
+      t.classList.toggle("on",on);
+      dev.append(t);
+    }
+    body.append(dev,node("p","藍圖優先；沒有藍圖工程時，小小人會自己蓋時代建築、開田種作物、從水池提水澆田、在低處挖水池、種小樹。砍枯樹、採果子、把枯草推去堆肥一直都會做。有建築、樹或花的欄位不會被翻掉。","sub"));
     const stock=node("div",null,"inventory");
     for(const m of goods.材料){
       const n=p.bag[m.key]??0;
@@ -170,24 +185,38 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
     for (const [v,title] of [["jar","養殖瓶"],["model","模型瓶"]]) {
       const opt=node("option",title);opt.value=v;kind.append(opt);
     }
-    kind.onchange=()=>{label.hidden=kind.value==="model";keep.checked=false};
+    // 換成養殖瓶時可以重選大小：換大的補差價，一樣大或換小的免費
+    const now=game.jar.cols.length;
+    const size=node("select");
+    for (const b of jarSizes(db)) {
+      const cost=resizeCost(db,now,b.cols);
+      const opt=node("option",b.name+"（"+b.cols+" 欄）"+(b.cols===now?"　一樣大":cost?"　補 "+cost+" 金幣":"　免費"));
+      opt.value=b.cols; opt.selected=b.cols===now; size.append(opt);
+    }
+    const sizeLabel=node("label");sizeLabel.append("大小 ",size);
+    const sizeOk=()=>{sizeLabel.hidden=kind.value==="model"||game.jar.kind==="model"};
+    sizeOk();
+    kind.onchange=()=>{label.hidden=kind.value==="model";keep.checked=false;sizeOk()};
     const swap=node("label");swap.append("換成 ",kind);
     const submit=button("賣出這一瓶",async()=>{
       if(busy())return;
       const now=quote(game,db);
       if(!now.sellable){value();toast("空瓶無法出售。");return}
-      if(!(await askConfirm("確定以 "+now.score+" 金幣賣出這一瓶？瓶內居民、建築和庫存都會移走，"+(kind.value==="model"?"換成模型瓶。":keep.checked?"只保留土。":"換成空養殖瓶。")+"照片會存入作品集。",{ok:"賣出",danger:true})))return;
+      const cols=sizeLabel.hidden?undefined:Number(size.value), cost=cols?resizeCost(db,game.jar.cols.length,cols):0;
+      if(p.coins+now.score<cost){toast("金幣不夠換這個大小。");return}
+      const sizeText=cols&&cols!==game.jar.cols.length?"新瓶子是 "+jarSizes(db).find(b=>b.cols===cols).name+"（"+cols+" 欄）"+(cost?"，補 "+cost+" 金幣":"")+"。":"";
+      if(!(await askConfirm("確定以 "+now.score+" 金幣賣出這一瓶？瓶內居民、建築和庫存都會移走，"+(kind.value==="model"?"換成模型瓶。":keep.checked?"只保留土。":"換成空養殖瓶。")+sizeText+"照片會存入作品集。",{ok:"賣出",danger:true})))return;
       const image=photo($("view"));
-      if(!sell(game,db,{confirmed:true,kind:kind.value,keepSoil:keep.checked,photo:image,name:name.value,date:new Date().toLocaleDateString("zh-TW")}))return;
+      if(!sell(game,db,{confirmed:true,kind:kind.value,cols,keepSoil:keep.checked,photo:image,name:name.value,date:new Date().toLocaleDateString("zh-TW")}))return;
       activate(game.active);
-      toast("售出獲得 "+now.score+" 金幣，照片已收進作品集。");
+      toast("售出獲得 "+now.score+" 金幣"+(cost?"，換瓶補了 "+cost+" 金幣":"")+"，照片已收進作品集。");
       try {
         await compact(p.portfolio);
         if(!save()){await compact(p.portfolio,true);save()}
       } catch {toast("無法縮小照片，請檢查儲存空間。")}
     });
     submit.classList.add("danger");
-    const sale=node("div",null,"sale");sale.append(name,swap,label,submit);
+    const sale=node("div",null,"sale");sale.append(name,swap,sizeLabel,label,submit);
     body.append(sale);
   }
 
@@ -197,7 +226,9 @@ export function createWorkshop({game,db,body,save,refresh,selectPlan,activate,to
     if(!p.portfolio.length)body.append(node("p","賣出第一瓶後，這裡會留下它的照片、名稱與成交紀錄。"));
     const grid=node("div",null,"album");
     for(const a of [...p.portfolio].reverse()) {
-      const img=node("img");img.src=a.photo;img.alt=a.name;img.loading="lazy";
+      let img;
+      if(a.photo){img=node("img");img.src=a.photo;img.alt=a.name;img.loading="lazy";img.onerror=()=>img.replaceWith(node("div","照片遺失","noPhoto"));}
+      else img=node("div","照片遺失","noPhoto");
       const fig=node("figure");fig.append(img,node("b",a.name),node("small",a.score+" 分 · "+a.date));
       grid.append(fig);
     }

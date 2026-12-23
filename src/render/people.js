@@ -14,18 +14,21 @@ const skin=["EXSs","exSz","m5XS","ME5X","MmEW"].map(v=>swapRamp("EXSs",v));
 const hair=["Knd8","MmEW","mEWo","EoOy","0Ppr","KDVZ","d9vi"].map(v=>swapRamp("MmEW",v));
 const cloth=["NnBbC","TtJjA","M1234","MEWoy","FfGgH","MDVZU","mPprR","KDuUv","nBJjc"].map(v=>swapRamp("NnBbC",v));
 const pants=["KDdu","MEWo","NnBb","TtJj"].map(v=>swapRamp("KDdu",v));
-const focus=new Set(["saw","plane","paint","sew","hammer","work","cut","pound","spin","study","tweezers","poke_hive"]);
+const focus=new Set(["saw","plane","paint","sew","hammer","work","cut","pound","spin","study","tweezers","poke_hive","hoe","shovel","axe","bucket","basket","plant"]);
 const sit=new Set(["sit","stars","can","basket","play_water","nap","pounce"]);
+const TOOLS=new Set(["hoe","shovel","axe","bucket","basket","plant","carry_bucket","carry_basket","cart"]);
 const cache=new Map(),scratch=createFrame(48,40);
 const aliases={can:"idle",sit:"idle",look:"idle",fear:"startled",sad:"idle",dead:"sleep",arriving:"idle",
+  hoe:"work",shovel:"work",axe:"work",bucket:"work",basket:"carry",plant:"work",carry_bucket:"carry",carry_basket:"carry",cart:"carry",
   mining:"hammer",build:"work",chop:"work",farm:"work",brick:"work",gather:"carry",eating:"eat",tag:"run",chase_bug:"run",fleeing_bees:"cover_head"};
 
 // 只快取實際出現過的姿勢。記下有色像素，畫面更新時不必再走訪透明邊框或重疊部件。
 function compose(seed,stage,pose,f,blink,gaze) {
   const a=appearance(seed,stage),p=painterFor(scratch);
   scratch.color.fill(0);
-  const action=aliases[pose]??pose, child=stage===0,elder=stage===2, sitting=sit.has(pose);
-  const walk=["walk","run","cover_head","carry","delivery","balance"].includes(action);
+  // 有專用手臂（例如拿鋤頭）就用專用的，沒有才退回相近的姿勢
+  const action=TOOLS.has(pose)&&hasSprite("doll.arms."+pose)?pose:aliases[pose]??pose, child=stage===0,elder=stage===2, sitting=sit.has(pose);
+  const walk=["walk","run","cover_head","carry","delivery","balance","carry_bucket","carry_basket","cart"].includes(action);
   const prone=action==="sleep",swim=action==="swim",k=[0,1,2,1][f];
   const bob=walk?f%2:focus.has(action)?Math.floor(k*.8):f===2?1:0;
   const neck=swim?39:prone?36:40-(child?10:elder?12:[14,11,13][a.body])+(sitting?3:0)+bob;

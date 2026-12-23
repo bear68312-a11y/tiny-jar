@@ -1,6 +1,7 @@
 // 瓶內工坊只處理玩家排定的工程。物資由共用背包送入各瓶，再由工人送到工地。
 import { pastime, walkTo, workSpot } from "./people.js";
 import { addEntity, emit, livingOf } from "./world.js";
+import { doJob, growFarms, farmCount, jobOn } from "./jobs.js";
 
 export const hasPool = col => (col.pool ?? 0) > 8;
 
@@ -139,6 +140,8 @@ function work(w, db, h, site, dt) {
   }
 }
 
+const able = (h) => h.stage === 1 && !h.flags.sick && !h.flags.breathless;
+
 export function updateWorkshop(w, db, dt) {
   const c = w.civ, people = livingOf(w,"human");
   const good = w.env.oxygen > 50 && w.entities.some(e => isAlive(e) && ["animal","human","plant","fungus"].includes(db.species[e.sp].kingdom));
@@ -162,6 +165,7 @@ export function updateWorkshop(w, db, dt) {
   for (const h of people) if (h.state !== "in_home") { const k = w.cols[h.col]; if (k) k.path = Math.min(1, (k.path ?? 0) + dt * 0.03); }
   if (!site && people.length) site = autoBuild(w, db, people.length, homes.length, dt);
   c.food = Math.min(120,c.food + production * dt);
+  growFarms(w, db, dt);
   for (const [i,h] of people.entries()) {
     const m = h.mem, home = homes[i];
     m.home = home?.uid;
@@ -202,11 +206,12 @@ export function updateWorkshop(w, db, dt) {
       if (home && !walkTo(w,h,home.col)) h.state="walk_home";
       else if (home && evening) h.state = "sit";
       else if (home) { h.state = "in_home"; h.mem.indoors = home.uid; }
-    } else if (site?.state === "construct") work(w, db, h, site, dt);
+    } else if (able(h) && doJob(w, db, h, dt, true)) { /* 收成、澆水、缺糧採集最優先，餓肚子也會去做 */ }
+    else if (site?.state === "construct") work(w, db, h, site, dt);
     else {
-      // 有家的大人閒時備料；開著「自己蓋」時，還沒有家的人也會先備料蓋房子
+      // 有家的大人閒時做農活、備料；開著「自己蓋」時，還沒有家的人也會先備料蓋房子
       const ready=(home || w.autoBuild!==false) && !hungry && h.stage===1 && m.mood>=40 && !h.flags.sick && !h.flags.breathless;
-      if (!ready || !prepareStock(w,db,h,dt)) h.state = h.stage === 0 ? "play" : "idle";
+      if (!ready || !(doJob(w,db,h,dt) || prepareStock(w,db,h,dt))) h.state = h.stage === 0 ? "play" : "idle";
     }
   }
 }
@@ -219,7 +224,7 @@ function autoBuild(w, db, pop, beds, dt) {
   const c = w.civ, C = db.civ, A = autoPlans(db);
   c.era ??= 0; c.eraH ??= 0;
   const all = w.entities.filter((e) => isAlive(e) && planOf(db, e.sp));
-  const done = (k) => all.filter((e) => e.sp === k && e.state === "done").length;
+  const done = (k) => all.filter((e) => e.sp === k && e.state === "done").length + (k === "field" ? farmCount(w) : 0);
   const count = (k) => all.filter((e) => e.sp === k).length;
   // 時代：人數、存糧、已蓋好的房子都達標，再過一段時間就進入下一個時代
   const next = C.eras[c.era + 1];
@@ -239,7 +244,7 @@ function autoBuild(w, db, pop, beds, dt) {
   if (can("campfire") && !count("campfire")) wants.push("campfire");
   const home = HOUSING_BY_ERA[c.era];
   if (beds < pop + 1 && can(home)) wants.push(home);
-  if (can("field") && count("field") < Math.ceil(pop / 3)) wants.push("field");
+  if (!jobOn(w, "farm") && can("field") && count("field") < Math.ceil(pop / 3)) wants.push("field");
   if (can("street_lamp")) wants.push("street_lamp");
   if (can("power_pole")) wants.push("power_pole");
   for (const k of wants) {

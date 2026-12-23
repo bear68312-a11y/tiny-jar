@@ -204,27 +204,38 @@ export function restoreExhibit(game,db,id) {
   return true;
 }
 
-export function sell(game,db,{confirmed,keepSoil=false,photo,name,date,kind="jar"}) {
+/** 賣瓶子時換大小：換大的補差價，一樣大或換小的免費（不退錢） */
+export const jarSizes = (db) => db.blueprints.shop.瓶子.filter((b) => b.cols);
+export function resizeCost(db, from, to) {
+  const price = (n) => jarSizes(db).find((b) => b.cols === n)?.price ?? 0;
+  return Math.max(0, price(to) - price(from));
+}
+
+export function sell(game,db,{confirmed,keepSoil=false,photo,name,date,kind="jar",cols}) {
   const {jar,player:p} = game;
   const {score,sellable} = appraise(jar,db);
   if (!confirmed || !sellable || !photo) return false;
+  const size = jar.kind==="model" || kind==="model" ? jar.cols.length : cols ?? jar.cols.length;
+  if (size !== jar.cols.length && !jarSizes(db).some((b) => b.cols === size)) return false;
+  const cost = resizeCost(db, jar.cols.length, size);
+  if (p.coins + score < cost) return false;
   syncCodex(game); // 賣掉前先把這個瓶子的發現存進圖鑑
   const model=jar.kind==="model";
-  const next = fresh(game,db,jar.cols.length,model?"model":kind);
+  const next = fresh(game,db,size,model?"model":kind);
   if (model) {
     returnResidents(game,db,next);
     for (const job of jar.jobs) releaseJob(game,db,job);
     p.madeModel=true;
   }
   if (!model) for (const [i,c] of (next.cols??[]).entries()) {
-    const old = jar.cols[i];
-    c.soil = keepSoil ? old.soil : 0;
-    c.humus = keepSoil ? old.humus : 0;
-    c.nutrients = keepSoil ? old.nutrients : 0;
+    const old = jar.cols[i]; // 換成比較大的瓶子時，多出來的欄位沒有舊土
+    c.soil = keepSoil && old ? old.soil : 0;
+    c.humus = keepSoil && old ? old.humus : 0;
+    c.nutrients = keepSoil && old ? old.nutrients : 0;
     c.water = 0;
   }
   p.portfolio.push({name:name?.trim() || "瓶中小世界 " + (p.portfolio.length+1), score, date, photo});
-  p.coins += score;
+  p.coins += score - cost;
   game.jars[game.active] = next;
   switchJar(game,game.active);
   return true;

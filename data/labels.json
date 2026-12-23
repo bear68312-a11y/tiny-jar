@@ -20,7 +20,7 @@
     "tunneling": "在土裡鑽來鑽去", "curled": "土太乾，縮成一團", "exposed": "沒有土，很不舒服", "surfacing": "爬到地面透氣",
     "blocked": "挖到底了，需要更厚的土", "complete": "完工",
     "pupating": "在土裡化蛹", "hunting": "盯著飛過的小蟲", "seeking_water": "往水邊跳", "sealed": "太乾了，躲進殼裡",
-    "gather": "在採集食物", "chop": "在砍柴", "farm": "在田裡工作", "build": "在蓋房子", "brick": "在挖土燒磚", "sleep": "在外面睡覺", "play": "在玩耍", "starving": "肚子好餓",
+    "gather": "在採集果子", "till": "拿鋤頭翻土開田", "sow": "在田裡播種", "harvest": "在收成", "fetch_water": "提著水桶去水池", "scoop": "從水池舀水", "carry_water": "提水去澆田", "pour": "在澆水", "dig": "拿鏟子挖水池", "plant_tree": "在種小樹", "compost_go": "推著推車去撿枯草", "compost": "把枯草推去堆肥", "walk_work": "去上工", "chop": "拿斧頭砍柴", "farm": "在田裡工作", "build": "在蓋房子", "brick": "在挖土燒磚", "sleep": "在外面睡覺", "play": "在玩耍", "starving": "肚子好餓",
     "carry": "搬運建材", "mining": "敲石頭", "unhappy": "心情低落，暫停工作", "traveler": "剛抵達的旅人", "shy": "害羞地跑回家", "construct": "施工中", "walk_home": "在回家的路上", "in_home": "在屋裡睡覺", "in_hive": "在蜂巢裡", "hive": "", "wander": "四處走走", "done": "", "ruin": "遺跡"
   },
   "groups": ["植物", "真菌", "昆蟲", "蛛形", "小動物", "地底", "文明", "素材"]

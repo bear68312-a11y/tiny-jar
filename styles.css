@@ -234,6 +234,7 @@ html, body { margin: 0; height: 100%; background: #2b2a3a; overflow: hidden; tou
 .album { display:grid; grid-template-columns:repeat(2,1fr); gap:1em }
 .album figure { display:grid; gap:.25em; margin:.8em 0; overflow-wrap:anywhere }
 .album img { width:100%; border-radius:.75em }
+.album .noPhoto { aspect-ratio:4/3; display:grid; place-items:center; border-radius:.75em; background:#e8dcc8; color:#8a7560; font-size:.9em }
 #sheet .close { z-index:2 }
 #care { font-size:.67em; column-gap:.5em }
 #warning { position:absolute; top:215%; background:#fff6e5ed; border-radius:1em; padding:.3em .7em }
@@ -292,3 +293,12 @@ button.exhibit { width:100%; color:var(--ink); text-align:left; border:1px solid
 .dioRow canvas { width:2.6em; height:2.6em; image-rendering:pixelated }
 .dioRow > div { flex:1; min-width:0; display:grid }
 .dioRow small { color:#8a7a6e }
+
+/* v0.9 成就 */
+.achList { display:grid; gap:.5em; margin-top:.6em }
+.ach { display:grid; grid-template-columns:2.2em 1fr auto; gap:.6em; align-items:center; padding:.55em .7em; border-radius:.8em; background:#f1e7d6; opacity:.62 }
+.ach.done { opacity:1; background:#f7e9b9 }
+.ach .achIcon { font-size:1.5em; text-align:center; filter:grayscale(1) }
+.ach.done .achIcon { filter:none }
+.ach b { font-size:.85em; white-space:nowrap }
+@media (max-width: 440px) { .hud-right .chip { padding:.3em .38em } .hud-left { gap:.2em } }

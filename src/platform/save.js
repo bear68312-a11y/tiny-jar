@@ -117,12 +117,25 @@ async function idbDelete(key) {
 }
 const savedAt = (text) => { try { return JSON.parse(text)?.meta?.savedAt ?? 0; } catch { return -1; } };
 
+/** localStorage 的精簡備份比較新時（關頁面前 IndexedDB 還沒寫完），把照片從 IndexedDB 那份補回來 */
+export function withPhotos(lsText, idbText) {
+  try {
+    const ls = JSON.parse(lsText), idb = JSON.parse(idbText);
+    const photos = new Map();
+    for (const a of idb?.player?.portfolio ?? []) if (a.photo) photos.set(a.name + "|" + a.date + "|" + a.score, a.photo);
+    for (const a of ls?.player?.portfolio ?? []) if (!a.photo) a.photo = photos.get(a.name + "|" + a.date + "|" + a.score) ?? "";
+    const shots = new Map((idb?.player?.exhibits ?? []).filter((e) => e.photo).map((e) => [e.id, e.photo]));
+    for (const e of ls?.player?.exhibits ?? []) if (!e.photo && shots.has(e.id)) e.photo = shots.get(e.id);
+    return JSON.stringify(ls);
+  } catch { return lsText; }
+}
+
 /** 開始遊戲前先讀好存檔（IndexedDB 是非同步的） */
 export async function preloadSave() {
   let fromIdb = null, fromLs = null;
   try { fromIdb = await idbGet(KEY); } catch (e) { console.warn("IndexedDB 讀不到", e); }
   try { fromLs = localStorage.getItem(KEY); } catch { /* 封鎖網站資料時會丟錯 */ }
-  cached = !fromIdb ? fromLs : !fromLs ? fromIdb : savedAt(fromLs) > savedAt(fromIdb) ? fromLs : fromIdb;
+  cached = !fromIdb ? fromLs : !fromLs ? fromIdb : savedAt(fromLs) > savedAt(fromIdb) ? withPhotos(fromLs, fromIdb) : fromIdb;
   return cached;
 }
 
