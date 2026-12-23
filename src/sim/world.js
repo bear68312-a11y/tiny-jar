@@ -156,7 +156,8 @@ export function applyElement(world, db, elementId, col) {
   const added = [];
   switch (ef.op) {
     case "add_soil":
-      spread(ef.spread, (k, f) => {
+      // 新式瓶子：泥土、腐葉土一次只填一格（jar_spread）；舊規則瓶子維持原本的範圍
+      spread(world.kind === "jar" && ef.jar_spread !== undefined ? ef.jar_spread : ef.spread, (k, f) => {
         k.soil += ef.depth;
         k.humus = (k.humus || 0) + (ef.humus ?? 0);
         k.nutrients = Math.min(c.nutrients.max, k.nutrients + ef.nutrients * f);

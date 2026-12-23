@@ -57,7 +57,8 @@ export function shapeTerrain(w, id, col, db) {
   const cols = w.cols, near = (fn) => { for (const d of [-1, 0, 1]) { const c = cols[col + d]; if (c) fn(c, d ? 0.5 : 1); } };
   let changed = false;
   if (id === "soil" || id === "humus") {
-    near((c, f) => { const add = Math.min(f, DIO.maxSoil - c.soil); if (add > 0) { c.soil += add; changed = true; } });
+    const c = cols[col], add = Math.min(1, DIO.maxSoil - c.soil); // 一次只填一格
+    if (add > 0) { c.soil += add; changed = true; }
   } else if (id === "dig") {
     near((c, f) => { const sub = Math.min(f, c.soil); if (sub > 0) { c.soil -= sub; changed = true; } });
   } else if (id === "water") {

@@ -70,6 +70,11 @@ function updateEnvironment(world, db, dtH) {
   const sunEvap = 1 + ((jar ? J.sun.evap_mul : w.sun_evap_mul ?? 3) - 1) * sunFrac;
   const sunLeak = 1 + ((jar ? J.sun.leak_mul : w.sun_leak_mul ?? 5) - 1) * sunFrac;
   let evaporated = 0;
+  // 池塘（凹下去、兩邊有土擋住的地方）裡的水不蒸發；只有高出池邊、攤在平地上的水會乾。
+  // 瓶子玻璃當作很高的牆。rim = 左右兩邊最高的土裡比較低的那一邊。
+  const left = [], right = [];
+  for (let i = 0, m = -Infinity; i < cols.length; i++) { left[i] = i ? m : Infinity; m = Math.max(m, cols[i].soil); }
+  for (let i = cols.length - 1, m = -Infinity; i >= 0; i--) { right[i] = i < cols.length - 1 ? m : Infinity; m = Math.max(m, cols[i].soil); }
   for (let i = 0; i < cols.length; i++) {
     const k = cols[i];
     const hold = k.soil > 0 ? 1 - w.soil_hold : 1;
@@ -81,7 +86,9 @@ function updateEnvironment(world, db, dtH) {
     // 被水蓋住的土不會直接曬到空氣，只有水面在蒸發
     const covered = pool > 0.5;
     const soilEv = covered ? 0 : (k.water - pool) * hold * Math.min(1, w.evap_frac_per_h * dtH * lightFactor * sunEvap);
-    const poolEv = jar ? Math.min(pool, w.pool_evap_per_h * dtH * lightFactor * sunEvap) : 0;
+    const rim = Math.min(left[i], right[i]);
+    const kept = jar && rim > k.soil ? (rim - k.soil) / w.pool_height : 0; // 池邊以下的水
+    const poolEv = jar ? Math.min(Math.max(0, pool - kept), w.pool_evap_per_h * dtH * lightFactor * sunEvap) : 0;
     const ev = Math.min(k.water, soilEv + poolEv);
     k.water -= ev;
     evaporated += ev;
@@ -191,7 +198,9 @@ function flowWater(world, w, dtH) {
   // 土壤濕氣：只在土裡慢慢滲（不含積水）
   const moist = cols.map((k, i) => k.water - pool[i]);
   for (let i = 0; i < n - 1; i++) {
-    const f = (moist[i] - moist[i + 1]) * w.spread_per_h * dtH;
+    let f = (moist[i] - moist[i + 1]) * w.spread_per_h * dtH;
+    // 有積水的欄位底下是飽和的泥，水不會再往旁邊的土滲（池塘不會從底下漏光）
+    if (f > 0 && pool[i] > 0.5 || f < 0 && pool[i + 1] > 0.5) f = 0;
     cols[i].water -= f; cols[i + 1].water += f;
   }
   for (const k of cols) k.water = Math.max(0, k.water);
